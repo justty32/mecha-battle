@@ -71,6 +71,10 @@
 | 線 | 可寫目錄 | 唯讀 / 禁區 | 上線時間 |
 |----|---------|------------|---------|
 | L3 整合 | `game/main.tscn`、`game/app/main.gd`、`AGENTS.md` 與交接書列舉的 wf 文件 | `wf/tools/`、specs、research | 待啟動 |
+| V0 3D 共用地基（實作領導）| [V0 交接書](handoffs/V0-foundation.md) 列舉的 11 檔 | `game/sim/`、`game/app/`、`game/view3d/` | 待啟動 |
+| V1 3D 鏡頭／點選（codex）| [V1 交接書](handoffs/V1-camera.md) 列舉的 4 檔 | `game/view/`、`game/data/`、`game/sim/`、其他 view3d 檔 | 待啟動（V0 後）|
+| V2 3D 網格（codex）| [V2 交接書](handoffs/V2-mesh.md) 列舉的 3＋1 選配 | `game/data/`、`game/view/`、`game/sim/`、其他 view3d 檔 | 待啟動（V0 後，與 V1 平行）|
+| V3 3D 整合（codex＋實作領導）| [V3 交接書](handoffs/V3-integration.md) 列舉的工人 7＋1、領導 4＋文件 | `game/sim/`、`game/project.godot`、V0–V2 的檔 | 待啟動（V1、V2 後）|
 
 ### 保留給調度者，任何線都不得寫
 
