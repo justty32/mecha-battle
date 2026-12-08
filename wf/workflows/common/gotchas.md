@@ -20,3 +20,4 @@
 ---
 
 - **`python3` 是 Windows 商店空殼，wf-lint 的 Python 檢查靜默跳過**：本機 `command -v python3` 找得到，但一執行只印「Python was not found」；`wf-lint.sh` 因此判定有 Python，錨點、BIGLIST、資料檔連結檢查實際沒跑卻顯示 0。對策：不改 `wf/tools/`（kernel 工具）；要這幾項的真結果就直接用 `python` 跑 `wf/tools/check_anchors.py <root>`、`wf/tools/find_big_lists.py --min 1024 <md…>`、`wf/tools/tabledb.py check <json>`。
+- **跑 wf-lint／`wf/tools/*.py` 會在 `wf/tools/` 產生 `__pycache__`，容易被 commit 進公開 repo**：repo 根 `.gitignore` 已排除 `__pycache__/` 與 `*.pyc`。對策：commit 前仍把 `wf/tools/__pycache__` 移到 `.local/tmp/trash/`，並查 `git ls-files` 無 `.pyc`／`__pycache__`。

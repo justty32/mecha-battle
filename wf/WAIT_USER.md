@@ -18,4 +18,5 @@
 - [planning] 請決定單位粒度：單機（現行）或小隊 → 定了我改 scenario 與選取邏輯
 - [planning] 請決定暫停中可否下令的預設（現行＝可，開關 1）→ 定了我改 `data/switches.gd` 預設
 - [planning] 請確認 3D 畫面驗收方式：是否允許 agent 開視窗截圖（你的傾向，尚未正式授權）與時機（例如只在你不在電腦前時）；是否要試「不搶畫面的出圖方式」——選項與代價見 [view3d verify spec](workflows/planning/specs/2026-12-08-view3d-verify.md) → 選定後細化段據此寫 3D 驗收
+- [dev-env] 署名要統一嗎（`42764ee` 是 Opus 5.5，餘為 Fable 5.2）→ 授權強制推送才改
 - [dev-env] L0 結果檔 §4：codex 執行時 `~/.codex` 有檔案變動（清單見該節），請確認可接受 → 不接受我改派工方式

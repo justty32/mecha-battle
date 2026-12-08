@@ -28,7 +28,7 @@
 3. **啟動 L1 階段 a 與 L2**（範本在各交接書），在 dispatch 現役表填上線時間。監看三訊號：`*-report.md` 出現、行程消失、log 停滯。驗證：各自的驗收逐條對證據。
 4. **L1 階段 b**：a 收線（領導以 justty32 commit `L1a: …`）後才啟動。驗證：L1 全部 5 條。
 5. **收 L1、L2**：逐條核驗收 → `git add` 只加該線清單內的檔 → commit（作者 justty32，不 push）→ 交接書移 `handoffs/done/` 附證據 → 現役表移到歷史。
-6. **L3**（[交接書](../../dispatch/handoffs/L3-integration.md)）。驗證：其 10 條驗收。
+6. **L3**（[交接書](../../dispatch/handoffs/done/L3-integration.md)）。驗證：其 10 條驗收。
 7. **交付使用者**：頂層把 7 張整合快照路徑與 WAIT_USER 目視清單交給使用者；目視回饋回來前 spec／plan 不封存（STRUCTURE：動工完成且驗收後才移 `archive/`）。
 
 ## compact／收線間隙

@@ -9,8 +9,11 @@
 | L0 地基 | [done/L0-foundation.md](done/L0-foundation.md)（已收線）| 實作領導親自 |
 | L1 模擬 | [done/L1-sim.md](done/L1-sim.md)（已收線）| codex gpt-6-astra |
 | L2 呈現 | [done/L2-view.md](done/L2-view.md)（已收線）| codex gpt-6-astra |
-| L3 整合 | [L3-integration.md](L3-integration.md) | 實作領導親自 |
+| L3 整合 | [done/L3-integration.md](done/L3-integration.md)（已收線）| 實作領導親自 |
 | V0 3D 共用地基 | [done/V0-foundation.md](done/V0-foundation.md)（已收線）| 實作領導親自 |
+| V1 3D 鏡頭／點選 | [V1-camera.md](V1-camera.md)（待啟動）| codex |
+| V2 3D 網格 | [V2-mesh.md](V2-mesh.md)（待啟動）| codex |
+| V3 3D 整合 | [V3-integration.md](V3-integration.md)（待啟動）| codex＋實作領導 |
 
 ## 第一步（每條線都一樣）
 

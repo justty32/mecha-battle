@@ -1,12 +1,12 @@
 # 任務：組裝主場景、全範圍驗證到綠、出整合快照、對齊 wf 文件並 commit
 
-> 共同規矩見 [handoffs/README](README.md)（本交接書的一部分）。**由實作領導親自做**，不交給 codex：要動 `wf/`、`AGENTS.md`（調度者保留區）、要跨線修介面。前置：L1（a、b）與 L2 都已收線並 commit。
+> 共同規矩見 [handoffs/README](../README.md)（本交接書的一部分）。**由實作領導親自做**，不交給 codex：要動 `wf/`、`AGENTS.md`（調度者保留區）、要跨線修介面。前置：L1（a、b）與 L2 都已收線並 commit。
 
 ## 背景與唯一目標
 
 接縫只有 L3 看得到。唯一目標：**`dev/verify.ps1` 全範圍綠、整合快照看過、文件反映實況、最終 commit**，原型交給使用者目視。
 
-必讀：[契約](../../planning/plans/2026-12-08-prototype-plan-contracts.md) 第 7 節、[快照附錄](../../planning/plans/2026-12-08-prototype-plan-snapshot.md)、[verify spec](../../planning/specs/2026-12-08-prototype-architecture-verify.md)、[files spec](../../planning/specs/2026-12-08-prototype-architecture-files.md) 的寫碼約定、L0 結果檔（`wf/workflows/planning/plans/2026-12-08-prototype-L0-results.md`）、`.local/codex/L1-report.md`、`L2-report.md` 的 NOTES。
+必讀：[契約](../../../planning/plans/2026-12-08-prototype-plan-contracts.md) 第 7 節、[快照附錄](../../../planning/plans/2026-12-08-prototype-plan-snapshot.md)、[verify spec](../../../planning/specs/2026-12-08-prototype-architecture-verify.md)、[files spec](../../../planning/specs/2026-12-08-prototype-architecture-files.md) 的寫碼約定、L0 結果檔（`wf/workflows/planning/plans/2026-12-08-prototype-L0-results.md`）、`.local/codex/L1-report.md`、`L2-report.md` 的 NOTES。
 
 ## 工作
 
@@ -51,3 +51,7 @@
 10. `git status --short` 無輸出；`git log --oneline` 有 L0、L1、L2、L3 的 commit；`git remote` 無輸出。
 
 **就這 10 條。** 終局報告交調度者，由頂層轉給使用者（附 7 張快照路徑與 WAIT_USER 目視清單）。
+
+## 完成證據
+
+收線 2026-12-08：commit `8612aed`（L3: 原型整合與文件對齊）、`44c0e54`（L3: 排序偏移與 T2 誤差改取 defs），`dev/verify.ps1` 末行 `VERIFY OK`；登記見 [dispatch 歷史表](../../README.md#歷史收線後移來附完成證據)。

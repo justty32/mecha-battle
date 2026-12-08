@@ -30,8 +30,8 @@
 
 | 事項 | 何時 / 順序 | 前提 |
 |------|------------|---------|
-| 佔位符原型動工（L0 →（L1 ∥ L2）→ L3）| 2026-12-08 起；[動工計畫](planning/plans/2026-12-08-prototype-plan.md) | 架構 spec 已定；交接書在 `dispatch/handoffs/` |
-| 3D 呈現層動工（V0 →（V1 ∥ V2）→ V3；沿用 game/sim，2D 保留為除錯視圖）| 下一輪；[動工計畫](planning/plans/2026-12-08-view3d-plan.md)，交接書在 `dispatch/handoffs/V*.md` | [3D spec](planning/specs/2026-12-08-view3d-architecture.md) 已定；本輪只用 headless 驗收，3D 畫面交使用者目視；開視窗截圖待使用者授權 |
+| 佔位符原型動工（L0 →（L1 ∥ L2）→ L3）| 已完成（2026-12-08，L0–L3 收線）；[動工計畫](planning/plans/2026-12-08-prototype-plan.md) | 架構 spec 已定；交接書在 `dispatch/handoffs/done/`；畫面目視待使用者 |
+| 3D 呈現層動工（V0 →（V1 ∥ V2）→ V3；沿用 game/sim，2D 保留為除錯視圖）| 進行中（V0 已收線，V1 ∥ V2 待啟動）；[動工計畫](planning/plans/2026-12-08-view3d-plan.md)，交接書在 `dispatch/handoffs/V*.md` | [3D spec](planning/specs/2026-12-08-view3d-architecture.md) 已定；本輪只用 headless 驗收，3D 畫面交使用者目視；開視窗截圖待使用者授權 |
 | z 軸機動與宇宙／海底環境（模擬層加 `alt`、環境定義擴充）| 3D 呈現層之後 | 增補清單見 [scale](planning/specs/2026-12-08-view3d-scale.md)；動 `game/sim/`，T7 類測試是否加案例先問使用者 |
 
 ## 交接

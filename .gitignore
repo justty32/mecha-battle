@@ -4,3 +4,5 @@ Godot_v*.exe
 /._sc_
 /game/.godot/
 /.claude/settings.local.json
+__pycache__/
+*.pyc
