@@ -1,0 +1,56 @@
+extends RefCounted
+## 行為只經 submit 下令；同距離保留 id 較小的候選。
+
+const Combat = preload("res://sim/combat.gd")
+
+
+static func step(world) -> void:
+	for unit in world.units:
+		if not unit.alive:
+			continue
+		var hold: bool = unit.team == 1 and world.cfg.enemy_mode == "hold"
+		if hold or (unit.order.get("auto_chase", false) and not world.cfg.auto_chase):
+			if not unit.order.is_empty():
+				world.submit({"type": "STOP", "unit_ids": [unit.id]})
+			if hold:
+				continue
+		if unit.team == 1 and world.cfg.enemy_mode == "advance":
+			if world.tick % int(world.cfg.ai.think_ticks) == 0:
+				_advance(world, unit)
+		elif world.cfg.auto_chase and unit.order.is_empty():
+			var enemy = _nearest_enemy(world, unit, world.cfg.combat.chase_range)
+			if enemy != null:
+				world.submit({"type": "ATTACK", "unit_ids": [unit.id], "target_id": enemy.id, "auto_chase": true})
+
+
+static func _nearest_enemy(world, unit, reach: float):
+	var nearest = null
+	var best: float = reach * reach
+	for enemy in Combat.visible_enemies(world, unit):
+		var distance: float = unit.pos.distance_squared_to(enemy.pos)
+		if distance <= best and (nearest == null or distance < best):
+			nearest = enemy
+			best = distance
+	return nearest
+
+
+static func _advance(world, unit) -> void:
+	var enemy = _nearest_enemy(world, unit, INF)
+	var best: float = unit.pos.distance_squared_to(enemy.pos) if enemy != null else INF
+	var objective: Dictionary = {}
+	for point in world.points:
+		if point.owner == unit.team:
+			continue
+		var distance: float = unit.pos.distance_squared_to(point.pos)
+		if distance < best:
+			objective = point
+			best = distance
+	if not objective.is_empty():
+		if unit.pos.distance_to(objective.pos) <= objective.radius:
+			if not unit.order.is_empty():
+				world.submit({"type": "STOP", "unit_ids": [unit.id]})
+		elif unit.order.get("type", "") != "MOVE" or unit.order.get("pos") != objective.pos:
+			world.submit({"type": "MOVE", "unit_ids": [unit.id], "pos": objective.pos})
+	elif enemy != null:
+		if unit.order.get("type", "") != "ATTACK" or unit.order.get("target_id") != enemy.id:
+			world.submit({"type": "ATTACK", "unit_ids": [unit.id], "target_id": enemy.id})

@@ -1,0 +1,133 @@
+extends RefCounted
+## 純資料世界；各系統依固定順序推進，公開欄位供呈現層讀取。
+
+const Grid = preload("res://sim/grid.gd")
+const Pathfinder = preload("res://sim/pathfinder.gd")
+const Unit = preload("res://sim/unit.gd")
+const Orders = preload("res://sim/orders.gd")
+const Movement = preload("res://sim/movement.gd")
+const Combat = preload("res://sim/combat.gd")
+const Objectives = preload("res://sim/objectives.gd")
+const EnemyAI = preload("res://sim/enemy_ai.gd")
+
+var cfg: Dictionary = {}
+var tick: int = 0
+var dt: float
+var grid
+var pathfinder
+var units: Array = []
+var units_by_id: Dictionary = {}
+var buildings: Array = []
+var points: Array = []
+var winner: int = -1
+var order_log: Array = []
+var path_epoch: int = 0
+var events: Array = []
+var next_building_id: int = 1
+var contacted_enemies: Dictionary = {}
+var point_hold_team: int = -1
+var point_hold_ticks: int = 0
+
+
+static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary):
+	var world = new()
+	world.cfg = defs.duplicate(true)
+	world.cfg.merge(switches.duplicate(true), true)
+	world.dt = 1.0 / float(world.cfg.tick_hz)
+	# 保留秒制原值，另外提供規則直接使用的整數 tick 欄位。
+	for weapon in world.cfg.weapons.values():
+		weapon.cooldown_ticks = maxi(1, roundi(weapon.cooldown * world.cfg.tick_hz))
+	world.cfg.move.stuck_ticks = maxi(1, roundi(world.cfg.move.stuck_s * world.cfg.tick_hz))
+	world.cfg.move.repath_ticks = maxi(1, roundi(world.cfg.move.repath_s * world.cfg.tick_hz))
+	world.cfg.ai.think_ticks = maxi(1, roundi(world.cfg.ai.think_s * world.cfg.tick_hz))
+	world.cfg.points.capture_ticks = maxi(1, roundi(world.cfg.points.capture_s * world.cfg.tick_hz))
+	world.cfg.points.hold_win_ticks = maxi(1, roundi(world.cfg.points.hold_win_s * world.cfg.tick_hz))
+	world.grid = Grid.new(world.cfg)
+	world.pathfinder = Pathfinder.new(world.grid)
+	for spawn in scenario.get("units", []):
+		var unit = Unit.new(world.units.size() + 1, spawn, world.cfg)
+		world.units.append(unit)
+		world.units_by_id[unit.id] = unit
+	for building in scenario.get("buildings", []):
+		world.add_building(building.kind, building.cell, building.team)
+	for point in scenario.get("points", []):
+		world.points.append({"id": world.points.size() + 1, "pos": point.pos,
+			"radius": point.radius, "owner": -1, "progress": 0.0,
+			"capture_team": -1, "capture_ticks": 0})
+	return world
+
+
+func submit(order: Dictionary) -> bool:
+	if not Orders.apply(self, order):
+		return false
+	order_log.append({"tick": tick, "order": order.duplicate(true)})
+	return true
+
+
+func step() -> void:
+	EnemyAI.step(self)
+	Movement.step(self)
+	Combat.step(self)
+	Objectives.step(self)
+	var survivors: Array = []
+	for unit in units:
+		if unit.alive:
+			survivors.append(unit)
+		else:
+			units_by_id.erase(unit.id)
+	units = survivors
+	for unit in units:
+		if unit.target_id != 0 and not units_by_id.has(unit.target_id):
+			if unit.order.get("type", "") == "ATTACK":
+				unit.stop()
+			else:
+				unit.target_id = 0
+	tick += 1
+
+
+func take_events() -> Array:
+	var taken: Array = events
+	events = []
+	return taken
+
+
+func add_building(kind: String, cell: Vector2i, team: int) -> void:
+	var building: Dictionary = {"id": next_building_id, "kind": kind,
+		"cell": cell, "size": cfg.buildings[kind].size, "team": team}
+	next_building_id += 1
+	buildings.append(building)
+	_sync_building(building, true)
+
+
+func remove_building(building: Dictionary) -> void:
+	_sync_building(building, false)
+	buildings.erase(building)
+
+
+func _sync_building(building: Dictionary, present: bool) -> void:
+	grid.write_building(building, present)
+	for y in range(building.cell.y, building.cell.y + building.size.y):
+		for x in range(building.cell.x, building.cell.x + building.size.x):
+			var cell := Vector2i(x, y)
+			pathfinder.set_solid(cell, grid.is_solid(cell))
+	path_epoch += 1
+
+
+func digest() -> int:
+	var unit_state: Array = []
+	for unit in units:
+		unit_state.append([unit.id, unit.team, unit.kind, unit.pos, unit.prev_pos,
+			unit.facing, unit.radius, unit.height, unit.hp, unit.max_hp, unit.speed,
+			unit.weapons, unit.order, unit.path, unit.path_i, unit.target_id,
+			unit.suppression, unit.alive, unit.stuck_ticks, unit.stuck_distance,
+			unit.stuck_retries, unit.path_epoch, unit.goal, unit.last_target_pos,
+			unit.last_repath_tick])
+	var cells: Array = []
+	for y in range(grid.h):
+		for x in range(grid.w):
+			var cell := Vector2i(x, y)
+			cells.append([grid.is_solid(cell), grid.blocks_fire.get(cell, false),
+				grid.cover.get(cell, false), grid.occupant.get(cell, 0)])
+	return hash([cfg, tick, dt, unit_state, buildings, points, winner,
+		order_log, path_epoch, events, next_building_id, cells,
+		contacted_enemies, point_hold_team, point_hold_ticks])

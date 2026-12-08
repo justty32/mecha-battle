@@ -1,6 +1,6 @@
 # 任務：實作模擬層與時鐘，讓 sim 範圍的 headless 驗證轉綠
 
-> 共同規矩見 [handoffs/README](README.md)（本交接書的一部分）。工人：codex `gpt-6-astra`（不可用依序換 `gpt-6.2-astra`、`gpt-6.1-astra`；codex 整體不可用或 goal 設不起來 → sonnet 子 agent，交接書不變）。前置：L0 已 commit。
+> 共同規矩見 [handoffs/README](README.md)（本交接書的一部分）。工人：codex `gpt-6-astra`（不可用依序換 `gpt-6.2-astra`、`gpt-6.1-astra`）；使用者定案「codex 寫碼、opus 代跑」，sonnet 只在 codex 完全不能用時才用。前置：L0 已 commit。
 
 ## 背景與唯一目標
 
@@ -21,7 +21,8 @@
 
 - **階段 a**：`grid.gd`、`pathfinder.gd`、`unit.gd`、`orders.gd`、`movement.gd`、`sim_world.gd`（`step()` 先只接移動，其餘步驟留註解位置）、`app/sim_clock.gd`、`tests/cases_sim.gd` 的 T3–T6（T7、T8 先回 `"SKIP: 階段 b"`）。
 - **階段 b**：`combat.gd`、`objectives.gd`、`enemy_ai.gd`；把它們接進 `sim_world.step()` 的固定順序；`cases_sim.gd` 補 T7、T8。
-- 每階段寫完才跑驗證：`pwsh -NoProfile -File dev/verify.ps1 -Scope sim`，**每階段最多 3 次**（首跑＋2 次修正）。回 exit 75／`GODOT BUSY`＝L2 正在出快照，等一下再跑，不計次；連續 3 次 BUSY → BLOCKED。驗證要讀的 log：`.local/tmp/verify-normal.log`、`verify-sabotage.log`。沙箱擋住 Godot（L0 結果檔第 3 節會寫）→ 不要繞路，回報 BLOCKED，由實作領導代跑。
+- **驗證由實作領導代跑（回合制）**：工人沙箱起不了 shell，**不跑任何指令**。每階段寫完即結束本次執行並在終局報告寫「請求代跑」；領導跑 `pwsh -NoProfile -File dev/verify.ps1 -Scope sim`，把 PASS／FAIL 行、SCRIPT ERROR、逾時交回續跑。**每階段驗證回合 ≤ 4**，用盡仍紅 → BLOCKED 附現況。
+- 只寫 verify spec 列的 T3–T8 案例；不另加測試檔、不寫自我檢查腳本。
 
 ## 硬性限制
 
@@ -46,26 +47,19 @@
 
 **就這 5 條**，不做其他驗證。
 
-## codex 啟動範本（實作領導用；PowerShell，在 repo 根）
+## codex 啟動（定案 2026-12-08，實作領導用）
 
-```powershell
-$repo  = 'C:\code\mine\mecha-battle'; $lane = 'L1'; $phase = 'a'   # 第二次執行改 'b'
-$model = 'gpt-6-astra'   # 不可用 → gpt-6.2-astra → gpt-6.1-astra（以 L0 結果檔第 3 節為準）
-$codex = Join-Path $env:LOCALAPPDATA 'Programs\OpenAI\Codex\bin\codex.exe'
-New-Item -ItemType Directory -Force "$repo\.local\codex", "$repo\.local\tmp\$lane" | Out-Null
-@"
-目標（goal）：完成 L1 階段 $phase 並通過其驗收。（L0 實測：exec＋--ephemeral 無法設 goal，此行只是純文字目標）
-讀 $repo\wf\workflows\dispatch\handoffs\README.md 與 L1-sim.md，完整執行 L1 階段 $phase。驗收條數已寫死；只寫、只跑交接書列出的測試，不另加測試、不反覆重跑。結束前輸出終局報告並寫到 .local\codex\L1-report.md。
-"@ | Set-Content -Encoding utf8 "$repo\.local\codex\$lane-$phase-prompt.md"
-$p = Start-Process -FilePath $codex -NoNewWindow -PassThru `
-  -ArgumentList @('exec','-m',$model,'-s','workspace-write','-C',$repo,'--ephemeral','--json','-o',"$repo\.local\codex\$lane-$phase-last.md",'-') `
-  -RedirectStandardInput  "$repo\.local\codex\$lane-$phase-prompt.md" `
-  -RedirectStandardOutput "$repo\.local\codex\$lane-$phase.log" `
-  -RedirectStandardError  "$repo\.local\codex\$lane-$phase.err.log"
-$p.PriorityClass = 'BelowNormal'; $p.Id
-```
+- 使用者定案：codex 寫碼、opus 代跑；**不加 `--ephemeral`**（讓 goal 生效，接受 `~/.codex` 留 session 紀錄）；沙箱維持 `-s workspace-write`，不加任何 bypass 旗標、不改 codex 設定。
+- 寫法沿用 L0：`Start-Process codex exec -m <model> -s workspace-write -C <repo> --json -o .local/codex/<線>-last.md -`，`-RedirectStandardInput` 指向 `.local/codex/` 下的 prompt 檔；log 也放 `.local/codex/`。
+- prompt 開頭：先以 `create_goal` 設目標再做事、未達成不要結束（goal 不生效時由領導以 `codex exec resume` 外層續跑）；第一步讀 `AGENTS.md`、`wf/WORKFLOWS.md`、`wf/STRUCTURE.md`、`wf/workflows/common/conventions.md`、`code-map.md`、`handoffs/README.md`、本交接書與它指到的 spec／plan。
+- 代跑結果交回：續跑 prompt 附 verify 輸出摘錄。
 
-**L0 實測（結果檔 §3）**：`--ephemeral` 下 goal 設不起來（首行 `/goal` 不被解析；`create_goal` 回「非 persistent thread」），沙箱內也啟動不了 shell（跑不了 `dev/*.ps1`）→ 依 plan 風險表本線改 **sonnet 子 agent** 照同一份交接書做；本範本只在使用者另行決定後才用。
+## 完成證據（2026-12-08 收線，實作領導核）
 
-- stdin＝prompt 檔，讀完即 EOF（等同 `< /dev/null`，不會卡 stdin）；若 L0 第 3 節定案別的寫法，照它改。`.log` 即 `.local/codex/<線名>.log` 的分階段版本。
-- 不加 `--trust`、`--dangerously-*`、`--add-dir`；git init 後不需 `--skip-git-repo-check`。L0 第 3 節若寫「需要 `--approve-for-me`」才加。
+- 工人：codex `gpt-6-astra`；階段 a thread `01a25493-78a6-7532-aa75-418ee7587b27`（1 次執行）、階段 b thread `01a2549a-4a97-76f0-b196-f71a5f193f8d`（首跑因領導 prompt 禁用 node_repl 而停下詢問讀檔方式，`exec resume` 放行唯讀後完成）。goal 機制在非 ephemeral 下有效。
+- 領導代跑 verify：階段 a 1／4 回合、階段 b 1／4 回合，皆首跑綠燈。
+1. PASS — 11 檔都在，最大 `cases_sim.gd` 229 行、`movement.gd` 221 行；未用選配 `formation.gd`。
+2. PASS（2b）— 最後一次 `dev/verify.ps1 -Scope sim` 末行 `VERIFY OK`；`verify-normal.log`：`PASS T1 (載入 15／缺 0)`、`PASS T3`–`PASS T8`，0 行 `FAIL`、0 個 `SCRIPT ERROR`；破壞跑 exit=4、FAIL 4 條。（2a 於階段 a：PASS T1、T3–T6，VERIFY OK。）
+3. PASS — 禁用字樣 Select-String 無輸出；AStarGrid2D 只在 `pathfinder.gd`。
+4. PASS（附註）— 禁區 git status 只有本交接書（領導改的定案段），工人未動禁區。
+5. PASS — `sim_world.gd` 有 `func create`／`submit`／`step`／`take_events`／`digest`。
