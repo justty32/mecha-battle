@@ -23,11 +23,11 @@ func run(name: String, ctx: Dictionary) -> String:
 	for index in range(defs.view.presets.size()):
 		proj.set_preset(index)
 		for point in points:
-			if proj.ground(proj.project(point)).distance_to(point) >= 0.001:
+			if proj.ground(proj.project(point)).distance_to(point) >= defs.view.verify_eps:
 				return "projection round trip failed: %s at %s" % [proj.preset_name, point]
 		if Selection.hit(units, proj.project(south.pos, south.height), proj) != south.id:
 			return "screen selection missed unit in %s" % proj.preset_name
-	var sorted: Array = DrawOrder.objects(units, [building])
+	var sorted: Array = DrawOrder.objects(units, [building], 1.0, defs.view.sort_bias)
 	if sorted.size() != units.size() + 1:
 		return "draw order dropped an object"
 	if sorted[0].kind != "unit" or sorted[0].id != north.id:

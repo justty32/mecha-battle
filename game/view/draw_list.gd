@@ -18,7 +18,7 @@ static func interpolation(world, clock) -> float:
 static func build(world, clock, proj, selection, ui: Dictionary) -> Array:
 	var alpha: float = interpolation(world, clock)
 	var out: Array = Ground.build(world, proj, selection, ui, alpha)
-	for entry in DrawOrder.objects(world.units, world.buildings, alpha):
+	for entry in DrawOrder.objects(world.units, world.buildings, alpha, world.cfg.view.sort_bias):
 		if entry.kind == "building":
 			out.append_array(Shapes.building(entry.item, world.cfg, proj))
 		else:

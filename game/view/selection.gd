@@ -41,7 +41,7 @@ static func body_hit(unit, point: Vector2, proj, alpha: float = 1.0) -> bool:
 
 
 static func hit(units: Array, point: Vector2, proj, alpha: float = 1.0) -> int:
-	var ordered: Array = DrawOrder.objects(units, [], alpha)
+	var ordered: Array = DrawOrder.objects(units, [], alpha, proj.cfg.sort_bias)
 	ordered.reverse()
 	# 機身／頂面優先；全都沒中才退到地面橢圓。
 	for entry in ordered:

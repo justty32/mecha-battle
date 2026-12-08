@@ -8,7 +8,7 @@ const DrawOrder = preload("res://view/draw_order.gd")
 
 static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) -> Array:
 	var out: Array = []
-	var ordered: Array = DrawOrder.objects(world.units, world.buildings, alpha)
+	var ordered: Array = DrawOrder.objects(world.units, world.buildings, alpha, world.cfg.view.sort_bias)
 	for i in range(ordered.size()):
 		var entry: Dictionary = ordered[i]
 		if entry.kind != "unit":

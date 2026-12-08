@@ -57,6 +57,8 @@ static func data() -> Dictionary:
 			"tracer_s": 0.1,
 			"snapshot_size": Vector2i(1280, 720),
 			"ellipse_points": 24,
+			"sort_bias": 0.001,
+			"verify_eps": 0.001,
 			"presets": [
 				{"name": "tilt45", "mode": "tilt", "theta": 45},
 				{"name": "tilt60", "mode": "tilt", "theta": 60},
