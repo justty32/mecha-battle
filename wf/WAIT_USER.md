@@ -10,4 +10,11 @@
 
 ## 待使用者項
 
-- [dev-env] 請使用者定技術選型與開發慣例：採用的 Godot 版本（專案根已有 4.7.2 執行檔，是否就用它）、GDScript 或 C#、測試框架與驗證指令（快速／完整／lint）、分支慣例、程式碼慣例，以及除本機外有無其他開發機或 CI → 定了我填 `workflows/dev-env.md`、`workflows/testing.md`、`workflows/common/conventions.md`、`workflows/common/user.md` 的「待定」欄與 AGENTS.md 鐵律 1 的驗證指令
+| 類別 | open | 清單 |
+|------|------|------|
+| 畫面與手感驗收 | 8 | [wait-user/visual](wait-user/visual.md) |
+
+- [dev-env] 請確認工作假設（Godot 4.7.2、GDScript、分支 main、commit 身分 justty32、codex 代別）——文件已照預設填 → 有異議我改 dev-env／user
+- [planning] 請決定單位粒度：單機（現行）或小隊 → 定了我改 scenario 與選取邏輯
+- [planning] 請決定暫停中可否下令的預設（現行＝可，開關 1）→ 定了我改 `data/switches.gd` 預設
+- [dev-env] L0 結果檔 §4：codex 執行時 `~/.codex` 有檔案變動（清單見該節），請確認可接受 → 不接受我改派工方式

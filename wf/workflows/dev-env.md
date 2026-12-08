@@ -9,21 +9,27 @@
 
 ## Done when
 
-- 照「流程（fresh clone 後）」走完，冒煙指令（待定（技術選型後補））回傳 0。
+- 照「流程（fresh clone 後）」走完，`pwsh -NoProfile -File dev/verify.ps1` 末行 `VERIFY OK`、exit 0。
 - 下面三張表沒有空欄；要使用者親自做的（帳號、授權、金鑰）在 [WAIT_USER](../WAIT_USER.md) 各佔一行。
 
 ## 流程（fresh clone 後）
 
-1. 待定（技術選型後補）：專案尚未建立 Godot 專案、尚未進版控，流程定了再寫。
+1. 把 `Godot_v4.7.2-stable_win64.exe` 與 `_console.exe` 放到專案根（`.gitignore` 排除，不進版控）。
+2. 不需安裝其他依賴；需要 PowerShell 7（`pwsh`）。
+3. 跑 `pwsh -NoProfile -File dev/verify.ps1`，末行 `VERIFY OK` 即就緒。
+4. 使用者要開遊戲或編輯器：一律雙擊 `dev\play.cmd`、`dev\editor.cmd`（經 `dev/godot.ps1`，Godot 使用者資料才不會寫到 repo 外）。
 
 ## 指令表
 
 | 做什麼 | 指令 | 備註 |
 |--------|------|------|
-| 安裝依賴 | 待定（技術選型後補） | |
-| build / 匯出 | 待定（技術選型後補） | |
-| 跑起來 | 待定（技術選型後補） | 專案根有 `Godot_v4.7.2-stable_win64_console.exe`；`project.godot` 建立後補實際指令 |
-| lint / format | 待定（技術選型後補） | |
+| 安裝依賴 | 無 | 只需專案根的 Godot 4.7.2 執行檔與 `pwsh` |
+| build / 匯出 | 未設（原型不匯出）| |
+| 跑起來（使用者）| 雙擊 `dev\play.cmd` | 開遊戲視窗；agent 不得執行 |
+| 編輯器（使用者）| 雙擊 `dev\editor.cmd` | agent 不得執行 |
+| agent 跑 Godot | `pwsh -NoProfile -File dev/godot.ps1 <Godot 引數>` | 一律經此包裝（行程鎖＋環境重導向），只准 headless；PowerShell 內用 `pwsh -File` 呼叫，勿用 `&`（會吃掉 `--`）|
+| 快照 | `pwsh -NoProfile -File dev/snapshot.ps1 -Source sim` | 輸出 `.local/snapshots/` |
+| lint / format | 硬規則檢查見 [testing](testing.md) | 無 formatter |
 
 驗證與測試指令不列這裡——連同「誰跑」一起在 [testing](testing.md)。
 
@@ -38,8 +44,8 @@
 
 | 名稱 | 用途 | 怎麼取得 / 設定 |
 |------|------|----------------|
-| Godot | 遊戲引擎 | 專案根已有 `Godot_v4.7.2-stable_win64.exe`（編輯器）與 `_console.exe`（命令列）；正式採用版本待定 |
-| env var | — | 目前無 |
+| Godot | 遊戲引擎 | 正式採用 4.7.2：專案根 `Godot_v4.7.2-stable_win64.exe`（編輯器）與 `_console.exe`（命令列）|
+| env var | `APPDATA`、`LOCALAPPDATA`（與 `TEMP`／`TMP`）| 只在 `dev/godot.ps1` 行程內導到 `.local/godot/`，不改全域設定；使用者不需自行設定 |
 
 需要帳號、付費、授權才能取得的：守鐵律 2（授權來源），並在 [WAIT_USER](../WAIT_USER.md) 記一行。
 

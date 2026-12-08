@@ -8,4 +8,12 @@
 
 | 項目 | 規矩 |
 |------|------|
-| 全部 | 待定（技術選型後補）：專案尚無程式碼、語言（GDScript／C#）未定；定了再逐條填（檔案拆分、命名、註解語言、breaking change、相依…），一條一行、寫得出怎麼檢查的才留 |
+| 行數 | 每支 `.gd` ≤ 300 行；查 `(Get-Content f).Count` |
+| 引用 | 只用 `preload`，禁 `class_name`；grep 查 |
+| 架構 | 無 autoload、InputMap、跨層訊號；查 `project.godot` |
+| 型別 | 加型別標註；識別字英文、註解繁中；review |
+| sim 純度 | 見 [testing](../testing.md) 硬規則指令 |
+| 素材 | `game/` 無圖、字型、音檔、`.import`；查 `git ls-files game` |
+| 數值 | 字面量放 `data/defs.gd`，他處只留 0、1、0.5；review |
+| 契約 | 照 [契約](../planning/plans/2026-12-08-prototype-plan-contracts.md)，可加欄位不可改名；`dev/verify.ps1` |
+| 繪圖 | 畫面與快照只消費 `view/draw_list.gd` 圖元；查 `_draw` |

@@ -11,7 +11,7 @@
 
 ## 最新進度
 
-- [planning] 遊戲架構規劃＋佔位符原型：派線流程 蒐集(opus+sonnet)→彙總(opus)→架構(fable)→細化(opus)→實作(codex/sonnet)；目前在「蒐集」段 → 產出落 `wf/workflows/planning/`，下一步交 fable 做架構
+- [planning] 使用者決定呈現改 3D（voxel／組件化候選）→ 下一輪走派線流程規劃 3D 呈現層，見 decisions 與 planning roadmap
 
 ## 各工作流 session-log
 

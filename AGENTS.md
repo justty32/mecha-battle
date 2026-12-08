@@ -1,6 +1,6 @@
 # mecha-battle — AI agent 專案備忘
 
-mecha-battle = **用 Godot 製作的 2D 即時戰略遊戲（可暫停）：2D 網格地圖、45 度角俯視，一堆機甲在地圖上作戰；類似超級機器人大戰但為即時制，類似英雄連、戰鎚 40k 靈魂風暴；美術素材先用佔位符或程式生成（簡單 SVG 或圖塊）**。本檔是最頂層路由器，只指向下一層；細節不寫這裡（分層原則見 [STRUCTURE.md](wf/STRUCTURE.md)）。
+mecha-battle = **用 Godot 4.7.2（GDScript）製作的 2D 即時戰略遊戲（可暫停）：3D 呈現（規劃中；現有原型為 2D 正方格斜俯視，軸對齊、可調仰角）；方格只用於擺放建築等物件與判定位置，機甲以連續座標自由移動，一堆機甲在地圖上作戰；類似超級機器人大戰但為即時制，類似英雄連、戰鎚 40k 靈魂風暴；佔位圖＝程式繪製的幾何**。本檔是最頂層路由器，只指向下一層；細節不寫這裡（分層原則見 [STRUCTURE.md](wf/STRUCTURE.md)）。
 
 ## 開場與入口
 
@@ -15,7 +15,7 @@ mecha-battle = **用 Godot 製作的 2D 即時戰略遊戲（可暫停）：2D �
 
 ## 鐵律（always-on，隨時適用）
 
-1. 重構 / 整理**不改原意**：開發＝行為不變且驗證綠燈（指令待定（技術選型後補），屆時填進 [testing](wf/workflows/testing.md)）；非開發＝原意不變，照 `Done when:` 驗收。
+1. 重構 / 整理**不改原意**：開發＝行為不變且驗證綠燈（`pwsh -NoProfile -File dev/verify.ps1`，見 [testing](wf/workflows/testing.md)）；非開發＝原意不變，照 `Done when:` 驗收。
 2. **不可逆或對外的動作**（push、刪除、對外送出、動 DB）要有**授權來源**：使用者當場確認，或他親自登記在清單裡（routines / schedule）。都沒有就先問。
 3. **條列走資料檔、導航留 md**：給 AI 消化的表／清單 >1 KB 存 `.json`／`.csv`（契約 `wf-table/1`，見 [data-files](wf/workflows/common/data-files.md)），用 `wf/tools/tabledb.py` 讀寫、不整份讀進 context；給人點的導航連結留 md。
 4. **具體流程**在各工作流入口檔，不在頂層。

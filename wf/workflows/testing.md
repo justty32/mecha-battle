@@ -16,16 +16,17 @@
 
 | 驗證 | 指令 | 誰跑 |
 |------|------|------|
-| 快速驗證（改完必跑）| 待定（技術選型後補） | agent |
-| 完整驗證（commit 前）| 待定（技術選型後補） | agent |
-| lint / 型別 | 待定（技術選型後補） | agent |
-| 畫面／手感目視驗收（開遊戲視窗看）| 步驟待定（遊戲能跑起來後補）| 使用者 → [WAIT_USER](../WAIT_USER.md) |
+| 快速驗證（改完必跑）| `pwsh -NoProfile -File dev/verify.ps1 -Scope sim`（只動 view 用 `-Scope view`）| agent |
+| 完整驗證（commit 前）| `pwsh -NoProfile -File dev/verify.ps1`（T1–T8 正常跑＋破壞跑，末行 `VERIFY OK`）| agent |
+| lint / 硬規則 | `Get-ChildItem game/sim/*.gd, game/app/sim_clock.gd \| Select-String -CaseSensitive -Pattern '\b(Node\|Input\|DisplayServer\|get_tree\|randf\|randi\|class_name)\b\|Time\.\|OS\.\|res://view/'` 無輸出 | agent |
+| 呈現快照 | `pwsh -NoProfile -File dev/snapshot.ps1 -Source sim`，產出 `.local/snapshots/` 7 張 PNG，agent 看圖 | agent |
+| 畫面／手感目視驗收（開遊戲視窗看）| 雙擊 `dev\play.cmd`，8 項清單見 [wait-user/visual](../wait-user/visual.md) | 使用者 → [WAIT_USER](../WAIT_USER.md) |
 
 「誰跑」只有兩種值：**agent**（本機跑得動）、**使用者 → WAIT_USER**（要實機、外部服務、帳號、付費、目視）。判不準就當後者。
 
 ## 測試分類
 
-本專案是 Godot 遊戲：agent 可跑的子集＝不開視窗的自動測試（Godot 命令列 headless 執行，框架待定）；要開遊戲視窗看畫面、手感的歸 `external`，交使用者並記 [WAIT_USER](../WAIT_USER.md)。開遊戲視窗還要守 [resources](resources.md) 的螢幕規則。
+本專案是 Godot 遊戲：agent 可跑的子集＝不開視窗的自動測試（Godot 命令列 headless 執行，框架＝自寫的 `game/tests/verify.gd`）；要開遊戲視窗看畫面、手感的歸 `external`，交使用者並記 [WAIT_USER](../WAIT_USER.md)。開遊戲視窗還要守 [resources](resources.md) 的螢幕規則。
 
 - `fast`：本專案自己的 unit／source gate；每次小改都跑。
 - `contract`：跨元件的真實 CLI／process 邊界；改 producer、consumer 或協定時跑。
