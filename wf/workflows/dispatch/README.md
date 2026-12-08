@@ -88,8 +88,8 @@
 | L0 地基（上線 2026-12-08 15:15）| 8 條驗收全 PASS，證據附在 [done/L0-foundation.md](handoffs/done/L0-foundation.md) 末段；結果檔 [L0-results](../planning/plans/2026-12-08-prototype-L0-results.md)；commit `L0: 地基與環境驗證` | 2026-12-08 15:40 |
 | L1 模擬（上線 2026-12-08 15:34，codex gpt-6-astra，領導代跑）| 5 條驗收全 PASS，證據附在 [done/L1-sim.md](handoffs/done/L1-sim.md) 末段；commit `L1: 模擬層` | 2026-12-08 16:00 |
 | L2 呈現（上線 2026-12-08 15:34，codex gpt-6-astra，領導代跑）| 6 條驗收全 PASS，證據附在 [done/L2-view.md](handoffs/done/L2-view.md) 末段；commit `L2: 呈現層與快照` | 2026-12-08 15:52 |
-| L3 整合（實作領導）| 完成；commit `8612aed`、`44c0e54`，`dev/verify.ps1 -Scope all` VERIFY OK，已推送 | 2026-12-08 |
-| V0 3D 共用地基（上線 2026-12-08 16:24，實作領導）| 6 條驗收全 PASS，證據附在 [done/V0-foundation.md](handoffs/done/V0-foundation.md) 末段；commit `V0: 3D 共用地基` | 2026-12-08 16:31 |
+| L3 整合 | commit `8612aed`、`44c0e54`，VERIFY OK | 2026-12-08 |
+| V0 3D 地基（上線 16:24）| 6 條 PASS，見 [done/V0](handoffs/done/V0-foundation.md) | 2026-12-08 16:31 |
 
 上面三張表是活狀態，隨每輪派線增減；膨脹到難讀就照 [STRUCTURE](../../STRUCTURE.md) 拆成 `CLAIMS.md`。
 

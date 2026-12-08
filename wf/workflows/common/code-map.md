@@ -8,11 +8,11 @@
 
 | 領域 | 檔案 | 職責 | 測試在哪 |
 |------|------|------|---------|
-| data | `game/data/*.gd` | 數值 defs、實驗開關、場景配置 | T3–T8 |
+| data | `game/data/*.gd` | 數值 defs、開關、場景；3D 的鏡頭色彩、機體外型、環境 | T3–T12 |
 | sim | `game/sim/*.gd` | 純資料世界：格、尋路、移動避讓、戰鬥、命令、勝負、敵 AI | `tests/cases_sim.gd`（T3–T8）|
 | app | `game/app/*.gd`、`game/main.tscn` | 固定步長時鐘、主場景組裝與開關切換 | T6、T1、冒煙 |
-| view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端 | `tests/cases_view.gd`（T2）、快照 |
-| tests | `game/tests/*.gd` | headless 執行器與案例 | — |
+| view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端、共用下令（`commands.gd`）| `tests/cases_view.gd`（T2）、快照 |
+| tests | `game/tests/*.gd` | headless 執行器與案例（含 `view3d` scope）| — |
 | tools | `game/tools/snapshot.gd` | headless 出 SVG／PNG 快照 | `dev/snapshot.ps1` |
 | dev | `dev/*` | Godot 包裝、驗證、快照、使用者啟動檔 | `dev/verify.ps1` |
 
