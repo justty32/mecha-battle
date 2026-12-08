@@ -1,0 +1,223 @@
+{
+ "contract": "wf-table/1",
+ "source": "2026-12-08-prototype-architecture-files.md",
+ "extracted": "2026-12-08",
+ "columns": [
+  "file",
+  "role",
+  "lane",
+  "layer"
+ ],
+ "rows": [
+  {
+   "file": "/.gitignore",
+   "role": "排除 Godot 執行檔、.local/、editor_data/、._sc_、game/.godot/",
+   "lane": "L0",
+   "layer": "repo"
+  },
+  {
+   "file": "/dev/godot.ps1",
+   "role": "唯一的 Godot 啟動包裝：先把行程內的 APPDATA／LOCALAPPDATA 指到 .local/godot/ 再呼叫專案根的 console 執行檔，引數原樣轉交",
+   "lane": "L0",
+   "layer": "dev"
+  },
+  {
+   "file": "/dev/verify.ps1",
+   "role": "驗證入口：經 godot.ps1 跑 tests/verify.gd 正常與 --sabotage 各一次，輸出含 SCRIPT ERROR 也算失敗，以 exit code 回報",
+   "lane": "L0",
+   "layer": "dev"
+  },
+  {
+   "file": "/dev/audit-outside.ps1",
+   "role": "記錄與比對 %APPDATA%\\Godot、%LOCALAPPDATA%\\Godot 的檔案清單與 mtime（只讀 repo 外，快照寫 .local/tmp/）",
+   "lane": "L0",
+   "layer": "dev"
+  },
+  {
+   "file": "/dev/editor.cmd",
+   "role": "給使用者雙擊：經 godot.ps1 開編輯器（agent 不得執行）",
+   "lane": "L0",
+   "layer": "dev"
+  },
+  {
+   "file": "/dev/play.cmd",
+   "role": "給使用者雙擊：經 godot.ps1 開遊戲視窗（agent 不得執行）",
+   "lane": "L0",
+   "layer": "dev"
+  },
+  {
+   "file": "/game/project.godot",
+   "role": "專案設定：名稱、主場景、視窗大小、關閉檔案 log；不設 autoload、不設 InputMap",
+   "lane": "L0",
+   "layer": "game"
+  },
+  {
+   "file": "/game/data/defs.gd",
+   "role": "所有佔位數值：tick 頻率、地圖格數、機體表、武器表、建築表、移動與戰鬥係數、投影預設",
+   "lane": "L0",
+   "layer": "data"
+  },
+  {
+   "file": "/game/data/switches.gd",
+   "role": "玩法實驗開關：預設值、顯示名、熱鍵",
+   "lane": "L0",
+   "layer": "data"
+  },
+  {
+   "file": "/game/data/scenario.gd",
+   "role": "測試場景：建築、雙方出生位置與機種、據點",
+   "lane": "L0",
+   "layer": "data"
+  },
+  {
+   "file": "/game/tests/verify.gd",
+   "role": "headless 測試執行器（extends SceneTree）：依序跑 8 條、印結果、quit(失敗數)；支援 --sabotage",
+   "lane": "L0",
+   "layer": "tests"
+  },
+  {
+   "file": "/game/sim/sim_world.gd",
+   "role": "模擬狀態容器與 step() 固定順序、submit、take_events、digest",
+   "lane": "L1",
+   "layer": "sim"
+  },
+  {
+   "file": "/game/sim/unit.gd",
+   "role": "單位資料欄位與由機體表建立單位",
+   "lane": "L1",
+   "layer": "sim"
+  },
+  {
+   "file": "/game/sim/grid.gd",
+   "role": "格旗標、佔格、格與連續座標互轉、圓／線段查詢、can_place",
+   "lane": "L1",
+   "layer": "sim"
+  },
+  {
+   "file": "/game/sim/pathfinder.gd",
+   "role": "包住 AStarGrid2D：格路徑、終點修正、拉直成連續路徑",
+   "lane": "L1",
+   "layer": "sim"
+  },
+  {
+   "file": "/game/sim/movement.gd",
+   "role": "轉向、分離、碰撞修正、卡住處理、多台落點分配",
+   "lane": "L1",
+   "layer": "sim"
+  },
+  {
+   "file": "/game/sim/combat.gd",
+   "role": "索敵、火線與掩護判定、武器冷卻與傷害、壓制、陣亡",
+   "lane": "L1",
+   "layer": "sim"
+  },
+  {
+   "file": "/game/sim/orders.gd",
+   "role": "order 常數與建構函式、驗證、寫入單位或地圖（含建築增刪）",
+   "lane": "L1",
+   "layer": "sim"
+  },
+  {
+   "file": "/game/sim/objectives.gd",
+   "role": "據點佔領進度與勝負判定",
+   "lane": "L1",
+   "layer": "sim"
+  },
+  {
+   "file": "/game/sim/enemy_ai.gd",
+   "role": "敵方推進／固守行為，經 submit 下令",
+   "lane": "L1",
+   "layer": "sim"
+  },
+  {
+   "file": "/game/app/sim_clock.gd",
+   "role": "時鐘：暫停、速度、單步，回傳本幀該跑幾個 tick 與內插係數",
+   "lane": "L1",
+   "layer": "app"
+  },
+  {
+   "file": "/game/tests/cases_sim.gd",
+   "role": "測試 T3–T8（格、尋路、避讓、時鐘與暫停下令、戰鬥、決定性）",
+   "lane": "L1",
+   "layer": "tests"
+  },
+  {
+   "file": "/game/view/projection.gd",
+   "role": "世界↔螢幕的純函式、投影預設、鏡頭位移與縮放",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/view/draw_order.gd",
+   "role": "物件層排序鍵與排序後清單（純函式）",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/view/world_view.gd",
+   "role": "Node2D：每幀重畫，依序呼叫地面層、排序物件層、疊加層",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/view/draw_ground.gd",
+   "role": "地面層：格線、據點、選取圈、目的地與路徑線、放置預覽",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/view/shapes.gd",
+   "role": "佔位外形：機甲、建築、掩體的帶高度畫法",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/view/draw_overlay.gd",
+   "role": "疊加層：血條、曳光線、框選矩形、被擋輪廓、除錯疊圖",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/view/input_controller.gd",
+   "role": "滑鼠鍵盤 → 選取、order、放置模式、鏡頭、暫停與開關切換",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/view/selection.gd",
+   "role": "已選單位集合與點選／框選命中判定",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/view/hud.gd",
+   "role": "CanvasLayer＋Label：狀態、開關清單、已選單位資訊、勝負、操作說明",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/view/keymap.gd",
+   "role": "按鍵常數與說明文字",
+   "lane": "L2",
+   "layer": "view"
+  },
+  {
+   "file": "/game/tests/cases_view.gd",
+   "role": "測試 T2（投影往返、排序鍵、點選命中）",
+   "lane": "L2",
+   "layer": "tests"
+  },
+  {
+   "file": "/game/main.tscn",
+   "role": "只有一個掛 main.gd 的根節點",
+   "lane": "L3",
+   "layer": "app"
+  },
+  {
+   "file": "/game/app/main.gd",
+   "role": "組裝：建 SimWorld 與 view 節點、每幀推進時鐘、轉送事件、重開一局",
+   "lane": "L3",
+   "layer": "app"
+  }
+ ]
+}

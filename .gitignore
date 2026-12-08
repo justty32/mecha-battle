@@ -1,0 +1,6 @@
+Godot_v*.exe
+/.local/
+/editor_data/
+/._sc_
+/game/.godot/
+/.claude/settings.local.json
