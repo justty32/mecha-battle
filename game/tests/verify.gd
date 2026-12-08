@@ -1,6 +1,6 @@
 extends SceneTree
-## headless 測試執行器：依序跑 T1–T8，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
-## 用法：--headless --path game --script res://tests/verify.gd -- [--sabotage] [--scope=sim|view|all]
+## headless 測試執行器：依序跑 T1–T12，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
+## 用法：--headless --path game --script res://tests/verify.gd -- [--sabotage] [--scope=sim|view|view3d|all]
 ## 案例檔契約：extends RefCounted；func run(name: String, ctx: Dictionary) -> String
 ##   回 "" ＝ PASS；"SKIP:" 開頭＝略過；其他字串＝FAIL 原因。
 ## 注意：案例內的執行期錯誤會讓 run() 中止並回傳預設值（typed String 會回 ""，看起來像 PASS），
@@ -12,6 +12,9 @@ const Scenario = preload("res://data/scenario.gd")
 
 const CASES_SIM := "res://tests/cases_sim.gd"
 const CASES_VIEW := "res://tests/cases_view.gd"
+const CASES_VIEW3D := "res://tests/cases_view3d.gd"
+const CASES_MESH3D := "res://tests/cases_mesh3d.gd"
+const CASES_SCENE3D := "res://tests/cases_scene3d.gd"
 
 # T1 清單：files.json 的 27 支 .gd ＋ 快照附錄追加 3 支，共 30 支。
 const SCRIPTS_COMMON := [
@@ -49,6 +52,28 @@ const SCRIPTS_VIEW := [
 	"res://tests/cases_view.gd",
 	"res://tools/snapshot.gd",
 ]
+# T1 view3d 清單：尚未存在的計為「未建」不算失敗；OPTIONAL 存在才載入。
+const SCRIPTS_VIEW3D := [
+	"res://data/defs3d.gd",
+	"res://data/mech_parts.gd",
+	"res://data/environments.gd",
+	"res://view/commands.gd",
+	"res://view3d/coords3d.gd",
+	"res://view3d/cam_rig.gd",
+	"res://view3d/pick3d.gd",
+	"res://view3d/materials3d.gd",
+	"res://view3d/mech_builder.gd",
+	"res://view3d/world_view3d.gd",
+	"res://view3d/env3d.gd",
+	"res://view3d/ground3d.gd",
+	"res://view3d/markers3d.gd",
+	"res://view3d/overlay3d.gd",
+	"res://view3d/input3d.gd",
+]
+const SCRIPTS_VIEW3D_OPTIONAL := [
+	"res://view3d/voxel_mesh.gd",
+	"res://view3d/unit_nodes.gd",
+]
 const SCRIPTS_ALL_ONLY := [
 	"res://app/main.gd",
 ]
@@ -61,6 +86,10 @@ const TESTS := [
 	["T6", "時鐘與暫停下令", CASES_SIM, "sim"],
 	["T7", "戰鬥", CASES_SIM, "sim"],
 	["T8", "整局決定性", CASES_SIM, "sim"],
+	["T9", "3D 座標與鏡頭", CASES_VIEW3D, "view3d"],
+	["T10", "3D 點選", CASES_VIEW3D, "view3d"],
+	["T11", "機體網格", CASES_MESH3D, "view3d"],
+	["T12", "3D 場景對帳", CASES_SCENE3D, "view3d"],
 ]
 
 var _fails: int = 0
@@ -74,7 +103,7 @@ func _init() -> void:
 			sabotage = true
 		elif a.begins_with("--scope="):
 			scope = a.substr(8)
-	if not scope in ["all", "sim", "view"]:
+	if not scope in ["all", "sim", "view", "view3d"]:
 		print("FAIL T0 參數: 未知的 scope=%s" % scope)
 		quit(1)
 		return
@@ -112,6 +141,16 @@ func _t1(scope: String) -> void:
 		list.append_array(SCRIPTS_VIEW)
 	if scope == "all":
 		list.append_array(SCRIPTS_ALL_ONLY)
+	var unbuilt: int = 0
+	if scope == "view3d" or scope == "all":
+		for p in SCRIPTS_VIEW3D:
+			if FileAccess.file_exists(p):
+				list.append(p)
+			else:
+				unbuilt += 1
+		for p in SCRIPTS_VIEW3D_OPTIONAL:
+			if FileAccess.file_exists(p):
+				list.append(p)
 	var loaded: int = 0
 	var missing: int = 0
 	var bad: Array = []
@@ -124,7 +163,7 @@ func _t1(scope: String) -> void:
 			bad.append(p)
 		else:
 			loaded += 1
-	var tail: String = "(載入 %d／缺 %d)" % [loaded, missing]
+	var tail: String = "(載入 %d／缺 %d／未建 %d)" % [loaded, missing, unbuilt]
 	if bad.is_empty():
 		print("PASS T1 腳本可載入 %s" % tail)
 	else:
@@ -135,6 +174,9 @@ func _t1(scope: String) -> void:
 func _run_case(id: String, title: String, path: String, need: String, scope: String, ctx: Dictionary, cache: Dictionary) -> void:
 	if scope != "all" and scope != need:
 		print("SKIP %s %s: scope=%s" % [id, title, scope])
+		return
+	if need == "view3d" and not FileAccess.file_exists(path):
+		print("SKIP %s 未建" % id)
 		return
 	if not FileAccess.file_exists(path):
 		print("SKIP %s %s: 案例檔不存在 %s" % [id, title, path])

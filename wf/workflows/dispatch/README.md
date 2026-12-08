@@ -70,8 +70,6 @@
 
 | 線 | 可寫目錄 | 唯讀 / 禁區 | 上線時間 |
 |----|---------|------------|---------|
-| L3 整合 | `game/main.tscn`、`game/app/main.gd`、`AGENTS.md` 與交接書列舉的 wf 文件 | `wf/tools/`、specs、research | 待啟動 |
-| V0 3D 共用地基（實作領導）| [V0 交接書](handoffs/V0-foundation.md) 列舉的 11 檔 | `game/sim/`、`game/app/`、`game/view3d/` | 待啟動 |
 | V1 3D 鏡頭／點選（codex）| [V1 交接書](handoffs/V1-camera.md) 列舉的 4 檔 | `game/view/`、`game/data/`、`game/sim/`、其他 view3d 檔 | 待啟動（V0 後）|
 | V2 3D 網格（codex）| [V2 交接書](handoffs/V2-mesh.md) 列舉的 3＋1 選配 | `game/data/`、`game/view/`、`game/sim/`、其他 view3d 檔 | 待啟動（V0 後，與 V1 平行）|
 | V3 3D 整合（codex＋實作領導）| [V3 交接書](handoffs/V3-integration.md) 列舉的工人 7＋1、領導 4＋文件 | `game/sim/`、`game/project.godot`、V0–V2 的檔 | 待啟動（V1、V2 後）|
@@ -90,6 +88,8 @@
 | L0 地基（上線 2026-12-08 15:15）| 8 條驗收全 PASS，證據附在 [done/L0-foundation.md](handoffs/done/L0-foundation.md) 末段；結果檔 [L0-results](../planning/plans/2026-12-08-prototype-L0-results.md)；commit `L0: 地基與環境驗證` | 2026-12-08 15:40 |
 | L1 模擬（上線 2026-12-08 15:34，codex gpt-6-astra，領導代跑）| 5 條驗收全 PASS，證據附在 [done/L1-sim.md](handoffs/done/L1-sim.md) 末段；commit `L1: 模擬層` | 2026-12-08 16:00 |
 | L2 呈現（上線 2026-12-08 15:34，codex gpt-6-astra，領導代跑）| 6 條驗收全 PASS，證據附在 [done/L2-view.md](handoffs/done/L2-view.md) 末段；commit `L2: 呈現層與快照` | 2026-12-08 15:52 |
+| L3 整合（實作領導）| 完成；commit `8612aed`、`44c0e54`，`dev/verify.ps1 -Scope all` VERIFY OK，已推送 | 2026-12-08 |
+| V0 3D 共用地基（上線 2026-12-08 16:24，實作領導）| 6 條驗收全 PASS，證據附在 [done/V0-foundation.md](handoffs/done/V0-foundation.md) 末段；commit `V0: 3D 共用地基` | 2026-12-08 16:31 |
 
 上面三張表是活狀態，隨每輪派線增減；膨脹到難讀就照 [STRUCTURE](../../STRUCTURE.md) 拆成 `CLAIMS.md`。
 

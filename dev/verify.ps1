@@ -1,13 +1,13 @@
 # 驗證入口：經 dev/godot.ps1 跑 game/tests/verify.gd 正常與破壞（--sabotage）各一次。
-# 用法：pwsh -NoProfile -File dev/verify.ps1 [-Scope all|sim|view]
-# - scope=view 只跑正常跑（破壞只影響 sim 案例），成功末行印 VERIFY OK (view)。
+# 用法：pwsh -NoProfile -File dev/verify.ps1 [-Scope all|sim|view|view3d]
+# - scope=view／view3d 只跑正常跑（破壞只影響 sim 案例），成功末行印 VERIFY OK (view)。
 # - 失敗條件：正常跑 exit≠0、或輸出含 SCRIPT ERROR／Parse Error；破壞跑 exit＝0、或沒有任何 FAIL T 行；
 #   任一跑超過逾時（腳本內執行期錯誤會讓 Godot 不退出）也算失敗，只終止本腳本自己起的行程樹。
 # - godot.ps1 回 75（GODOT BUSY）時原樣回 75。
 # - log：.local/tmp/verify-normal.log、.local/tmp/verify-sabotage.log（stdout 後接 stderr）。
 # 最後一行印 VERIFY OK 或 VERIFY FAIL: <原因>，exit 0／1。
 param(
-    [ValidateSet('all', 'sim', 'view')]
+    [ValidateSet('all', 'sim', 'view', 'view3d')]
     [string]$Scope = 'all',
     [int]$TimeoutSec = 180
 )
@@ -72,6 +72,7 @@ if ($normal.Text -match 'SCRIPT ERROR|Parse Error') { Stop-Verify "正常跑輸�
 if ($normal.Code -ne 0) { Stop-Verify "正常跑 exit=$($normal.Code)（見 $($normal.Log)）" }
 
 if ($Scope -eq 'view') { Stop-Verify 'VERIFY OK (view)' 0 }
+if ($Scope -eq 'view3d') { Stop-Verify 'VERIFY OK (view3d)' 0 }
 
 $sab = Invoke-GodotRun 'sabotage' @($scopeArg, '--sabotage')
 if ($sab.Code -eq 75) { Write-Output 'GODOT BUSY'; exit 75 }

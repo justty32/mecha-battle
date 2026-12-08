@@ -4,6 +4,7 @@ const Keymap = preload("res://view/keymap.gd")
 const Selection = preload("res://view/selection.gd")
 const DrawList = preload("res://view/draw_list.gd")
 const Hud = preload("res://view/hud.gd")
+const Cmds = preload("res://view/commands.gd")
 
 var clock
 var main
@@ -79,10 +80,9 @@ func _key(code: int) -> void:
 		"angle_down": world_view.proj.adjust_angle(-1.0)
 		"angle_up": world_view.proj.adjust_angle(1.0)
 		"restart": main.restart()
-		"stop": _submit({"type": "STOP", "unit_ids": _controlled_ids()})
+		"stop": Cmds.stop(world, main, clock, world_view.selection.ids)
 		"build":
-			var kinds: Array = world.cfg.buildings.keys()
-			_build_kind = kinds[posmod(kinds.find(_build_kind) + 1, kinds.size())]
+			_build_kind = Cmds.next_build_kind(world.cfg, _build_kind)
 			_dragging = false
 			world_view.box_rect = Rect2()
 			_refresh_placement()
@@ -117,7 +117,7 @@ func _button(event: InputEventMouseButton) -> void:
 			if not _build_kind.is_empty():
 				_refresh_placement()
 				if world_view.placement.ok:
-					_submit({"type": "PLACE", "kind": _build_kind, "cell": world_view.placement.cell, "team": 0})
+					Cmds.place(world, main, clock, _build_kind, world_view.placement.cell)
 			else:
 				_drag_start = _mouse
 				_dragging = true
@@ -133,18 +133,6 @@ func _on_map(point: Vector2) -> bool:
 	return Rect2(Vector2.ZERO, size).has_point(point) and not Hud.layout(world.cfg, size).panel.has_point(point)
 
 
-func _controllable(unit) -> bool:
-	return unit.alive and (unit.team == 0 or world.cfg.enemy_mode == "player")
-
-
-func _controlled_ids() -> Array:
-	var ids: Array = []
-	for id in world_view.selection.ids:
-		if world.units_by_id.has(id) and _controllable(world.units_by_id[id]):
-			ids.append(id)
-	return ids
-
-
 func _finish_selection(additive: bool) -> void:
 	_dragging = false
 	var alpha: float = DrawList.interpolation(world, clock)
@@ -156,35 +144,17 @@ func _finish_selection(additive: bool) -> void:
 		var id: int = Selection.hit(world.units, _mouse, world_view.proj, alpha)
 		if id != -1:
 			hits.append(id)
-	hits = hits.filter(func(id): return _controllable(world.units_by_id[id]))
+	hits = hits.filter(func(id): return Cmds.is_controllable(world, main, world.units_by_id[id]))
 	world_view.selection.choose(hits, additive)
 	world_view.box_rect = Rect2()
 
 
 func _order() -> void:
-	var ids: Array = _controlled_ids()
+	var ids: Array = Cmds.controllable_ids(world, main, world_view.selection.ids)
 	if ids.is_empty():
 		return
 	var target: int = Selection.hit(world.units, _mouse, world_view.proj, DrawList.interpolation(world, clock))
-	var movers: Array = []
-	var attackers: Array = []
-	for id in ids:
-		if target != -1 and world.units_by_id[target].team != world.units_by_id[id].team:
-			attackers.append(id)
-		else:
-			movers.append(id)
-	if not attackers.is_empty():
-		_submit({"type": "ATTACK", "unit_ids": attackers, "target_id": target})
-	if not movers.is_empty():
-		_submit({"type": "MOVE", "unit_ids": movers, "pos": world_view.proj.ground(_mouse)})
-
-
-func _submit(order: Dictionary) -> void:
-	if clock.paused and not world.cfg.orders_while_paused and order.type in ["MOVE", "ATTACK", "STOP"]:
-		return
-	if order.has("unit_ids") and order.unit_ids.is_empty():
-		return
-	world.submit(order)
+	Cmds.order_right(world, main, clock, ids, target, world_view.proj.ground(_mouse))
 
 
 func _refresh_placement() -> void:
@@ -197,8 +167,4 @@ func _refresh_placement() -> void:
 
 
 func _remove_building() -> void:
-	var cell: Vector2i = world.grid.cell_of(world_view.proj.ground(_mouse))
-	for b in world.buildings:
-		if Rect2i(b.cell, b.size).has_point(cell):
-			_submit({"type": "REMOVE", "building_id": b.id})
-			return
+	Cmds.remove_at_cell(world, main, clock, world.grid.cell_of(world_view.proj.ground(_mouse)))

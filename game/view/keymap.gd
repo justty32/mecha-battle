@@ -8,6 +8,8 @@ const ACTIONS = {
 	KEY_F1: "debug", KEY_F2: "preset", KEY_F3: "occluded",
 	KEY_BRACKETLEFT: "angle_down", KEY_BRACKETRIGHT: "angle_up",
 	KEY_R: "restart", KEY_X: "stop",
+	KEY_F4: "view_toggle", KEY_Q: "rot_left", KEY_E: "rot_right",
+	KEY_HOME: "cam_reset", KEY_PAGEUP: "alt_up", KEY_PAGEDOWN: "alt_down",
 }
 const PAN_LEFT = [KEY_A, KEY_LEFT]
 const PAN_RIGHT = [KEY_D, KEY_RIGHT]

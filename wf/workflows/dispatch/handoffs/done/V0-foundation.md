@@ -42,3 +42,14 @@
 6. `git status --short -- game/sim game/app game/project.godot game/main.tscn dev/godot.ps1 dev/snapshot.ps1` 無輸出；已 commit 並推送，ls-remote hash 與本地相同。
 
 **就這 6 條。** 終局報告照 handoffs/README 格式，寫到收線證據段（本線無 codex）。
+
+## 完成證據（2026-12-08 收線，實作領導；上線 16:24）
+
+1. PASS：11 檔都在（新增 defs3d、mech_parts、environments、view/commands；改 defs、input_controller、keymap、hud、projection、tests/verify.gd、dev/verify.ps1）；`game/` 最長 cases_sim.gd 229 行；`.submit(` 在 `game/view/*.gd` 只出現在 `commands.gd:23`。
+2. PASS：第 5 步 `dev/verify.ps1 -Scope all` 末行 `VERIFY OK`；PASS T1–T8，T9–T12 皆 `SKIP Tn 未建`；T1 行 `(載入 34／缺 0／未建 11)`；破壞跑 exit=4、FAIL 4 條。（第 1 次跑因 input_controller 漏 `const Cmds` preload 而 Parse Error，補上後重跑綠。）
+3. PASS：第 5 步 7 張快照 SHA256 與 `.local/tmp/V0/before/` 全同。
+4. PASS：第 6 步 height 改 1.5／1.8／2.2 後 `-Scope all` 仍 `VERIFY OK`（T1–T8 PASS）。快照：combat、occluded、start-square、start-tilt30／45／60 變了——2D 機體本體／HP 條／選取頂點以 `project(pos, u.height)` 畫，高度變高、畫得更高（預期內）；placement 不變——該畫面不畫到高度相關的機體部分（推測，未目視）。改後快照存 `.local/tmp/V0/after-height/`。
+5. PASS：`dev/verify.ps1 -Scope view3d` 末行 `VERIFY OK (view3d)`。
+6. PASS：`git status --short -- game/sim game/app game/project.godot game/main.tscn dev/godot.ps1 dev/snapshot.ps1` 無輸出；commit `V0: 3D 共用地基`，推送與 ls-remote 核對見收線報告。
+
+註：`commands.gd` 的下令函式比契約多一個 `clock` 參數（暫停把關要用；契約允許「可增不可漏」），`main` 參數目前未用。`hud_lines()` 只含 `KY/KZ/ANGLE` 那行（`VIEW` 名與速度同一行，留在 hud.gd）。verify 次數 4／4、快照 3／3。

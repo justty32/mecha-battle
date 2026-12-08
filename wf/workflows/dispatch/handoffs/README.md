@@ -10,6 +10,7 @@
 | L1 模擬 | [done/L1-sim.md](done/L1-sim.md)（已收線）| codex gpt-6-astra |
 | L2 呈現 | [done/L2-view.md](done/L2-view.md)（已收線）| codex gpt-6-astra |
 | L3 整合 | [L3-integration.md](L3-integration.md) | 實作領導親自 |
+| V0 3D 共用地基 | [done/V0-foundation.md](done/V0-foundation.md)（已收線）| 實作領導親自 |
 
 ## 第一步（每條線都一樣）
 

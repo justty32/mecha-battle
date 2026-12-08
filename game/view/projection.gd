@@ -63,5 +63,9 @@ func fit(map_size: Vector2i, area: Rect2) -> void:
 	cam = extent * 0.5 - area.get_center() / zoom
 
 
+func hud_lines() -> PackedStringArray:
+	return PackedStringArray(["KY %.3f KZ %.3f ANGLE %s" % [ky, kz, str(theta) if mode == "tilt" else "N/A"]])
+
+
 static func unit_pos(unit, alpha: float = 1.0) -> Vector2:
 	return unit.prev_pos.lerp(unit.pos, clampf(alpha, 0.0, 1.0))

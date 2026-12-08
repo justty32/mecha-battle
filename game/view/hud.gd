@@ -14,7 +14,7 @@ static func lines(current_world, current_clock, proj, selection) -> PackedString
 	var out: PackedStringArray = []
 	out.append("%s  TICK %d" % ["PAUSED" if current_clock.paused else "RUNNING", current_world.tick])
 	out.append("SPEED %s  VIEW %s" % [str(current_clock.speed), proj.preset_name])
-	out.append("KY %.3f KZ %.3f ANGLE %s" % [proj.ky, proj.kz, str(proj.theta) if proj.mode == "tilt" else "N/A"])
+	out.append_array(proj.hud_lines())
 	for key in Switches.data():
 		var info: Dictionary = Switches.data()[key]
 		if not info.hotkey.is_empty():

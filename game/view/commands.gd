@@ -1,0 +1,60 @@
+extends RefCounted
+## 下令邏輯（2D、3D 共用）：可控判定、分組、暫停把關與送出。game/view* 只有本檔呼叫 world.submit。
+## 自 input_controller.gd 純搬移；main 參數保留給呼叫端一致，目前未用。
+
+
+static func is_controllable(world, _main, unit) -> bool:
+	return unit.alive and (unit.team == 0 or world.cfg.enemy_mode == "player")
+
+
+static func controllable_ids(world, main, ids: Array) -> Array:
+	var out: Array = []
+	for id in ids:
+		if world.units_by_id.has(id) and is_controllable(world, main, world.units_by_id[id]):
+			out.append(id)
+	return out
+
+
+static func submit(world, clock, order: Dictionary) -> void:
+	if clock.paused and not world.cfg.orders_while_paused and order.type in ["MOVE", "ATTACK", "STOP"]:
+		return
+	if order.has("unit_ids") and order.unit_ids.is_empty():
+		return
+	world.submit(order)
+
+
+static func order_right(world, main, clock, ids: Array, target_id: int, ground: Vector2) -> void:
+	var controlled: Array = controllable_ids(world, main, ids)
+	if controlled.is_empty():
+		return
+	var movers: Array = []
+	var attackers: Array = []
+	for id in controlled:
+		if target_id != -1 and world.units_by_id[target_id].team != world.units_by_id[id].team:
+			attackers.append(id)
+		else:
+			movers.append(id)
+	if not attackers.is_empty():
+		submit(world, clock, {"type": "ATTACK", "unit_ids": attackers, "target_id": target_id})
+	if not movers.is_empty():
+		submit(world, clock, {"type": "MOVE", "unit_ids": movers, "pos": ground})
+
+
+static func next_build_kind(cfg, kind: String) -> String:
+	var kinds: Array = cfg.buildings.keys()
+	return kinds[posmod(kinds.find(kind) + 1, kinds.size())]
+
+
+static func place(world, _main, clock, kind: String, cell: Vector2i) -> void:
+	submit(world, clock, {"type": "PLACE", "kind": kind, "cell": cell, "team": 0})
+
+
+static func remove_at_cell(world, _main, clock, cell: Vector2i) -> void:
+	for b in world.buildings:
+		if Rect2i(b.cell, b.size).has_point(cell):
+			submit(world, clock, {"type": "REMOVE", "building_id": b.id})
+			return
+
+
+static func stop(world, main, clock, ids: Array) -> void:
+	submit(world, clock, {"type": "STOP", "unit_ids": controllable_ids(world, main, ids)})

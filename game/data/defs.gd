@@ -11,9 +11,9 @@ static func data() -> Dictionary:
 		"speeds": [0.5, 1.0, 2.0],
 		"map_size": Vector2i(48, 32),
 		"frames": {
-			"light": {"speed": 3.0, "hp": 100, "radius": 0.30, "height": 0.6, "weapons": ["rifle", "melee"]},
-			"medium": {"speed": 2.2, "hp": 160, "radius": 0.38, "height": 0.9, "weapons": ["rifle", "cannon"]},
-			"heavy": {"speed": 1.5, "hp": 240, "radius": 0.45, "height": 1.2, "weapons": ["cannon", "melee"]},
+			"light": {"speed": 3.0, "hp": 100, "radius": 0.30, "height": 1.5, "weapons": ["rifle", "melee"]},
+			"medium": {"speed": 2.2, "hp": 160, "radius": 0.38, "height": 1.8, "weapons": ["rifle", "cannon"]},
+			"heavy": {"speed": 1.5, "hp": 240, "radius": 0.45, "height": 2.2, "weapons": ["cannon", "melee"]},
 		},
 		"weapons": {
 			"rifle": {"range": 6.0, "min_range": 0.0, "cooldown": 0.5, "damage": 3},

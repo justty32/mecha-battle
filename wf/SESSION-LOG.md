@@ -11,7 +11,7 @@
 
 ## 最新進度
 
-- [planning] 3D 呈現層動工計畫與交接書已寫完、未啟動 → 下一步＝實作領導照 [計畫](workflows/planning/plans/2026-12-08-view3d-plan.md)「步驟 / 驗證」啟動 V0（[交接書](workflows/dispatch/handoffs/V0-foundation.md)，領導親自做）；待使用者確認：是否授權開視窗截圖（未授權前 3D 只交目視）、畫面驗收方式選項（verify spec 的 A–D）
+- [feature-dev] 3D 呈現層 V0 共用地基已收線（[done/V0-foundation.md](workflows/dispatch/handoffs/done/V0-foundation.md)）→ 下一步＝V1 鏡頭／點選 ∥ V2 網格，照 [計畫](workflows/planning/plans/2026-12-08-view3d-plan.md)「步驟 / 驗證」；待使用者確認：是否授權開視窗截圖（未授權前 3D 只交目視）、畫面驗收方式選項（verify spec 的 A–D）
 
 ## 各工作流 session-log
 
