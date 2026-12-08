@@ -1,6 +1,6 @@
 # 任務：實作呈現層（圖元清單＋兩個後端）、出快照看圖、T2 案例
 
-> 共同規矩見 [handoffs/README](README.md)（本交接書的一部分）。工人：codex `gpt-6-astra`（使用者指示：astra 看圖／畫圖較強；不可用依序換 `gpt-6.2-astra`、`gpt-6.1-astra`，不降 sol；codex 整體不可用或 goal 設不起來 → sonnet 子 agent）。前置：L0 已 commit。可與 L1 同時跑。
+> 共同規矩見 [handoffs/README](README.md)（本交接書的一部分）。工人：codex `gpt-6-astra`（使用者指示：astra 看圖／畫圖較強；不可用依序換 `gpt-6.2-astra`、`gpt-6.1-astra`，不降 sol；使用者定案「codex 寫碼、opus 代跑」，sonnet 只在 codex 完全不能用時才用）。前置：L0 已 commit。可與 L1 同時跑。
 
 ## 背景與唯一目標
 
@@ -19,9 +19,9 @@
 ## 工作
 
 1. 寫：`keymap` → `projection` → `draw_order` → `selection` → `shapes` → `draw_ground` → `draw_overlay` → `hud`（含 `lines()`）→ `draw_list` → `svg_backend` → `world_view`（`_draw` 後端）→ `input_controller` → `tests/cases_view.gd` → `tools/snapshot.gd` → `dev/snapshot.ps1`。寫完逐檔讀一遍自查（tab 縮排、型別、preload 路徑、契約名稱）。
-2. **出圖看圖**：`pwsh -NoProfile -File dev/snapshot.ps1`（fixture）→ 打開 `.local/snapshots/` 的 7 張 PNG 逐張看，照快照附錄第 4 節的自查項對照 view spec → 修 → 再出。**最多 3 輪**；L0 第 3 節若寫「codex 不能看圖」，只出 1 輪並在報告寫明「待領導看圖」。
-3. 跑 `pwsh -NoProfile -File dev/verify.ps1 -Scope view`，**最多 3 次**。
-4. 兩個指令回 75（`GODOT BUSY`）＝L1 在跑，等一下再跑、不計次；連續 3 次 → BLOCKED。
+2. **出圖看圖（領導代跑，回合制）**：工人沙箱起不了 shell，**不跑任何指令**。寫完即結束本次執行並在報告寫「請求代跑快照」；領導跑 `pwsh -NoProfile -File dev/snapshot.ps1`（fixture），把 7 張 PNG 以 `codex exec -i` 附回；工人照快照附錄第 4 節自查項對照 view spec 看圖 → 修。**看圖回合 ≤ 3**。
+3. 領導代跑 `pwsh -NoProfile -File dev/verify.ps1 -Scope view`，**view 驗證回合 ≤ 3**。任一上限用盡仍未過 → BLOCKED 附現況。
+4. 只寫 verify spec 列的 T2 案例；不另加測試檔、不寫自我檢查腳本。
 
 ## 硬性限制
 
@@ -48,25 +48,20 @@
 
 **就這 6 條**，不做其他驗證。
 
-## codex 啟動範本（實作領導用；PowerShell，在 repo 根）
+## codex 啟動（定案 2026-12-08，實作領導用）
 
-```powershell
-$repo  = 'C:\code\mine\mecha-battle'; $lane = 'L2'
-$model = 'gpt-6-astra'   # 不可用 → gpt-6.2-astra → gpt-6.1-astra（以 L0 結果檔第 3 節為準）
-$codex = Join-Path $env:LOCALAPPDATA 'Programs\OpenAI\Codex\bin\codex.exe'
-New-Item -ItemType Directory -Force "$repo\.local\codex", "$repo\.local\tmp\$lane" | Out-Null
-@"
-目標（goal）：完成 L2 並通過其 6 條驗收。（L0 實測：exec＋--ephemeral 無法設 goal，此行只是純文字目標）
-讀 $repo\wf\workflows\dispatch\handoffs\README.md 與 L2-view.md 並完整執行。看圖最多 3 輪、驗證最多 3 次；只跑交接書列出的指令，不另加測試。結束前輸出終局報告並寫到 .local\codex\L2-report.md。
-"@ | Set-Content -Encoding utf8 "$repo\.local\codex\$lane-prompt.md"
-$p = Start-Process -FilePath $codex -NoNewWindow -PassThru `
-  -ArgumentList @('exec','-m',$model,'-s','workspace-write','-C',$repo,'--ephemeral','--json','-o',"$repo\.local\codex\$lane-last.md",'-') `
-  -RedirectStandardInput  "$repo\.local\codex\$lane-prompt.md" `
-  -RedirectStandardOutput "$repo\.local\codex\$lane.log" `
-  -RedirectStandardError  "$repo\.local\codex\$lane.err.log"
-$p.PriorityClass = 'BelowNormal'; $p.Id
-```
+- 使用者定案：codex 寫碼、opus 代跑；**不加 `--ephemeral`**（讓 goal 生效，接受 `~/.codex` 留 session 紀錄）；沙箱維持 `-s workspace-write`，不加任何 bypass 旗標、不改 codex 設定。
+- 寫法沿用 L0：`Start-Process codex exec -m <model> -s workspace-write -C <repo> --json -o .local/codex/<線>-last.md -`，`-RedirectStandardInput` 指向 `.local/codex/` 下的 prompt 檔；看圖回合加 `-i <png>…`。
+- prompt 開頭：先以 `create_goal` 設目標再做事、未達成不要結束（goal 不生效時由領導以 `codex exec resume` 外層續跑）；第一步讀 `AGENTS.md`、`wf/WORKFLOWS.md`、`wf/STRUCTURE.md`、`wf/workflows/common/conventions.md`、`code-map.md`、`handoffs/README.md`、本交接書與它指到的 spec／plan。
+- 驗收第 3–5 條的「跑」皆指領導代跑；條件本身不變。
 
-**L0 實測（結果檔 §3）**：`--ephemeral` 下 goal 設不起來（首行 `/goal` 不被解析；`create_goal` 回「非 persistent thread」），沙箱內也啟動不了 shell（跑不了 `dev/*.ps1`）→ 依 plan 風險表本線改 **sonnet 子 agent** 照同一份交接書做；本範本只在使用者另行決定後才用。
+## 完成證據（2026-12-08 收線，實作領導核）
 
-stdin＝prompt 檔，讀完即 EOF；L0 第 3 節定案別的寫法就照改。不加 `--trust`、`--dangerously-*`、`--add-dir`；第 3 節寫「需要 `--approve-for-me`」才加。
+- 工人：codex `gpt-6-astra`，thread `01a25493-76c8-7c72-95d2-c530ee914405`（首跑＋3 次 `exec resume`）；goal 機制在非 ephemeral 下有效。
+- 領導代跑：快照 3 次（第 1 次 Parse Error：常數名 `Projection` 撞內建型別，改 `Proj` 後通過）、view 驗證 3／3 次（第 1 次同因 FAIL，第 2、3 次 OK）；看圖：工人 1 輪（附 7 張 PNG）＋領導讀圖 2 輪。
+1. PASS — 15 檔都在，`game/` 下最大 221 行（view 最大 `input_controller.gd` 204 行、`tools/snapshot.gd` 205 行）。
+2. PASS — 禁用字樣 Select-String 無輸出；`.submit(` 只在 `input_controller.gd`。
+3. PASS — `.local/snapshots/` 七張 PNG（＋SVG）齊；PNG 文字走線段字（L0 §2-B）。
+4. PASS — `.local/codex/L2-report.md` NOTES 有 7 段逐張結論（第 1 輪）；領導最終看圖結論見收線報告。
+5. PASS — 最後一次 `dev/verify.ps1 -Scope view`：`PASS T1 腳本可載入 (載入 18／缺 0)`、`PASS T2 投影與排序`、`VERIFY OK (view)`。
+6. PASS（附註）— L2 未動禁區；同時段的 `game/sim`、`game/app`、`cases_sim.gd` 變動屬 L1，`wf/` 三檔變動屬領導。

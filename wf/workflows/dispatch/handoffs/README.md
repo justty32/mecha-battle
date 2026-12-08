@@ -8,7 +8,7 @@
 |----|--------|------|
 | L0 地基 | [done/L0-foundation.md](done/L0-foundation.md)（已收線）| 實作領導親自 |
 | L1 模擬 | [L1-sim.md](L1-sim.md) | codex gpt-6-astra |
-| L2 呈現 | [L2-view.md](L2-view.md) | codex gpt-6-astra |
+| L2 呈現 | [done/L2-view.md](done/L2-view.md)（已收線）| codex gpt-6-astra |
 | L3 整合 | [L3-integration.md](L3-integration.md) | 實作領導親自 |
 
 ## 第一步（每條線都一樣）

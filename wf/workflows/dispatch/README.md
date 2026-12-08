@@ -70,8 +70,7 @@
 
 | 線 | 可寫目錄 | 唯讀 / 禁區 | 上線時間 |
 |----|---------|------------|---------|
-| L1 模擬 | `game/sim/`、`game/app/sim_clock.gd`、`game/tests/cases_sim.gd` | `game/data/`、`game/view/`、`dev/`、`wf/` | 待啟動 |
-| L2 呈現 | `game/view/`、`game/tests/cases_view.gd`、`game/tools/`、`dev/snapshot.ps1` | `game/sim/`、`game/app/`、`game/data/`、`dev/` 其餘、`wf/` | 待啟動 |
+| L1 模擬 | `game/sim/`、`game/app/sim_clock.gd`、`game/tests/cases_sim.gd` | `game/data/`、`game/view/`、`dev/`、`wf/` | 2026-12-08 15:34（codex gpt-6-astra，領導代跑 verify）|
 | L3 整合 | `game/main.tscn`、`game/app/main.gd`、`AGENTS.md` 與交接書列舉的 wf 文件 | `wf/tools/`、specs、research | 待啟動 |
 
 ### 保留給調度者，任何線都不得寫
@@ -86,6 +85,7 @@
 | 線 | 完成證據 | 收線時間 |
 |----|---------|---------|
 | L0 地基（上線 2026-12-08 15:15）| 8 條驗收全 PASS，證據附在 [done/L0-foundation.md](handoffs/done/L0-foundation.md) 末段；結果檔 [L0-results](../planning/plans/2026-12-08-prototype-L0-results.md)；commit `L0: 地基與環境驗證` | 2026-12-08 15:40 |
+| L2 呈現（上線 2026-12-08 15:34，codex gpt-6-astra，領導代跑）| 6 條驗收全 PASS，證據附在 [done/L2-view.md](handoffs/done/L2-view.md) 末段；commit `L2: 呈現層與快照` | 2026-12-08 15:52 |
 
 上面三張表是活狀態，隨每輪派線增減；膨脹到難讀就照 [STRUCTURE](../../STRUCTURE.md) 拆成 `CLAIMS.md`。
 

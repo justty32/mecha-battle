@@ -1,0 +1,77 @@
+extends CanvasLayer
+## lines() 不依賴節點狀態，供遊戲 Label 與 headless 快照共同使用。
+
+const Switches = preload("res://data/switches.gd")
+
+var world
+var clock
+var main
+var world_view
+var _label: Label
+
+
+static func lines(current_world, current_clock, proj, selection) -> PackedStringArray:
+	var out: PackedStringArray = []
+	out.append("%s  TICK %d" % ["PAUSED" if current_clock.paused else "RUNNING", current_world.tick])
+	out.append("SPEED %s  VIEW %s" % [str(current_clock.speed), proj.preset_name])
+	out.append("KY %.3f KZ %.3f ANGLE %s" % [proj.ky, proj.kz, str(proj.theta) if proj.mode == "tilt" else "N/A"])
+	for key in Switches.data():
+		var info: Dictionary = Switches.data()[key]
+		if not info.hotkey.is_empty():
+			out.append("%s %s %s" % [info.hotkey, key, _value(current_world.cfg[key])])
+	out.append("SELECTED %d" % selection.ids.size())
+	for id in selection.ids:
+		if not current_world.units_by_id.has(id):
+			continue
+		var u = current_world.units_by_id[id]
+		var weapons: PackedStringArray = []
+		for weapon in u.weapons:
+			weapons.append(str(weapon.cd_left))
+		out.append("#%d %s HP%d/%d CD%s" % [u.id, u.kind, u.hp, u.max_hp, "/".join(weapons)])
+	if current_world.winner != -1:
+		out.append("WINNER TEAM %d - R RESTART" % current_world.winner)
+	out.append("LMB SELECT SHIFT ADD RMB ORDER")
+	out.append("SPACE PAUSE . STEP -/= SPEED")
+	out.append("WASD/PAN MMB/DRAG WHEEL/ZOOM")
+	out.append("B BUILD RMB REMOVE ESC EXIT")
+	out.append("X STOP R RESET F1 DEBUG")
+	out.append("F2 VIEW F3 OUTLINE [/] ANGLE")
+	return out
+
+
+static func _value(value) -> String:
+	if value is bool:
+		return "ON" if value else "OFF"
+	return str(value)
+
+
+static func layout(cfg: Dictionary, size: Vector2) -> Dictionary:
+	var font_size: int = int(cfg.view.cell_px * 0.5 * 0.5 * (1.0 - 0.5 * 0.5))
+	var margin: float = font_size
+	var width: float = cfg.view.snapshot_size.x * 0.5 * 0.5
+	return {"font_size": font_size, "line_height": font_size * (1.0 + 0.5),
+		"panel": Rect2(Vector2(size.x - width, 0.0), Vector2(width, size.y)),
+		"origin": Vector2(size.x - width + margin, margin),
+		"map_area": Rect2(Vector2.ONE * margin, Vector2(size.x - width - margin - margin, size.y - margin - margin))}
+
+
+func _ready() -> void:
+	_label = Label.new()
+	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_label)
+
+
+func _process(_delta: float) -> void:
+	if world == null or clock == null or world_view == null or world_view.proj == null:
+		return
+	var style: Dictionary = layout(world.cfg, get_viewport().get_visible_rect().size)
+	_label.position = style.origin
+	_label.size = style.panel.size - Vector2.ONE * style.font_size
+	_label.add_theme_font_size_override("font_size", style.font_size)
+	_label.add_theme_constant_override("line_spacing", int(style.line_height - style.font_size))
+	_label.text = "\n".join(lines(world, clock, world_view.proj, world_view.selection))
+
+
+func push_events(_events: Array) -> void:
+	# 勝負直接讀 world.winner，避免重開後留下前一局的橫幅。
+	pass
