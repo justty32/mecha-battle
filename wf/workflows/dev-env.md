@@ -32,6 +32,8 @@
 | 快照 | `pwsh -NoProfile -File dev/snapshot.ps1 -Source sim` | 輸出 `.local/snapshots/` |
 | lint / format | 硬規則檢查見 [testing](testing.md) | 無 formatter |
 
+另有：`dev\play2d.cmd`（使用者）＝ `play.cmd` 加 `-- --view=2d` 開 2D 除錯視圖（`play.cmd` 預設 3D，遊戲中 F4 切換）；`pwsh -NoProfile -File dev/audit-outside.ps1 -Snapshot A`／`-Compare A,B` ＝ repo 外寫入稽核（只讀列 `%APPDATA%\Godot`、`%LOCALAPPDATA%\Godot`，快照存 `.local/tmp/L0/`，無差異印 `NO DIFF`）。
+
 驗證與測試指令不列這裡——連同「誰跑」一起在 [testing](testing.md)。
 
 ## 跨機 / 離線差異

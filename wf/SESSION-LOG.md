@@ -11,8 +11,8 @@
 
 ## 最新進度
 
-- [續行點] compact 後從這接：等使用者目視（3D 8 項＋z 軸 7 項，清單在 [wait-user/visual](wait-user/visual.md)）→ 依回報派 codex 線修；HEAD `0c5a608`（Z5 收線：邊走邊升降＋3D 點選本體，見 [done/Z5](workflows/dispatch/handoffs/done/Z5-walk-shift.md)；之後只有續行點 commit）已推 origin main、無現役線。待補小項：space／sea 配色與參考平面為佔位值（等使用者目視再定）；`voxel_sample` 已補但無消費者（`voxel_mesh.gd` 選配未做）
-- [tidy] 2D 原型的 spec／plan／research 尚未移 `archive/`；view3d、zaxis 的 spec／plan 完工後同為封存候選：契約檔（prototype-plan-contracts、view3d／zaxis plan-contracts）仍被 conventions、handoffs/README 當現行契約引用，verify spec 仍被 wait-user/visual 的 open 目視項引用 → 目視項清掉後再盤點入鏈、整批 `git mv` 並拿掉活文件裡的連結（本次只登記、未搬）
+- [續行點] 路線圖已清空（2D 原型、3D、輪子試作、z 軸 Z0–Z5、P1 全部完成；目視已過），下一大項待使用者定方向；無現役線。完工的 spec／plan／research 已封存到 `planning/archive/`，現行契約見 [planning](workflows/planning.md)
+- [planning] 未做小項：space／sea 配色與參考平面仍是佔位值（使用者目視回報 OK，未另定值）；`mech_parts` 的 `voxel_sample` 無消費者（選配 `view3d/voxel_mesh.gd` 未做）；`dev/snapshot3d.ps1 -Method wire`（D4 線框快照）未做 → 使用者要做再排線
 
 ## 各工作流 session-log
 

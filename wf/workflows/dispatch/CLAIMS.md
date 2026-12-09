@@ -2,7 +2,7 @@
 
 [dispatch](README.md)｜[handoffs](handoffs/README.md)
 
-由 [dispatch README](README.md) 拆出（2026-12-09，README 逼近 8 KB）。三張表是活狀態，隨每輪派線增減；登記與收線規則見 README「流程」第 2、6 步。
+三張表是活狀態，隨每輪派線增減；登記與收線規則見 README「流程」第 2、6 步。
 
 ## 現役
 
