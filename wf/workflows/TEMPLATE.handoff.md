@@ -16,7 +16,7 @@
 
 - **禁區**：`<這條線不得寫的路徑>`（唯讀或完全不碰）。
 - **可拿的鎖**：`<資源鎖清單；一個都不給就寫「不取任何鎖」>`（規則見 [resources](resources.md)）。
-- **不 push**；commit 到 `<repo>` 的 `<分支>`，push 等使用者確認（守鐵律 2：授權來源）。
+- **線本身不 push**；commit 到 `<repo>` 的 `<分支>`。收線驗證通過後由領導／調度者推送（不 force）；推送要有授權來源（鐵律 2），本專案已授權推 `origin main`，見 [user](common/user.md)。
 - **暫存與丟棄物放哪**：`<大檔丟 /tmp/<線名>-trash/、KB 級文字丟 <交接書目錄>/<線名>/trash/>`；**不要 `rm`**。
 - **整檔改寫用單一 Update 操作**，不要拆成 Delete＋Add（理由見 [dispatch/lessons](dispatch/lessons.md)）。
 - <其他：不得動的設定檔、不得啟動的程式、額度上限…>

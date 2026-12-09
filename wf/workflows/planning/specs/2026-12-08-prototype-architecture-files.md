@@ -45,6 +45,7 @@ mecha-battle/
 1. **單檔 ≤ 300 行**。預估最容易超標的是 `movement.gd`、`input_controller.gd`、`cases_sim.gd`；超過就按職責再拆（例如把落點分配拆成 `formation.gd`），拆檔時同步更新檔案清單。
 2. **跨檔引用一律 `const X = preload("res://…/x.gd")`，不用 `class_name`**。原因：全域類別名要靠編輯器掃描後寫進 `.godot/` 快取才認得，fresh clone 直接跑 `--headless --script` 可能找不到（待細化段驗證；用 preload 就不受影響）。
 3. **不用 autoload、不用 InputMap、不用訊號跨層**（view 讀狀態＋取事件）。
+   > 註（2026-12-09）：autoload 已解禁（app／view／`addons/` 可用，`game/sim/` 不取用）；`class_name` 仍禁（`addons/` 依輪子條件例外）。現行決定以 [decisions](../../decisions.md) 為準，本條保留原文。
 4. 變數與函式加型別標註；識別字用英文，註解用繁中（預設，使用者可改）。
 另外三條是可以用搜尋檢查的硬規則：
 

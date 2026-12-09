@@ -79,7 +79,7 @@ sleep 5
 
 ## 線不能 commit 的環境
 
-沙箱拿不到憑證、或機器政策不允許時：線**只改工作樹**，回報改了哪些檔與位置，**不回報分支／commit hash／push**。commit 由調度者核完再做，push 一律等使用者。
+沙箱拿不到憑證、或機器政策不允許時：線**只改工作樹**，回報改了哪些檔與位置，**不回報分支／commit hash／push**。commit 由調度者核完再做；線本身不 push，收線驗證通過後由調度者推送（不 force、要有授權來源；本專案已授權推 `origin main`，見 [user](../common/user.md)）。
 
 也不准繞路：**不得 clone 到暫存目錄、不得另設 git-dir、不得用 `git apply` 把 diff 搬進副本。**
 

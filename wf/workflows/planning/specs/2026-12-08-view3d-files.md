@@ -4,6 +4,8 @@
 
 約定照 [conventions](../../common/conventions.md)：每支 `.gd` ≤ 300 行、只用 `preload`、無 `class_name`、無 autoload、不放素材檔。新資料夾 `game/view3d/`，不覆蓋 `game/view/`。依賴方向：`view3d` 可 preload `data/` 與 `view/` 的共用檔；`view/` 不得 preload `view3d/`；`sim/` 兩者都不碰。
 
+> 註（2026-12-09）：autoload 已解禁（app／view／`addons/` 可用，`game/sim/` 不取用）；`class_name` 仍禁（`addons/` 依輪子條件例外）。現行決定以 [decisions](../../decisions.md) 為準，本段保留原文。
+
 切線順序：**V0 →（V1 ∥ V2）→ V3**。每條線只寫自己清單內的檔，清單互不重疊。
 
 ## V0 共用地基（單線先行；行為不變的抽出與加鍵）

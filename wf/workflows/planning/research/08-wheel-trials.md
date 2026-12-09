@@ -1,8 +1,8 @@
-# 題 8：現成輪子試作 1–3 結果
+# 題 8：現成輪子試作 1–5 結果
 
 [研究 README](README.md)｜調查與判準：[07 主檔](07-existing-wheels.md)｜細節數字、坑、重現：[08 附檔](08-wheel-trials-details.md)
 
-2026-12-09 實測：Godot 4.7.2 headless，本機 Windows 11。試作放在 `.local/tmp/trials/`（不進 git），`game/` 未改。
+2026-12-09 實測：Godot 4.7.2 headless，本機 Windows 11（試作 4、5 同日後補）。試作放在 `.local/tmp/trials/`（不進 git），`game/` 未改。
 
 ## 結論
 
@@ -16,6 +16,8 @@
 
    「≤105%」照平均算是過，照逐組算有 8.5% 的組沒過；因為結論已定為維持自寫，不必再定義採哪種算法。
 4. **RVO 避讓**：關掉多執行緒（`override.cfg`）後同機可重現，但這個設定文件沒有承諾。窄道仍固定有 1 個單位卡到最後，卡住的 unit-tick 數（1978）也多於自寫版（1705）。要用它，就得自己補防卡，那正是 `movement.gd` 已在做的事。
+5. **MultiMesh（試作 4）**：API 照規矩用（`use_colors`／`use_custom_data` 在 `instance_count` 為 0 時設）可正常寫入，但 **headless（dummy 渲染器）不保留實例資料**：`get_instance_transform`／`color`／`custom_data` 讀回預設值、`buffer.size()` 為 0。所以 [07 主檔](07-existing-wheels.md) 原定的「headless 讀回與輸入一致」驗不了；之後若採用，headless 測試只能斷言自己組出來的輸入陣列，畫面交使用者目視。繪製耗時 headless 量不到；量到的寫入耗時是 dummy 的呼叫成本，不代表實機。
+6. **程式建 Animation（試作 5）**：可行。兩條 `TYPE_VALUE` 旋轉軌、`seek(0.5, true)` 與 `advance(0.25)` 兩次的誤差都是 0（判準 1e-4），跨行程結果相同；`TYPE_ROTATION_3D` 軌與 slerp 期望值差 0.00069 rad（選做項，未設判準）。100 台建立約 1.6 ms、全部 seek 一輪約 0.8 ms、advance 一輪約 0.4 ms（headless CPU，繪製耗時量不到）。機體動作排進 roadmap 時可直接用，不需要外掛。
 
 ## 判準對照
 
@@ -39,4 +41,5 @@
 
 - 只在本機測過；單執行緒 RVO 只驗了 2 個行程 × 2 跑。
 - RVO 參數沒調（依指示不為過判準調整），換參數的效果未知。
-- 試作 4、5（MultiMesh、程式建 Animation）沒做。AStar3D 的 6 鄰接對照也沒做。
+- AStar3D 的 6 鄰接對照沒做。
+- 試作 4、5 只在 headless 跑：MultiMesh 實際能否畫出、顏色是否正確、繪製耗時都要開視窗才知道，未驗。

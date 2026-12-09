@@ -34,6 +34,23 @@
 - **RVO 單執行緒**（2 行程 × 2 跑）：4 跑全同。open 第 382 tick 全到；narrow 只到 19/20，卡住 19 次、9 單位、1978 unit-tick。
 - **callback**：都在設速度的同一個 physics frame 送達，0 漏收。
 
+## 試作 4：MultiMesh（100 實例，per-instance 顏色＋custom data）
+
+- **寫入**：100 筆 transform＋color＋custom 寫入 56 µs；`instance_count` 讀回 100，`visible_instance_count` -1（預設＝全部）。
+- **讀回（headless）**：transform 最大誤差 47.6、color 1.0、custom 0.99——讀回的是預設值；掛上 `MultiMeshInstance3D` 等 2 frame 後仍同；`buffer.size()`＝0。判定 dummy 渲染器不保留實例資料。
+- **規模**（dummy 呼叫成本，不代表實機）：寫滿 100／1000／10000 筆 43／149／1538 µs；只更新 transform 一輪 27／93／765 µs；整批指派 `buffer` 21／22／546 µs。
+- **對照**：`MeshInstance3D` 100／1000 個建立＋掛樹 721／6332 µs、更新一輪 35／299 µs。
+- **晚設 `use_colors`**：`instance_count` 已 10 時設 `use_colors = true`，引擎印 `ERROR: Instance count must be 0 to toggle whether colors are used.`，值仍為 false（07 附檔記的坑屬實）。
+- **繪製耗時**：headless 量不到。
+
+## 試作 5：程式建 Animation
+
+- **建軌**：兩條 `TYPE_VALUE`（`arm_r:rotation`、`arm_l:rotation`，線性、連續更新）＋選做一條 `TYPE_ROTATION_3D`（head），共 74 µs。
+- **正確性**：`seek(0.5, true)` 誤差 0；`seek(0)` 後 `advance(0.25)` 兩次誤差 0；ROTATION_3D 與 slerp 期望差 0.000691 rad。
+- **規模**（100 台共用一個 AnimationLibrary，手動處理模式）：建立＋掛樹＋play 1611 µs；全部 seek 831 µs；全部 advance(1/30) 362 µs。
+- **決定性**：100 台 arm_r 的 z 旋轉 hash 兩次行程相同（2344331257）。`root_child_count_end=0`。
+- **繪製耗時**：headless 量不到。
+
 ## 踩到的坑（做 X 時要 Y）
 
 多執行緒相關設定（4.7.2 實際列出）；avoidance 的設定只在啟動時讀，要改就在專案根放 `override.cfg`：
@@ -60,6 +77,8 @@
 pwsh -NoProfile -File .local/tmp/trials/run.ps1 -Script t1_astar3d -Tag runX
 pwsh -NoProfile -File .local/tmp/trials/run.ps1 -Script t2_navpath -Tag runX
 pwsh -NoProfile -File .local/tmp/trials/run.ps1 -Script t3_rvo -Tag runX -TimeoutSec 500 -Extra "--fixed-fps 30"
+pwsh -NoProfile -File .local/tmp/trials/run.ps1 -Script t4_multimesh -Tag runX
+pwsh -NoProfile -File .local/tmp/trials/run.ps1 -Script t5_anim -Tag runX
 ```
 
 - 單執行緒變體：先把 `override-st.cfg` 複製成 `proj/override.cfg`，跑完再 mv 到 `trash/`。
