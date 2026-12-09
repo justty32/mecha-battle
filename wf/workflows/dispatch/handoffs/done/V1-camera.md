@@ -51,3 +51,15 @@
 - `Start-Process codex exec -m gpt-6-astra -s workspace-write -C <repo> --json -o .local/codex/V1-last.md -`，`-RedirectStandardInput` 指向 `.local/codex/V1-prompt.md`。**不加 `--ephemeral`**；不加 bypass 旗標、不關沙箱、不改 codex 設定。
 - prompt 開頭：先以 `create_goal` 設目標再做事、未達成不要結束；第一步讀上面的必讀清單。**prompt 不要禁用 node_repl**（上一輪禁用導致空轉）。
 - 續跑：`codex exec resume <thread id>`，把 verify 輸出貼回。總回合（含首跑）≤ 4。
+
+## 完成證據（2026-12-09 收線，實作領導核）
+
+- 工人：codex `gpt-6-astra`，thread `01a25842-93b1-70f0-901c-00cb343a0337`（首跑＋2 次 `exec resume`，總回合 3／4）；首跑約 2 分鐘寫完 4 檔，goal 有效、未空轉、未越界、未加碼測試。
+- 領導代跑 view3d 驗證 3／3 回合：①首跑全綠 ②變紅證明 ③還原後全綠。
+1. PASS — 4 檔都在：coords3d 36、cam_rig 134、pick3d 121、cases_view3d 117 行。
+2. PASS — 指定 `Select-String`（`res://sim/|class_name|extends Node|Camera3D\.new|Input\.|get_tree\(`）無輸出。
+3. PASS — 回合 3 `dev/verify.ps1 -Scope view3d`：`PASS T1 腳本可載入 (載入 13／缺 0／未建 6)`、`PASS T9 3D 座標與鏡頭`、`PASS T10 3D 點選`、末行 `VERIFY OK (view3d)`，0 個 `SCRIPT ERROR`；log 存 `.local/tmp/V1/verify-final.log`。收線前完整 `dev/verify.ps1` 也 `VERIFY OK`（T1–T11 PASS、T12 SKIP 未建）。
+4. PASS — 回合 2 把 `T9_EXPECTED_WORLD` 改 `Vector3(1.0, 2.0, -0.5)`、`T10_NEAREST_ID` 改 1：`FAIL T9 3D 座標與鏡頭: coordinate mapping differs from expected world point`、`FAIL T10 3D 點選: ray crossing two units did not select nearest unit`、`VERIFY FAIL: 正常跑 exit=3`（`.local/tmp/V1/verify-redproof.log`）；已還原。報告 `.local/codex/V1-report.md`。
+5. PASS — `git status --short -- game/view game/data game/sim game/app game/tests/verify.gd dev wf AGENTS.md` 只有領導改的 `wf/` 兩檔（SESSION-LOG、dispatch 領地表上線時間），工人未動禁區。
+
+註：簽名照契約第 4 節，無偏離。新檔未產生 `.gd.uid`（headless 不產生）。
