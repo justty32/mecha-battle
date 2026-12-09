@@ -1,6 +1,8 @@
 extends RefCounted
 ## 冷卻、索敵與命中依 id 順序結算；死亡立即停火，移除留給 tick 尾端。
 
+const Layers = preload("res://sim/layers.gd")
+
 
 static func step(world) -> void:
 	for unit in world.units:
@@ -19,11 +21,13 @@ static func step(world) -> void:
 			unit.target_id = target.id if target != null else 0
 		if target == null:
 			continue
+		if Layers.shifting(unit) and not world.cfg.layers.fire_while_shifting:
+			continue
 		if not world.cfg.fire_while_moving and not unit.pos.is_equal_approx(unit.prev_pos):
 			continue
 		unit.facing = unit.pos.angle_to_point(target.pos)
-		var distance: float = unit.pos.distance_to(target.pos)
-		var multiplier: float = _cover_multiplier(world, unit.pos, target.pos)
+		var distance: float = Layers.dist(unit, target)
+		var multiplier: float = _cover_multiplier(world, unit.pos, target.pos, Layers.fire_layer(unit, target))
 		for weapon in unit.weapons:
 			var rule: Dictionary = world.cfg.weapons[weapon.kind]
 			if not target.alive:
@@ -34,7 +38,11 @@ static func step(world) -> void:
 			if world.cfg.suppression_enabled and unit.suppression > world.cfg.suppression.threshold:
 				cooldown *= world.cfg.suppression.cd_mult
 			weapon.cd_left = maxi(1, roundi(cooldown))
-			world.events.append({"type": "shot", "from": unit.pos, "to": target.pos, "weapon": weapon.kind})
+			var shot: Dictionary = {"type": "shot", "from": unit.pos, "to": target.pos, "weapon": weapon.kind}
+			if Layers.count(world.cfg) > 1:
+				shot["from_alt"] = unit.alt
+				shot["to_alt"] = target.alt
+			world.events.append(shot)
 			target.hp = maxf(0.0, target.hp - rule.damage * multiplier)
 			if world.cfg.suppression_enabled:
 				target.suppression = minf(1.0, target.suppression + world.cfg.suppression.per_hit)
@@ -52,7 +60,9 @@ static func visible_enemies(world, unit) -> Array:
 
 
 static func in_range(world, unit, target) -> bool:
-	var distance: float = unit.pos.distance_to(target.pos)
+	if not Layers.can_engage(world, unit, target):
+		return false
+	var distance: float = Layers.dist(unit, target)
 	for weapon in unit.weapons:
 		var rule: Dictionary = world.cfg.weapons[weapon.kind]
 		if distance >= rule.min_range and distance <= rule.range:
@@ -60,10 +70,11 @@ static func in_range(world, unit, target) -> bool:
 	return false
 
 
-static func fire_clear(world, from: Vector2, to: Vector2) -> bool:
+static func fire_clear(world, from: Vector2, to: Vector2, layer: int = 0) -> bool:
 	if world.cfg.buildings_block_fire:
-		for cell in world.grid.segment_cells(from, to):
-			if world.grid.blocks_fire.get(cell, false):
+		var grid: Variant = world.grids[layer]
+		for cell in grid.segment_cells(from, to):
+			if grid.blocks_fire.get(cell, false):
 				return false
 	return true
 
@@ -71,22 +82,23 @@ static func fire_clear(world, from: Vector2, to: Vector2) -> bool:
 static func _select_target(world, unit):
 	if unit.order.get("type", "") == "ATTACK":
 		var ordered = world.units_by_id.get(unit.order.target_id)
-		if ordered != null and ordered.alive and in_range(world, unit, ordered) and fire_clear(world, unit.pos, ordered.pos):
+		if ordered != null and ordered.alive and in_range(world, unit, ordered) and fire_clear(world, unit.pos, ordered.pos, Layers.fire_layer(unit, ordered)):
 			return ordered
 	var nearest = null
 	var best: float = INF
 	for other in visible_enemies(world, unit):
 		var distance: float = unit.pos.distance_squared_to(other.pos)
-		if distance < best and in_range(world, unit, other) and fire_clear(world, unit.pos, other.pos):
+		if distance < best and in_range(world, unit, other) and fire_clear(world, unit.pos, other.pos, Layers.fire_layer(unit, other)):
 			nearest = other
 			best = distance
 	return nearest
 
 
-static func _cover_multiplier(world, from: Vector2, to: Vector2) -> float:
+static func _cover_multiplier(world, from: Vector2, to: Vector2, layer: int = 0) -> float:
 	if world.cfg.cover_enabled:
-		for cell in world.grid.segment_cells(from, to):
-			if world.grid.cover.get(cell, false) and world.grid.cell_center(cell).distance_to(to) <= world.cfg.combat.cover_dist:
+		var grid: Variant = world.grids[layer]
+		for cell in grid.segment_cells(from, to):
+			if grid.cover.get(cell, false) and grid.cell_center(cell).distance_to(to) <= world.cfg.combat.cover_dist:
 				return world.cfg.combat.cover_mult
 	return 1.0
 

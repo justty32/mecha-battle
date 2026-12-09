@@ -9,12 +9,15 @@ const Movement = preload("res://sim/movement.gd")
 const Combat = preload("res://sim/combat.gd")
 const Objectives = preload("res://sim/objectives.gd")
 const EnemyAI = preload("res://sim/enemy_ai.gd")
+const Layers = preload("res://sim/layers.gd")
 
 var cfg: Dictionary = {}
 var tick: int = 0
 var dt: float
 var grid
 var pathfinder
+var grids: Array = []
+var pathfinders: Array = []
 var units: Array = []
 var units_by_id: Dictionary = {}
 var buildings: Array = []
@@ -34,6 +37,9 @@ static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary)
 	world.cfg = defs.duplicate(true)
 	world.cfg.merge(switches.duplicate(true), true)
 	world.dt = 1.0 / float(world.cfg.tick_hz)
+	world.cfg.env = scenario.get("env", "ground")
+	world.cfg.layer_alts = Layers.valid_alts(scenario.get("layer_alts"), world.cfg.layers.max_count)
+	world.cfg.layers.shift_ticks = maxi(1, roundi(world.cfg.layers.shift_s * world.cfg.tick_hz))
 	# 保留秒制原值，另外提供規則直接使用的整數 tick 欄位。
 	for weapon in world.cfg.weapons.values():
 		weapon.cooldown_ticks = maxi(1, roundi(weapon.cooldown * world.cfg.tick_hz))
@@ -42,8 +48,11 @@ static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary)
 	world.cfg.ai.think_ticks = maxi(1, roundi(world.cfg.ai.think_s * world.cfg.tick_hz))
 	world.cfg.points.capture_ticks = maxi(1, roundi(world.cfg.points.capture_s * world.cfg.tick_hz))
 	world.cfg.points.hold_win_ticks = maxi(1, roundi(world.cfg.points.hold_win_s * world.cfg.tick_hz))
-	world.grid = Grid.new(world.cfg)
-	world.pathfinder = Pathfinder.new(world.grid)
+	for k in range(Layers.count(world.cfg)):
+		world.grids.append(Grid.new(world.cfg))
+		world.pathfinders.append(Pathfinder.new(world.grids[k]))
+	world.grid = world.grids[0]
+	world.pathfinder = world.pathfinders[0]
 	for spawn in scenario.get("units", []):
 		var unit = Unit.new(world.units.size() + 1, spawn, world.cfg)
 		world.units.append(unit)
@@ -105,11 +114,14 @@ func remove_building(building: Dictionary) -> void:
 
 
 func _sync_building(building: Dictionary, present: bool) -> void:
-	grid.write_building(building, present)
-	for y in range(building.cell.y, building.cell.y + building.size.y):
-		for x in range(building.cell.x, building.cell.x + building.size.x):
-			var cell := Vector2i(x, y)
-			pathfinder.set_solid(cell, grid.is_solid(cell))
+	for k in range(grids.size()):
+		if not Layers.reaches(cfg, building.kind, k):
+			continue
+		grids[k].write_building(building, present)
+		for y in range(building.cell.y, building.cell.y + building.size.y):
+			for x in range(building.cell.x, building.cell.x + building.size.x):
+				var cell := Vector2i(x, y)
+				pathfinders[k].set_solid(cell, grids[k].is_solid(cell))
 	path_epoch += 1
 
 
@@ -121,13 +133,17 @@ func digest() -> int:
 			unit.weapons, unit.order, unit.path, unit.path_i, unit.target_id,
 			unit.suppression, unit.alive, unit.stuck_ticks, unit.stuck_distance,
 			unit.stuck_retries, unit.path_epoch, unit.goal, unit.last_target_pos,
-			unit.last_repath_tick])
+			unit.last_repath_tick, unit.layer, unit.layer_to, unit.shift_left,
+			unit.alt, unit.prev_alt])
 	var cells: Array = []
-	for y in range(grid.h):
-		for x in range(grid.w):
-			var cell := Vector2i(x, y)
-			cells.append([grid.is_solid(cell), grid.blocks_fire.get(cell, false),
-				grid.cover.get(cell, false), grid.occupant.get(cell, 0)])
+	for k in range(grids.size()):
+		var layer_cells: Array = []
+		for y in range(grids[k].h):
+			for x in range(grids[k].w):
+				var cell := Vector2i(x, y)
+				layer_cells.append([grids[k].is_solid(cell), grids[k].blocks_fire.get(cell, false),
+					grids[k].cover.get(cell, false), grids[k].occupant.get(cell, 0)])
+		cells.append(layer_cells)
 	return hash([cfg, tick, dt, unit_state, buildings, points, winner,
 		order_log, path_epoch, events, next_building_id, cells,
 		contacted_enemies, point_hold_team, point_hold_ticks])

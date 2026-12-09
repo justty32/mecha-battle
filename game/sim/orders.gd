@@ -2,9 +2,11 @@ extends RefCounted
 ## 先驗證整筆指令，再提交變更；呼叫者保有的字典不會成為模擬狀態。
 
 const Movement = preload("res://sim/movement.gd")
+const Layers = preload("res://sim/layers.gd")
 const MOVE: String = "MOVE"
 const ATTACK: String = "ATTACK"
 const STOP: String = "STOP"
+const LAYER: String = "LAYER"
 const PLACE: String = "PLACE"
 const REMOVE: String = "REMOVE"
 
@@ -28,7 +30,7 @@ static func apply(world, order: Dictionary) -> bool:
 					world.remove_building(building)
 					return true
 			return false
-		MOVE, ATTACK, STOP:
+		MOVE, ATTACK, STOP, LAYER:
 			return _units_order(world, order)
 	return false
 
@@ -49,14 +51,26 @@ static func _units_order(world, order: Dictionary) -> bool:
 	for id in ids:
 		selected.append(world.units_by_id[id])
 	var slots: Dictionary = {}
+	if order.type == LAYER or (order.type == MOVE and order.has("layer")):
+		if typeof(order.get("layer")) != TYPE_INT:
+			return false
+		if order.layer < 0 or order.layer >= Layers.count(world.cfg):
+			return false
 	if order.type == MOVE:
 		if typeof(order.get("pos")) != TYPE_VECTOR2:
 			return false
 		if not order.pos.is_finite() or not world.grid.in_bounds(world.grid.cell_of(order.pos)):
 			return false
-		slots = Movement.assign_slots(world, selected, order.pos)
+		var slot_layer: int = selected[0].layer_to
+		for unit in selected:
+			slot_layer = mini(slot_layer, unit.layer_to)
+		slots = Movement.assign_slots(world, selected, order.pos, order.get("layer", slot_layer))
 		if slots.size() != selected.size():
 			return false
+	elif order.type == LAYER:
+		for unit in selected:
+			if not Layers.can_shift(world, unit, order.layer):
+				return false
 	elif order.type == ATTACK:
 		if order.has("auto_chase") and typeof(order.auto_chase) != TYPE_BOOL:
 			return false
@@ -72,7 +86,14 @@ static func _units_order(world, order: Dictionary) -> bool:
 		unit.stop()
 		if order.type == MOVE:
 			unit.order = {"type": MOVE, "pos": slots[unit.id]}
-			Movement.repath(world, unit, slots[unit.id])
+			if order.has("layer"):
+				unit.order["layer"] = order.layer
+			if Layers.shifting(unit) or int(order.get("layer", unit.layer)) > unit.layer:
+				unit.goal = slots[unit.id]
+			else:
+				Movement.repath(world, unit, slots[unit.id])
+		elif order.type == LAYER:
+			unit.order = {"type": LAYER, "layer": order.layer}
 		elif order.type == ATTACK:
 			unit.order = {"type": ATTACK, "target_id": order.target_id}
 			if order.get("auto_chase", false) == true:

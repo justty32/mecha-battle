@@ -54,3 +54,30 @@ z 軸採離散層，所有跨層判斷集中在新檔 `sim/layers.gd`，其他 s
 - **compact 間隙**：一線一 thread、不 compact；回合用完即收線，不在同 thread 接下一段。
 
 > 自查：「唯一目標」要求軌跡相同，取捨 2 要求單層走舊路徑，工作 3 每回合比軌跡，三者一致；衝突以契約為準。
+
+## 完成證據（2026-12-09 收線，實作領導核；上線 10:20）
+
+```
+=== FINAL REPORT Z1 ===
+STATUS: DONE
+SUMMARY: 跨層判斷集中在新檔 sim/layers.gd，七支 sim 檔只呼叫它，單層場景逐位元走舊路徑；T13–T15 首跑即綠、三次變紅證明皆紅，基準軌跡與 Z0 before 相同。
+FILES CHANGED:
+- game/sim/layers.gd（新增，90 行）
+- game/sim/unit.gd、sim_world.gd、orders.gd、movement.gd、combat.gd、objectives.gd、enemy_ai.gd（修改）
+- game/tests/cases_layers.gd（新增，168 行，只含 T13–T15）
+ACCEPTANCE:
+1. PASS — 9 檔都在，行數 layers 90／unit 67／sim_world 149／orders 104／movement 258／combat 115／objectives 74／enemy_ai 61／cases_layers 168；未用選配 formation.gd；無 .gd.uid 產生。
+2. PASS — sim 硬規則 Select-String（含 sim_clock.gd）無輸出。
+3. PASS — 最後一次 `dev/verify.ps1 -Scope sim`：`PASS T1 (載入 19／缺 0／未建 0)`、PASS T3–T8、PASS T13–T15、末行 `VERIFY OK`（`.local/tmp/Z1/verify-final-normal.log`）。收線前完整 `dev/verify.ps1`：PASS T1–T15、T1 `(載入 49／缺 0／未建 0)`、破壞跑 exit=7 FAIL 7 條、末行 `VERIFY OK`（`.local/tmp/Z1/verify-full-*.log`）。
+4. PASS — `.local/tmp/verify-sabotage.log` 含 `FAIL T13 分層移動: 上升 MOVE 未越牆抵達高層`、`FAIL T14 跨層戰鬥: 高層射手未越過 block 傷害地面目標`（副本 `.local/tmp/Z1/verify-final-sabotage.log`）。
+5. PASS — `.local/tmp/Z1/trace.txt` 末行 `TRACE OK ticks=1800`，與 `.local/tmp/Z0/trace-before.txt` hash 比較印 `True`（回合 1 即相同，未重錄 before）。
+6. PASS — R1（`shares` 恆真＋`fire_layer` 恆 0＋digest 拿掉 `unit.layer`）：`FAIL T13 分層移動: 異層單位互相推擠`、`FAIL T14 …高層射手未越過 block…`、`FAIL T15 分層決定性: digest 未包含 layer 欄位`（`.local/tmp/Z1/redproof-R1.log`）。R2（`reaches` 恆真＋`dist` 高差當 0＋`valid_alts` 缺省回 `[0.0, 3.0]`）：`FAIL T13 …上升 MOVE 未越牆抵達高層`、`FAIL T14 …`、`FAIL T15 …預設場景非單層或舊別名不指向第 0 層`（`redproof-R2.log`）。
+7. PASS — R3（`orders.gd` 的 W > L 跳過條件改 `if false:`，一律當下 repath）：`FAIL T13 分層移動: 上升 MOVE 下令時就尋路或清掉命令`，T14、T15 PASS（`redproof-R3.log`）；三檔從 `.local/tmp/Z1/bak/` 還原（cmp 相同）後 `-Scope sim` 末行 `VERIFY OK`。
+8. PASS — `git status --short -- game/data game/app game/tools game/tests/verify.gd game/sim/grid.gd game/sim/pathfinder.gd dev wf AGENTS.md` 無輸出（收線登記前）。
+NOTES: 契約無偏離。R2 的 T14 先在「越 block」那步紅（建築寫進所有層），`dist` 那步未單獨跑到；驗收只要求三案各紅，未另拆跑。三案耗時未單獨量（sim 整跑正常＋破壞約 1 分內）。
+=== END ===
+```
+
+- 工人：codex `gpt-6-astra`，thread `01a25899-ce1a-7563-98a8-c35f6d9e2d01`；首跑約 4 分鐘寫完 9 檔，回合 2／5（首跑＋1 次 `exec resume` 只改終局報告）；goal 有效、未空轉、未越界、未加碼測試；報告 `.local/codex/Z1-report.md`。
+- 領導親手改的程式行：無（R1–R3 的臨時改壞已全數還原）。
+- 新癖好：首跑就預先在 T13 加「上升 MOVE 下令後未尋路」的斷言，好讓 R3 有東西抓——會依交接書的變紅要求反推測試寫法。

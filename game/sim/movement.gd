@@ -1,30 +1,33 @@
 extends RefCounted
 ## 固定步長移動；所有配對與推擠以單位 id 的既有順序處理。
 
+const Layers = preload("res://sim/layers.gd")
 
-static func formation_slots(world, center: Vector2, count: int, spacing: float, radius: float) -> Array:
+
+static func formation_slots(world, center: Vector2, count: int, spacing: float, radius: float, layer: int = 0) -> Array:
 	var slots: Array = []
-	var rings: int = ceili(maxf(world.grid.w, world.grid.h) / spacing)
+	var grid: Variant = world.grids[layer]
+	var rings: int = ceili(maxf(grid.w, grid.h) / spacing)
 	for ring in range(rings + 1):
 		for y in range(-ring, ring + 1):
 			for x in range(-ring, ring + 1):
 				if maxi(absi(x), absi(y)) != ring:
 					continue
 				var point: Vector2 = center + Vector2(x, y) * spacing
-				if not world.grid.circle_hits_solid(point, radius):
+				if not grid.circle_hits_solid(point, radius):
 					slots.append(point)
 					if slots.size() == count:
 						return slots
 	return slots
 
 
-static func assign_slots(world, selected: Array, center: Vector2) -> Dictionary:
+static func assign_slots(world, selected: Array, center: Vector2, layer: int = 0) -> Dictionary:
 	if selected.size() == 1:
 		return {selected[0].id: center}
 	var radius: float = 0.0
 	for unit in selected:
 		radius = maxf(radius, unit.radius)
-	var slots: Array = formation_slots(world, center, selected.size(), world.cfg.move.formation_spacing, radius)
+	var slots: Array = formation_slots(world, center, selected.size(), world.cfg.move.formation_spacing, radius, layer)
 	var available: Array = selected.duplicate()
 	var assigned: Dictionary = {}
 	while not slots.is_empty() and not available.is_empty():
@@ -45,7 +48,7 @@ static func assign_slots(world, selected: Array, center: Vector2) -> Dictionary:
 
 
 static func repath(world, unit, destination: Vector2) -> void:
-	unit.path = world.pathfinder.find_path(unit.pos, destination, unit.radius)
+	unit.path = Layers.path_of(world, unit).find_path(unit.pos, destination, unit.radius)
 	unit.path_i = 0
 	unit.path_epoch = world.path_epoch
 	unit.last_repath_tick = world.tick
@@ -58,24 +61,29 @@ static func repath(world, unit, destination: Vector2) -> void:
 
 static func step(world) -> void:
 	var velocities: Dictionary = {}
+	var was_shifting: Dictionary = {}
+	for unit in world.units:
+		if unit.alive:
+			was_shifting[unit.id] = Layers.shifting(unit)
+			Layers.tick(world, unit)
 	for unit in world.units:
 		unit.prev_pos = unit.pos
 		if unit.alive:
-			velocities[unit.id] = _velocity(world, unit)
+			velocities[unit.id] = Vector2.ZERO if was_shifting[unit.id] else _velocity(world, unit)
 	for unit in world.units:
 		if not unit.alive:
 			continue
 		var velocity: Vector2 = velocities[unit.id]
 		var next: Vector2 = unit.pos + velocity * world.dt
-		if world.grid.segment_clear(unit.pos, next, unit.radius):
+		if Layers.grid_of(world, unit).segment_clear(unit.pos, next, unit.radius):
 			unit.pos = next
 		if not velocity.is_zero_approx():
 			unit.facing = velocity.angle()
 	# 兩輪圓對格、圓對圓修正；不讓推擠把單位送進牆裡。
 	for _round in range(2):
 		for unit in world.units:
-			if unit.alive:
-				unit.pos = world.grid.push_out(unit.pos, unit.radius)
+			if unit.alive and not Layers.shifting(unit):
+				unit.pos = Layers.grid_of(world, unit).push_out(unit.pos, unit.radius)
 		for i in range(world.units.size()):
 			for j in range(i + 1, world.units.size()):
 				_resolve_pair(world, world.units[i], world.units[j])
@@ -85,7 +93,15 @@ static func step(world) -> void:
 
 
 static func _velocity(world, unit) -> Vector2:
-	if unit.order.is_empty():
+	if unit.order.is_empty() or Layers.shifting(unit):
+		return Vector2.ZERO
+	if unit.order.type == "LAYER":
+		if unit.layer == unit.order.layer or not Layers.begin(world, unit, unit.order.layer):
+			unit.stop()
+		return Vector2.ZERO
+	if unit.order.type == "MOVE" and int(unit.order.get("layer", unit.layer)) > unit.layer:
+		if not Layers.begin(world, unit, unit.order.layer):
+			unit.stop()
 		return Vector2.ZERO
 	if unit.order.type == "ATTACK":
 		var target = world.units_by_id.get(unit.target_id)
@@ -105,7 +121,7 @@ static func _velocity(world, unit) -> Vector2:
 		return Vector2.ZERO
 	while unit.path_i < unit.path.size() - 1 and unit.pos.distance_to(unit.path[unit.path_i]) < world.cfg.move.waypoint_reach:
 		# 提早轉彎仍需通行檢查，避免在牆角削掉必要的轉折。
-		if not world.grid.segment_clear(unit.pos, unit.path[unit.path_i + 1], unit.radius):
+		if not Layers.grid_of(world, unit).segment_clear(unit.pos, unit.path[unit.path_i + 1], unit.radius):
 			break
 		unit.path_i += 1
 	var offset: Vector2 = unit.path[unit.path_i] - unit.pos
@@ -117,7 +133,7 @@ static func _velocity(world, unit) -> Vector2:
 	if unit.path_i == unit.path.size() - 1:
 		velocity *= minf(1.0, offset.length() / float(world.cfg.move.slow_radius))
 	for other in world.units:
-		if other == unit or not other.alive:
+		if other == unit or not other.alive or not Layers.shares(unit, other):
 			continue
 		var away: Vector2 = unit.pos - other.pos
 		var distance: float = away.length()
@@ -139,7 +155,9 @@ static func _velocity(world, unit) -> Vector2:
 
 
 static func _can_attack(world, unit, target) -> bool:
-	var distance: float = unit.pos.distance_to(target.pos)
+	if not Layers.can_engage(world, unit, target):
+		return false
+	var distance: float = Layers.dist(unit, target)
 	var in_range: bool = false
 	for weapon in unit.weapons:
 		var rule: Dictionary = world.cfg.weapons[weapon.kind]
@@ -148,14 +166,17 @@ static func _can_attack(world, unit, target) -> bool:
 	if not in_range:
 		return false
 	if world.cfg.buildings_block_fire:
-		for cell in world.grid.segment_cells(unit.pos, target.pos):
-			if world.grid.blocks_fire.get(cell, false):
+		var grid: Variant = world.grids[Layers.fire_layer(unit, target)]
+		for cell in grid.segment_cells(unit.pos, target.pos):
+			if grid.blocks_fire.get(cell, false):
 				return false
 	return true
 
 
 static func _resolve_pair(world, a, b) -> void:
-	if not a.alive or not b.alive:
+	if not a.alive or not b.alive or not Layers.shares(a, b):
+		return
+	if Layers.shifting(a) and Layers.shifting(b):
 		return
 	var away: Vector2 = a.pos - b.pos
 	var distance: float = away.length()
@@ -165,7 +186,13 @@ static func _resolve_pair(world, a, b) -> void:
 	var normal: Vector2 = away / distance if distance > 0.0 else Vector2.LEFT
 	var share_a: float = 0.5
 	var share_b: float = 0.5
-	if a.team == b.team:
+	if Layers.shifting(a):
+		share_a = 0.0
+		share_b = 1.0
+	elif Layers.shifting(b):
+		share_a = 1.0
+		share_b = 0.0
+	elif a.team == b.team:
 		var moving_a: bool = not a.order.is_empty()
 		var moving_b: bool = not b.order.is_empty()
 		if moving_a != moving_b:
@@ -180,13 +207,20 @@ static func _resolve_pair(world, a, b) -> void:
 
 
 static func _safe_shift(world, unit, shift: Vector2) -> void:
-	var next: Vector2 = world.grid.push_out(unit.pos + shift, unit.radius)
-	if not world.grid.circle_hits_solid(next, unit.radius) and world.grid.segment_clear(unit.pos, next, unit.radius):
+	if Layers.shifting(unit):
+		return
+	var grid: Variant = Layers.grid_of(world, unit)
+	var next: Vector2 = grid.push_out(unit.pos + shift, unit.radius)
+	if not grid.circle_hits_solid(next, unit.radius) and grid.segment_clear(unit.pos, next, unit.radius):
 		unit.pos = next
 
 
 static func _finish(world, unit) -> void:
-	if unit.order.is_empty():
+	if unit.order.is_empty() or Layers.shifting(unit):
+		return
+	if unit.order.type == "LAYER":
+		if unit.layer == unit.order.layer:
+			unit.stop()
 		return
 	if unit.order.type == "ATTACK":
 		var target = world.units_by_id.get(unit.target_id)
@@ -201,9 +235,12 @@ static func _finish(world, unit) -> void:
 		var arrived: bool = distance < world.cfg.move.arrive_eps
 		if distance < world.cfg.move.arrive_occupied:
 			for other in world.units:
-				if other != unit and other.alive and other.pos.distance_to(unit.goal) < other.radius:
+				if other != unit and other.alive and Layers.shares(unit, other) and other.pos.distance_to(unit.goal) < other.radius:
 					arrived = true
 		if arrived:
+			var destination_layer: int = unit.order.get("layer", unit.layer)
+			if destination_layer < unit.layer and Layers.begin(world, unit, destination_layer):
+				return
 			unit.stop()
 			return
 	unit.stuck_ticks += 1

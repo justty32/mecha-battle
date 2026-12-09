@@ -2,6 +2,7 @@ extends RefCounted
 ## 行為只經 submit 下令；同距離保留 id 較小的候選。
 
 const Combat = preload("res://sim/combat.gd")
+const Layers = preload("res://sim/layers.gd")
 
 
 static func step(world) -> void:
@@ -46,11 +47,15 @@ static func _advance(world, unit) -> void:
 			objective = point
 			best = distance
 	if not objective.is_empty():
-		if unit.pos.distance_to(objective.pos) <= objective.radius:
+		var at_capture_layer: bool = Layers.count(world.cfg) == 1 or (unit.layer == world.cfg.layers.capture_layer and not Layers.shifting(unit))
+		if unit.pos.distance_to(objective.pos) <= objective.radius and at_capture_layer:
 			if not unit.order.is_empty():
 				world.submit({"type": "STOP", "unit_ids": [unit.id]})
 		elif unit.order.get("type", "") != "MOVE" or unit.order.get("pos") != objective.pos:
-			world.submit({"type": "MOVE", "unit_ids": [unit.id], "pos": objective.pos})
+			var order: Dictionary = {"type": "MOVE", "unit_ids": [unit.id], "pos": objective.pos}
+			if Layers.count(world.cfg) > 1:
+				order["layer"] = world.cfg.layers.capture_layer
+			world.submit(order)
 	elif enemy != null:
 		if unit.order.get("type", "") != "ATTACK" or unit.order.get("target_id") != enemy.id:
 			world.submit({"type": "ATTACK", "unit_ids": [unit.id], "target_id": enemy.id})

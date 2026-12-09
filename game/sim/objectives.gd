@@ -1,6 +1,8 @@
 extends RefCounted
 ## 佔領使用整數 tick；爭奪或空圈暫停進度，換佔領方時重新累積。
 
+const Layers = preload("res://sim/layers.gd")
+
 
 static func step(world) -> void:
 	for point in world.points:
@@ -25,7 +27,7 @@ static func step(world) -> void:
 static func _capture(world, point: Dictionary) -> void:
 	var present: Array = [false, false]
 	for unit in world.units:
-		if unit.alive and unit.pos.distance_to(point.pos) <= point.radius:
+		if unit.alive and unit.layer == world.cfg.layers.capture_layer and not Layers.shifting(unit) and unit.pos.distance_to(point.pos) <= point.radius:
 			present[unit.team] = true
 	if present[0] == present[1]:
 		return

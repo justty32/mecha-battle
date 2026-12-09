@@ -6,6 +6,11 @@ var team: int
 var kind: String
 var pos: Vector2
 var prev_pos: Vector2
+var layer: int = 0
+var layer_to: int = 0
+var shift_left: int = 0
+var alt: float = 0.0
+var prev_alt: float = 0.0
 var facing: float = 0.0
 var radius: float
 var height: float
@@ -34,6 +39,11 @@ func _init(number: int, spawn: Dictionary, cfg: Dictionary) -> void:
 	kind = spawn.kind
 	pos = spawn.pos
 	prev_pos = pos
+	var alts: Array = cfg.get("layer_alts", [0.0])
+	layer = clampi(int(spawn.get("layer", 0)), 0, alts.size() - 1)
+	layer_to = layer
+	alt = float(alts[layer])
+	prev_alt = alt
 	goal = pos
 	last_target_pos = pos
 	var frame: Dictionary = cfg.frames[kind]
