@@ -54,22 +54,27 @@ static func repath(world, unit, destination: Vector2) -> void:
 	unit.last_repath_tick = world.tick
 	unit.last_target_pos = destination
 	if unit.path.is_empty():
-		unit.stop()
+		if _rising(unit):
+			unit.goal = destination
+		else:
+			unit.stop()
 	else:
 		unit.goal = unit.path[unit.path.size() - 1]
 
 
+static func _rising(unit: Variant) -> bool:
+	return unit.layer_to > unit.layer or (unit.order.get("type", "") == "MOVE" and int(unit.order.get("layer", unit.layer)) > unit.layer)
+
+
 static func step(world) -> void:
 	var velocities: Dictionary = {}
-	var was_shifting: Dictionary = {}
 	for unit in world.units:
 		if unit.alive:
-			was_shifting[unit.id] = Layers.shifting(unit)
 			Layers.tick(world, unit)
 	for unit in world.units:
 		unit.prev_pos = unit.pos
 		if unit.alive:
-			velocities[unit.id] = Vector2.ZERO if was_shifting[unit.id] else _velocity(world, unit)
+			velocities[unit.id] = _velocity(world, unit)
 	for unit in world.units:
 		if not unit.alive:
 			continue
@@ -93,16 +98,20 @@ static func step(world) -> void:
 
 
 static func _velocity(world, unit) -> Vector2:
-	if unit.order.is_empty() or Layers.shifting(unit):
+	if unit.order.is_empty():
 		return Vector2.ZERO
 	if unit.order.type == "LAYER":
-		if unit.layer == unit.order.layer or not Layers.begin(world, unit, unit.order.layer):
+		if not Layers.shifting(unit) and (unit.layer == unit.order.layer or not Layers.begin(world, unit, unit.order.layer)):
 			unit.stop()
 		return Vector2.ZERO
-	if unit.order.type == "MOVE" and int(unit.order.get("layer", unit.layer)) > unit.layer:
-		if not Layers.begin(world, unit, unit.order.layer):
+	if unit.order.type == "MOVE" and not Layers.shifting(unit):
+		var to_layer: int = int(unit.order.get("layer", unit.layer))
+		if to_layer > unit.layer and not Layers.begin(world, unit, to_layer):
 			unit.stop()
-		return Vector2.ZERO
+			return Vector2.ZERO
+		if to_layer < unit.layer and _can_descend(world, unit, to_layer):
+			Layers.begin(world, unit, to_layer)
+			unit.path_epoch = -1
 	if unit.order.type == "ATTACK":
 		var target = world.units_by_id.get(unit.target_id)
 		if target == null or not target.alive:
@@ -152,6 +161,12 @@ static func _velocity(world, unit) -> Vector2:
 			if other.order.is_empty() or direction.dot(other_direction) < 0.0:
 				velocity += side * speed * (1.0 - distance / look_ahead)
 	return velocity.limit_length(speed)
+
+
+static func _can_descend(world: Variant, unit: Variant, to: int) -> bool:
+	# 當下位置在目標層非實心，且在目標層找得到通往命令目的地的路才降。
+	# 否則繼續平移、下 tick 重試，避免降在牆的另一側被困。
+	return Layers.can_shift(world, unit, to) and not world.pathfinders[to].find_path(unit.pos, unit.order.pos, unit.radius).is_empty()
 
 
 static func _can_attack(world, unit, target) -> bool:

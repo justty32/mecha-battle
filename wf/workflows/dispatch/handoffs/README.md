@@ -20,6 +20,7 @@
 | Z3 分層 3D | [done/Z3-view3d.md](done/Z3-view3d.md)（已收線）| codex gpt-6-astra（領導代跑驗證與冒煙）|
 | Z4 z 軸整合 | [done/Z4-integration.md](done/Z4-integration.md)（已收線）| codex gpt-6-astra（3 檔一回合）；領導代跑驗證、文件、commit |
 | P1 待補小項 | [done/P1-small-items.md](done/P1-small-items.md)（已收線）| codex gpt-6-sol／astra；領導代跑驗證、文件、commit |
+| Z5 邊走邊升降＋3D 點選本體 | [done/Z5-walk-shift.md](done/Z5-walk-shift.md)（已收線）| codex gpt-6-astra ×2（檔案不重疊）；領導代跑驗證、文件、commit |
 
 ## 第一步（每條線都一樣）
 

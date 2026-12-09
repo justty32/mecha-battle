@@ -60,23 +60,46 @@ func _movement_case(ctx: Dictionary) -> String:
 		world.step()
 	if unit.pos.distance_to(goal) < 0.3:
 		return "地面 MOVE 穿越封閉牆"
-	var repath_before: int = unit.last_repath_tick
 	if not world.submit({"type": "MOVE", "unit_ids": [1], "pos": goal, "layer": 1}):
 		return "上升 MOVE 被拒絕"
-	if unit.order.get("layer", -1) != 1 or unit.goal != goal or not unit.path.is_empty() or unit.last_repath_tick != repath_before:
-		return "上升 MOVE 下令時就尋路或清掉命令"
+	if unit.order.get("layer", -1) != 1 or unit.goal != goal:
+		return "上升 MOVE 下令時清掉命令"
 	for _i in range(240):
 		world.step()
 	if unit.layer != 1 or unit.alt != 3.0 or unit.pos.distance_to(goal) >= 0.3 or not unit.order.is_empty():
 		return "上升 MOVE 未越牆抵達高層"
 	if not world.submit({"type": "MOVE", "unit_ids": [1], "pos": start, "layer": 0}):
 		return "下降 MOVE 被拒絕"
-	for _i in range(240):
+	var descended_early: bool = false
+	for _i in range(360):
 		world.step()
-		if unit.layer == 0 and unit.pos.distance_to(start) >= 0.3:
-			return "下降 MOVE 未先抵達就降層"
+		if unit.alt < 3.0 and unit.pos.distance_to(start) >= 0.3:
+			descended_early = true
+	if not descended_early:
+		return "移動中下令下降，未抵達前高度未開始下降"
 	if unit.layer != 0 or unit.alt != 0.0 or unit.pos.distance_to(start) >= 0.3 or not unit.order.is_empty():
 		return "下降 MOVE 未返回地面原側"
+	var rising: Variant = _world(ctx, _scene([_spawn(Vector2(2.5, 3.5))]))
+	var u: Variant = rising.units[0]
+	if not rising.submit({"type": "MOVE", "unit_ids": [1], "pos": Vector2(9.5, 3.5), "layer": 1}):
+		return "邊升邊走 MOVE 被拒絕"
+	for _i in range(10):
+		rising.step()
+	if not Layers.shifting(u) or u.pos.x <= 2.5 + 0.1:
+		return "升降期間水平位置沒有變化"
+	var descending: Variant = _world(ctx, _scene([_spawn(Vector2(2.5, 3.5), 1)]))
+	u = descending.units[0]
+	if not descending.submit({"type": "MOVE", "unit_ids": [1], "pos": Vector2(9.5, 3.5)}):
+		return "移動中下降案例的 MOVE 被拒絕"
+	for _i in range(5):
+		descending.step()
+	var before_x: float = u.pos.x
+	if not descending.submit({"type": "MOVE", "unit_ids": [1], "pos": Vector2(9.5, 3.5), "layer": 0}):
+		return "移動中下令下降的 MOVE 被拒絕"
+	for _i in range(5):
+		descending.step()
+	if not Layers.shifting(u) or u.alt >= 3.0 or u.pos.x <= before_x + 0.1 or u.pos.distance_to(Vector2(9.5, 3.5)) < 0.3:
+		return "移動中下令下降，未抵達前高度未開始下降或停止平移"
 	var apart: Variant = _world(ctx, _scene([_spawn(start), _spawn(start, 1)]))
 	var together: Variant = _world(ctx, _scene([_spawn(start), _spawn(start)]))
 	for _i in range(8):

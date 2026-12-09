@@ -88,10 +88,7 @@ static func _units_order(world, order: Dictionary) -> bool:
 			unit.order = {"type": MOVE, "pos": slots[unit.id]}
 			if order.has("layer"):
 				unit.order["layer"] = order.layer
-			if Layers.shifting(unit) or int(order.get("layer", unit.layer)) > unit.layer:
-				unit.goal = slots[unit.id]
-			else:
-				Movement.repath(world, unit, slots[unit.id])
+			Movement.repath(world, unit, slots[unit.id])
 		elif order.type == LAYER:
 			unit.order = {"type": LAYER, "layer": order.layer}
 		elif order.type == ATTACK:

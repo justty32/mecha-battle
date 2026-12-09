@@ -36,7 +36,7 @@ static func grid_of(world: Variant, unit: Variant) -> Variant:
 
 
 static func path_of(world: Variant, unit: Variant) -> Variant:
-	return world.pathfinders[unit.layer]
+	return world.pathfinders[mini(unit.layer, unit.layer_to)]
 
 
 static func shifting(unit: Variant) -> bool:

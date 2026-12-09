@@ -34,3 +34,4 @@
 | Z3 分層 3D（12-09 10:22，codex）| 5 PASS，[done/Z3](handoffs/done/Z3-view3d.md) | 2026-12-09 10:35 |
 | Z4 z 軸整合（12-09 10:32，codex＋領導）| 6 PASS，軌跡 `True`、快照 7 張同 hash、冒煙 5 次 OK，[done/Z4](handoffs/done/Z4-integration.md) | 2026-12-09 10:37 |
 | P1 待補小項（12-09 10:44，codex＋領導）| VERIFY OK、軌跡 `True`、sea／space 冒煙 OK、試作 4–5 跑完，[done/P1](handoffs/done/P1-small-items.md) | 2026-12-09 10:50 |
+| Z5 邊走邊升降＋3D 點選本體（12-09 11:00，codex astra ×2＋領導）| VERIFY OK、變紅證明、軌跡 `True`、sea／space 冒煙 OK，[done/Z5](handoffs/done/Z5-walk-shift.md) | 2026-12-09 |

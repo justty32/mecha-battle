@@ -109,6 +109,23 @@ func _t10(defs: Dictionary) -> String:
 	var snapped: Dictionary = Pick3.cell_at(ray, grid)
 	if not snapped["hit"] or snapped["cell"] != grid.cell_of(ground_point):
 		return "ground cell differs from grid.cell_of"
+	var spot: Vector2 = rig.focus
+	var low: Dictionary = _unit(1, spot, frame)
+	var high: Dictionary = _unit(2, spot, frame)
+	high["alt"] = 3.0
+	high["prev_alt"] = 3.0
+	var point3: Vector3 = Coords3.to_world(spot, 3.0 + float(frame["height"]) * 0.5)
+	ray = rig.ray(rig.project(point3, viewport)["pos"], viewport)
+	if Pick3.unit_at(ray, [low, high], 1.0, d3) != 2:
+		return "ray at airborne unit body did not select it"
+	point3 = Coords3.to_world(spot, float(frame["height"]) * 0.5)
+	ray = rig.ray(rig.project(point3, viewport)["pos"], viewport)
+	if Pick3.unit_at(ray, [low, high], 1.0, d3) != 1:
+		return "ray at ground unit body did not select it"
+	point3 = Coords3.to_world(spot, 0.0)
+	ray = rig.ray(rig.project(point3, viewport)["pos"], viewport)
+	if Pick3.unit_at(ray, [high], 1.0, d3) != -1:
+		return "ground projection selected airborne unit"
 	return ""
 
 

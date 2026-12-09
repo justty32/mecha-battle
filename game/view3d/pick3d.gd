@@ -15,6 +15,18 @@ static func ground(ray: Dictionary) -> Dictionary:
 	return {"hit": true, "pos": Coords3.to_sim(origin + direction * travel)}
 
 
+static func _plane_hit(ray: Dictionary, height: float) -> Dictionary:
+	var origin: Vector3 = ray["origin"]
+	var direction: Vector3 = ray["dir"]
+	if direction.y == 0.0:
+		return {"hit": false, "pos": Vector2.ZERO}
+	var travel: float = (height - origin.y) / direction.y
+	if travel < 0.0:
+		return {"hit": false, "pos": Vector2.ZERO}
+	return {"hit": true, "pos": Coords3.to_sim(origin + direction * travel)}
+
+
+# 點選以單位實際 3D 位置為準，備援圈在單位自身高度，點地面投影不會選到升空單位。
 static func unit_at(ray: Dictionary, units: Array, alpha: float, d3: Dictionary) -> int:
 	var nearest: float = INF
 	var picked: int = -1
@@ -32,13 +44,14 @@ static func unit_at(ray: Dictionary, units: Array, alpha: float, d3: Dictionary)
 			picked = id
 	if picked >= 0:
 		return picked
-	var floor_hit: Dictionary = ground(ray)
-	if not floor_hit["hit"]:
-		return -1
-	var point: Vector2 = floor_hit["pos"]
 	for u in units:
 		if not u.get("alive"):
 			continue
+		var h: float = Coords3.unit_alt_at(u, alpha)
+		var plane_hit: Dictionary = _plane_hit(ray, h)
+		if not plane_hit["hit"]:
+			continue
+		var point: Vector2 = plane_hit["pos"]
 		var reach: float = float(u.get("radius")) * float(d3["pick"]["fallback_k"])
 		var separation: float = point.distance_squared_to(Coords3.unit_pos(u, alpha))
 		var id: int = int(u.get("id"))

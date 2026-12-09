@@ -39,7 +39,7 @@
 | `MOVE` | 加選填 `layer: int` | 非 int 或超範圍 → `apply` 回 false；`unit.order` 只在來源帶 `layer` 時多此鍵 |
 | `LAYER`（新，`Orders.LAYER`）| `unit_ids: Array`、`layer: int` | 單位驗證同現行；各單位在該層當前位置無實心；`unit.order = {"type": "LAYER", "layer": n}` |
 
-- W > L：下令當下**不** `repath`，只設 `order` 與 `goal`；升完（`path_epoch = -1`）才在新層尋路。
+- 下令即在較低層 `repath`，待上升時無路不清命令；升降中照常平移（Z5 [decisions](../../decisions.md)）
 - `enemy_ai._advance`：只在 `count > 1` 時 MOVE 加 `"layer": capture_layer`；比較仍只比 `type`、`pos`。
 - `Cmds.submit` 暫停把關清單加 `"LAYER"`。
 
