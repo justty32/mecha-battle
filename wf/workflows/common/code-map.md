@@ -12,6 +12,7 @@
 | sim | `game/sim/*.gd` | 純資料世界：格、尋路、移動避讓、戰鬥、命令、勝負、敵 AI | `tests/cases_sim.gd`（T3–T8）|
 | app | `game/app/*.gd`、`game/main.tscn` | 固定步長時鐘、主場景組裝與開關切換 | T6、T1、冒煙 |
 | view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端、共用下令（`commands.gd`）| `tests/cases_view.gd`（T2）、快照 |
+| view3d | `game/view3d/*.gd` | 3D 座標、鏡頭、點選、網格材質、機體拼裝 | T9–T11 |
 | tests | `game/tests/*.gd` | headless 執行器與案例（含 `view3d` scope）| — |
 | tools | `game/tools/snapshot.gd` | headless 出 SVG／PNG 快照 | `dev/snapshot.ps1` |
 | dev | `dev/*` | Godot 包裝、驗證、快照、使用者啟動檔 | `dev/verify.ps1` |

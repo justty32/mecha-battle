@@ -52,3 +52,15 @@
 
 - 同 [V1](V1-camera.md) 末段，線名換 `V2`（prompt `.local/codex/V2-prompt.md`、輸出 `.local/codex/V2-last.md`）。兩個 codex 行程可同時在；Godot 一次一個。
 - 總回合（含首跑）≤ 4。
+
+## 完成證據（2026-12-09 收線，實作領導核）
+
+- 工人：codex `gpt-6-astra`，thread `01a25842-93b1-72f1-a59f-386ba3f7d02d`（首跑＋2 次 `exec resume`，總回合 3／4）；首跑約 2 分鐘寫完 3 檔，goal 有效、未空轉、未越界、未加碼測試。
+- 領導代跑 view3d 驗證 3／3 回合（與 V1 同一次跑）。
+1. PASS — 必要 3 檔都在：materials3d 109、mech_builder 125、cases_mesh3d 43 行；選配 `voxel_mesh.gd` **未做**（`game/data/mech_parts.gd` 沒有 `voxel_sample` 鍵，契約第 3 節說 V0 會放但實際沒放），T11 voxel 子項省略。
+2. PASS — 指定 `Select-String`（`res://sim/|class_name|\.(png|jpg|glb|gltf|obj|tres|res)"|load\("res://assets`）無輸出。
+3. PASS — 回合 3 `dev/verify.ps1 -Scope view3d`：`PASS T11 機體網格`、末行 `VERIFY OK (view3d)`，0 個 `SCRIPT ERROR`；log 存 `.local/tmp/V2/verify-final.log`。
+4. PASS — 回合 2 把 `EXPECTED_BASE_Y` 改 0.25：`FAIL T11 機體網格: light base y: got 0.0, expected 0.25`、`VERIFY FAIL: 正常跑 exit=3`（`.local/tmp/V2/verify-redproof.log`）；已還原。不確定的材質屬性名：`albedo_color`、`shading_mode`、`transparency`、`no_depth_test`、`render_priority`（及 `SHADING_MODE_UNSHADED`／`TRANSPARENCY_ALPHA`／`RENDER_PRIORITY_MIN/MAX`）——T1 載入成功，代表至少列舉常數存在；屬性實際效果待 V3 冒煙。報告 `.local/codex/V2-report.md`。
+5. PASS — 同 V1 第 5 條，禁區只有領導改的 `wf/` 兩檔。
+
+註（給 V3）：`build()` 與 `material()`／`mesh()` 未被任何測試實際執行過（T11 只驗 `summary()`），V3 冒煙是第一次跑到；`material()` 的 `alpha` 選項可傳布林（開透明）或數值（乘上原色 alpha）；快取的網格／材質要當唯讀共用；`summary()` 的 `aabb`／`body_aabb` 含底座前緣三角柱，`parts` 只計資料部件。
