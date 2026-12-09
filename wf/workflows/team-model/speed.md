@@ -16,7 +16,7 @@
 
 指揮分兩類：**靜態**寫進交接書（範圍用排除法寫死、**驗收條數寫死**，見 [`../dispatch/driving-cli-agents.md`](../dispatch/driving-cli-agents.md)），**動態**是過程中反覆提醒。**交接書擋不住的過程漂移，只能靠動態拉回來。**
 
-已抽到 [speed.json](speed.json)（7 列）。
+已抽到 [speed.json](speed.json)（8 列）。
 
 欄位說明：
 

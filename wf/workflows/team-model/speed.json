@@ -50,6 +50,12 @@
    "habit": "首跑約 1 分寫完 3 檔（`main.gd` 174→191 行），首跑即全綠（verify、基準軌跡逐位元、快照、5 次冒煙）；沒越界、沒加測試；`.cmd` 併進同一回合比另起 sol 省事",
    "static_fix": "契約節原文＋現行 `play.cmd` 全文＋「沒帶旗標一字不改」寫進 prompt",
    "dynamic_fix": "全綠後 1 次 resume 改報告 DONE"
+  },
+  {
+   "model": "gpt-6-luna（codex，z 上下限接口＋整理，3 條）",
+   "habit": "在 workspace-write 沙箱開不了 shell；prompt 寫「不跑任何指令」會停下說讀不了檔，改成「可用 node_repl 讀檔、apply_patch 改檔，不跑 Godot」就正常；每條 1–2 分鐘寫完，沒越界、沒加測試，首跑全綠",
+   "static_fix": "有 /goal＋create_goal、驗收條數寫死；prompt 明寫可用 node_repl 讀檔、apply_patch 改檔、不跑 Godot",
+   "dynamic_fix": ""
   }
  ]
 }

@@ -11,7 +11,7 @@
 
 ## 最新進度
 
-- [續行點] 路線圖已清空（2D 原型、3D、輪子試作、z 軸 Z0–Z5、P1 全部完成；目視已過），下一大項待使用者定方向；無現役線。完工的 spec／plan／research 已封存到 `planning/archive/`，現行契約見 [planning](workflows/planning.md)；wf 文件檢查一律 `bash dev/wf-lint.sh --strict`（六項全 0；>1 KB 條列已全數走資料檔）
+- [續行點] 2026-12-09 完成三件：WAIT_USER 玩法題結案與派線流程記錄（612a33b）、z 軸上下限接口（0e6c586）、code base 重複碼收斂（a5a0a2f，VERIFY OK、基準軌跡逐位元相同）；下一步＝小隊單位走正規派線；codex 目前只有 gpt-6-luna 可用，astra／sol 待使用者確認帳號方案；wf 文件檢查一律 `bash dev/wf-lint.sh --strict`
 - [planning] 未做小項：space／sea 配色與參考平面仍是佔位值（使用者目視回報 OK，未另定值）；`mech_parts` 的 `voxel_sample` 無消費者（選配 `view3d/voxel_mesh.gd` 未做）；`dev/snapshot3d.ps1 -Method wire`（D4 線框快照）未做 → 使用者要做再排線
 
 ## 各工作流 session-log

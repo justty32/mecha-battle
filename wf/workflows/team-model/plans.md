@@ -21,6 +21,6 @@
 
 **正規流程**：Opus 帶隊指揮 Sonnet 蒐集資料 → 另一個 Opus 彙總交給 Fable → Fable 設計規劃與架構 → 另一個（可多個）Opus 細化 → Opus 帶隊指揮 Sonnet 實作。低難度任務簡化為「Opus 帶隊指揮 Sonnet」。
 
-**codex CLI**：盡量用 PowerShell 呼叫；gpt-6-astra ≈ Opus、gpt-6-sol ≈ Sonnet，可嫁接替換對應層（程式碼盡量由 astra 寫）。呼叫 astra／sol **一定要設 goal**（容易做到一半就停）；gpt 系愛寫、愛跑測試（可佔八成時間），交接書寫明**只寫／只跑必要的測試**。
+**codex CLI**：盡量用 PowerShell 呼叫；gpt-6-astra ≈ Opus、gpt-6-sol ≈ Sonnet，可嫁接替換對應層（程式碼盡量由 astra 寫）。**實測（2026-12-09）：astra／sol 在此 ChatGPT 帳號不可用（報 not supported when using Codex with a ChatGPT account），暫以 gpt-6-luna 代替（待使用者確認）。**呼叫 astra／sol **一定要設 goal**（容易做到一半就停）；gpt 系愛寫、愛跑測試（可佔八成時間），交接書寫明**只寫／只跑必要的測試**。
 
 環境邊界與 commit 規矩見 [user](../common/user.md)。
