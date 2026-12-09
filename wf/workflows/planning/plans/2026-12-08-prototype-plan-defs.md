@@ -1,6 +1,6 @@
 # 原型動工：佔位數值與測試場景（plan 附錄）
 
-[plan](2026-12-08-prototype-plan.md)｜[契約](2026-12-08-prototype-plan-contracts.md)｜[scope spec](../specs/2026-12-08-prototype-architecture-scope.md)
+[契約](2026-12-08-prototype-plan-contracts.md)
 
 給 L0 寫 `game/data/` 三檔用。**數字只求能跑**（目標：中型對中型約 10–20 秒分勝負），不做平衡；L0 可微調數字，但鍵名一經 commit 就是契約。時間類數值的單位是秒，sim 內換成 tick（`round(秒 × tick_hz)`）。
 

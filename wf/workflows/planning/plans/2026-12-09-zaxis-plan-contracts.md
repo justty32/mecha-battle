@@ -1,6 +1,6 @@
 # z 軸分層：跨線契約（計畫附檔）
 
-[計畫](2026-12-09-zaxis-plan.md)｜spec：[sim](../specs/2026-12-09-zaxis-sim.md)、[rules](../specs/2026-12-09-zaxis-rules.md)、[view](../specs/2026-12-09-zaxis-view.md)｜前輪：[原型契約](2026-12-08-prototype-plan-contracts.md)、[3D 契約](2026-12-08-view3d-plan-contracts.md)
+[planning](../../planning.md)｜前輪：[原型契約](2026-12-08-prototype-plan-contracts.md)、[3D 契約](2026-12-08-view3d-plan-contracts.md)
 
 本檔與 spec 衝突以本檔為準；**可加欄位不可改名**。名稱已對過 HEAD `0e78d0e` 原始碼。
 

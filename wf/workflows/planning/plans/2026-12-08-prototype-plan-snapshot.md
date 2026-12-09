@@ -1,6 +1,6 @@
 # 原型動工：圖元清單與 headless 快照（plan 附錄）
 
-[plan](2026-12-08-prototype-plan.md)｜[契約](2026-12-08-prototype-plan-contracts.md)｜[view spec](../specs/2026-12-08-prototype-architecture-view.md)
+[契約](2026-12-08-prototype-plan-contracts.md)
 
 使用者追加（原話）：「只能headless，看看要不要先畫圖看圖，畫完再拿去headless測試」。做法：呈現層先產「繪圖指令清單」，遊戲內 `_draw` 與 headless SVG 兩個後端吃**同一份清單**，所以圖檔看到的就是遊戲會畫的東西。本檔是對 view spec 的補充；與 view spec 衝突時以本檔為準。
 

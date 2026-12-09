@@ -1,6 +1,6 @@
 # 3D 呈現層：跨線契約與補缺（計畫附檔）
 
-[計畫](2026-12-08-view3d-plan.md)｜[spec 主檔](../specs/2026-12-08-view3d-architecture.md)｜前一輪契約：[prototype contracts](2026-12-08-prototype-plan-contracts.md)
+[planning](../../planning.md)｜前一輪契約：[prototype contracts](2026-12-08-prototype-plan-contracts.md)
 
 本檔與 spec 衝突以本檔為準。欄位名（`units`、`buildings`、`grid` 等）照前一輪契約第 4 節。
 
@@ -36,8 +36,8 @@ V0 把 2D `shapes.gd` 的陣營色值**複製**到 defs3d（2D 檔不改讀法�
 
 ## 3. 其他資料檔（V0 寫）
 
-- `mech_parts.gd`：格式照 [art](../specs/2026-12-08-view3d-art.md)；`frames` 鍵＝`light`、`medium`、`heavy`（與 `defs.gd` 相同）；每台 4–8 部件；`mount_order` 長度 ≥ 該機在 defs 的武器數（目前 2）；`weapons` 鍵＝`rifle`、`cannon`、`melee`。部件正規化座標須讓整體包圍盒底在 y=0、頂在 y=1、水平 |x|、|z| ≤ 1（T11 依賴）。voxel 範例另放 `"voxel_sample"` 頂層鍵（選配用）。
-- `environments.gd`：只填 `ground`，鍵照 [scale](../specs/2026-12-08-view3d-scale.md)。
+- `mech_parts.gd`：格式照 art spec；`frames` 鍵＝`light`、`medium`、`heavy`（與 `defs.gd` 相同）；每台 4–8 部件；`mount_order` 長度 ≥ 該機在 defs 的武器數（目前 2）；`weapons` 鍵＝`rifle`、`cannon`、`melee`。部件正規化座標須讓整體包圍盒底在 y=0、頂在 y=1、水平 |x|、|z| ≤ 1（T11 依賴）。voxel 範例另放 `"voxel_sample"` 頂層鍵（選配用）。
+- `environments.gd`：只填 `ground`，鍵照 scale spec。
 
 ## 4. 純函式簽名（V1）
 

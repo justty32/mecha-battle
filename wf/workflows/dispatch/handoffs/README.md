@@ -1,6 +1,6 @@
 # handoffs — 原型動工的現役交接書（共同規矩）
 
-[dispatch](../README.md)｜[plan](../../planning/plans/2026-12-08-prototype-plan.md)｜[z 軸 plan](../../planning/plans/2026-12-09-zaxis-plan.md)
+[dispatch](../README.md)｜[planning](../../planning.md)
 
 本目錄＝現役交接書；收線後移 `done/`（附證據）。**本檔是每份交接書的一部分**：工人讀「本檔＋自己那份交接書＋交接書指到的 spec／附錄」即可開工，其他 wf 文件不必讀。
 
@@ -64,4 +64,4 @@ STATUS 語意：`DONE`＝驗收全 PASS；`BLOCKED`＝觸發 gate 或缺前置�
 
 ## 權重
 
-實作領導的指示 > 交接書 > [跨線契約](../../planning/plans/2026-12-08-prototype-plan-contracts.md) > spec。交接書內寫死「以 X 為準」處照寫死的做。z 軸線（Z0–Z4）的跨線契約另以 [zaxis 契約](../../planning/plans/2026-12-09-zaxis-plan-contracts.md) 為準。
+實作領導的指示 > 交接書 > [跨線契約](../../planning/plans/2026-12-08-prototype-plan-contracts.md) > spec。交接書內寫死「以 X 為準」處照寫死的做。z 軸線（Z0–Z5）的跨線契約另以 [zaxis 契約](../../planning/plans/2026-12-09-zaxis-plan-contracts.md) 為準。

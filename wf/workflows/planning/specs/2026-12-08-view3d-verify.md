@@ -1,6 +1,8 @@
 # 3D 呈現層：驗證、畫面驗收選項、待驗證 API（第 6、8 節）
 
-[主檔](2026-12-08-view3d-architecture.md)｜相關：[testing](../../testing.md)、[files](2026-12-08-view3d-files.md)
+[planning](../../planning.md)｜相關：[testing](../../testing.md)
+
+**為何仍在活文件**：「畫面驗收方式的選項」一節是 [WAIT_USER](../../../WAIT_USER.md) 開視窗截圖那條待選項的出處；使用者選定後本檔照 planning 規矩封存。
 
 **已知限制**：Godot 的 headless 用空的繪製後端，3D 畫面出不了圖。本設計把它當前提，不去繞。
 

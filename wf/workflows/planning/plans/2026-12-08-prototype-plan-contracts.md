@@ -1,6 +1,6 @@
 # 原型動工：跨線契約（plan 附錄）
 
-[plan](2026-12-08-prototype-plan.md)｜[sim spec](../specs/2026-12-08-prototype-architecture-sim.md)｜[verify spec](../specs/2026-12-08-prototype-architecture-verify.md)
+[planning](../../planning.md)｜附錄：[defs](2026-12-08-prototype-plan-defs.md)、[快照](2026-12-08-prototype-plan-snapshot.md)
 
 細化段補的洞。各線**照字面實作**；spec 與本檔衝突時以本檔為準。要偏離 → 寫進終局報告的 NOTES，由 L3 統一對齊，不自己改別線的檔。
 
@@ -67,7 +67,7 @@
 
 ## 9. 3D 接縫（2026-12-09 追加）
 
-3D 呈現層與 app 的接縫見 [view3d 契約第 6、8 節](2026-12-08-view3d-plan-contracts.md)：`WorldView3D` 與第 7 節 `WorldView` 同名欄位＋`reset_world()`、`sync_now(alpha)`、`counts()`；main.gd 依 `--view`（預設 3d）建 `WorldView3D`／`Input3D`／`Overlay3D` 或第 7 節三件，HUD 共用，F4 由 main 切換。第 7 節「view 不得跨幀快取」在 3D 改為每幀依 id 對帳（[bridge spec](../specs/2026-12-08-view3d-bridge.md)）。
+3D 呈現層與 app 的接縫見 [view3d 契約第 6、8 節](2026-12-08-view3d-plan-contracts.md)：`WorldView3D` 與第 7 節 `WorldView` 同名欄位＋`reset_world()`、`sync_now(alpha)`、`counts()`；main.gd 依 `--view`（預設 3d）建 `WorldView3D`／`Input3D`／`Overlay3D` 或第 7 節三件，HUD 共用，F4 由 main 切換。第 7 節「view 不得跨幀快取」在 3D 改為每幀依 id 對帳（3D bridge spec）。
 
 ## 10. z 軸（2026-12-09 追加）
 

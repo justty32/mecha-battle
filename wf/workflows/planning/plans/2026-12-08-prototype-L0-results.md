@@ -1,6 +1,6 @@
 # 原型 L0 結果（2026-12-08）
 
-[plan](2026-12-08-prototype-plan.md)｜[契約](2026-12-08-prototype-plan-contracts.md)｜[快照附錄](2026-12-08-prototype-plan-snapshot.md)
+[契約](2026-12-08-prototype-plan-contracts.md)｜[快照附錄](2026-12-08-prototype-plan-snapshot.md)
 
 L0 地基線的實測結果。證據檔都在 `.local/tmp/L0/`、`.local/tmp/codex-probe/`、`.local/codex/probe*`（不進 git）。
 
