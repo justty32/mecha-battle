@@ -1,0 +1,22 @@
+{
+ "contract": "wf-table/1",
+ "source": "2026-12-08-view3d-verify.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "text"
+ ],
+ "rows": [
+  {
+   "text": "**T9 座標與鏡頭往返**：`coords3d` 模擬↔世界往返；四個鏡頭預設（含透視與正交）下，地面點 → `cam_rig.project` → `cam_rig.ray` → `pick3d.ground` 回到原點，誤差 < 0.001 格；正交與透視在 `focus` 處的 1 格螢幕長度相等。"
+  },
+  {
+   "text": "**T10 點選、框選、格吸附**：射線穿過兩台單位時選到近的；點在建築方塊上回傳該建築；框選矩形內的單位入選、鏡頭後方與矩形外的不入選；地面點換成的格與 `grid.cell_of` 一致。單位用 Dictionary 假資料，不 preload `res://sim/`。"
+  },
+  {
+   "text": "**T11 網格資料**：三種機體的 `mech_builder.summary()`——部件數與資料相符、武器掛到 `mount_order` 指定的掛點、整體包圍盒底在 y=0、高＝`height`、水平半寬 ≤ `radius`（武器伸出的部分另計）；有做 voxel 時加驗範例的頂點數＝外露面數 × 4。"
+  },
+  {
+   "text": "**T12 場景對帳**：headless 下建 `WorldView3D`（不進場景樹也可），用預設場景跑若干 tick：單位節點數＝`world.units.size()`、建築節點數相符；有單位陣亡後節點減少；重設 `world` 後不留舊節點。"
+  }
+ ]
+}

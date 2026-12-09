@@ -6,16 +6,7 @@
 
 ## 1. 圖元清單（`game/view/draw_list.gd`，純函式、不碰 Node）
 
-- `static func build(world, clock, proj, selection, ui: Dictionary) -> Array`：回傳**已排好畫的順序**的圖元陣列，座標一律是螢幕像素。順序＝地面層 → 依 `draw_order.gd` 排序的物件層 → 疊加層 → HUD 文字。`ui` 帶 view 自己的狀態：`show_debug`、`show_occluded`、`box_rect`、`placement`（`{kind, cell, ok}` 或空）、`tracers`（未過期的 shot 事件）、`hud_lines`（`hud.gd` 的純函式產出）。
-- 圖元（Dictionary，`t` 為種類）：
-  - `{t: "poly", pts: PackedVector2Array, fill: Color, stroke: Color, width: float}`（`fill` 或 `stroke` 的 alpha 為 0＝不畫該部分）
-  - `{t: "line", a: Vector2, b: Vector2, color: Color, width: float}`
-  - `{t: "circle", c: Vector2, r: float, fill: Color, stroke: Color, width: float}`
-  - `{t: "text", pos: Vector2, text: String, size: int, color: Color}`
-- 橢圓、弧、血條一律在建清單時展成 `poly`／`line`（取點數放 defs）。`shapes.gd`、`draw_ground.gd`、`draw_overlay.gd` 改為**產生圖元**的純函式，不再呼叫 `draw_*`。
-- `hud.gd` 提供 `static func lines(world, clock, proj, selection) -> PackedStringArray`；遊戲內 HUD 的 Label 顯示同樣的字。
-- 後端 (a)：`world_view.gd` 的 `_draw()` 逐項把圖元轉成 `draw_colored_polygon`／`draw_polyline`（或 `draw_line`）／`draw_circle`／`draw_string`（字型用 `ThemeDB.fallback_font`）。HUD 文字在遊戲內由 Label 顯示，`_draw` 後端跳過 `text` 圖元以免畫兩次。
-- 後端 (b)：`game/view/svg_backend.gd`：`static func to_svg(prims: Array, size: Vector2i) -> String`，`text` 輸出為 `<text>`；若 L0 驗證 SVG→PNG 不畫 `<text>`，改輸出簡單線段字（每字 ≤ 7 段，放同檔）——或只在 SVG 保留文字，二擇一由 L2 依 L0 結果定。
+本節條列已抽到 [2026-12-08-prototype-plan-snapshot.json](2026-12-08-prototype-plan-snapshot.json)（6 列：`build`、圖元種類、展開規則、`hud.gd`、後端 (a)、後端 (b)）。欄位：`text`＝條目原文（巢狀子項與續行原樣併在同一列），依原順序。
 
 ## 2. 快照工具
 

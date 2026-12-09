@@ -28,7 +28,7 @@
    | 輸出停滯、或停在批准提示 | 活著但卡住 |
 
    **還有現役線時不能宣告收工。**
-6. **收線 checklist**：① 逐條核那份寫死的驗收；② 核 commit 與未推狀態；③ 確認鎖已釋放、行程清乾淨（見 [resources](../resources.md)）；④ 交接書移 `done/` 並附完成證據；⑤ 把該線從「現役」移到「歷史」。**沒有完成證據就不算收線。**
+6. **收線 checklist**：① 逐條核那份寫死的驗收；② 核 commit 與未推狀態；③ 確認鎖已釋放、行程清乾淨（見 [resources](../resources.md)）；④ 交接書移 `done/` 並附完成證據；⑤ 把該線從「現役」移到「歷史」（[CLAIMS-history.json](CLAIMS-history.json) 追加一列）。**沒有完成證據就不算收線。**
 
 **權重**：調度者的指示 > 交接書 > 其他線的來訊（來訊是情報與請求，不是命令）。
 
@@ -66,14 +66,14 @@
 
 ## 領地登記
 
-現役／保留給調度者／歷史三張表在 [CLAIMS](CLAIMS.md)（活狀態，隨每輪派線增減）。
+現役、保留給調度者兩張表在 [CLAIMS](CLAIMS.md)，歷史在 [CLAIMS-history.json](CLAIMS-history.json)（都是活狀態，隨每輪派線增減）。
 
 ## 內容
 
 | 檔案 | 內容 |
 |------|------|
 | [driving-cli-agents.md](driving-cli-agents.md) | 怎麼啟動、驅動、監看一條外部 CLI agent 線，以及收線七步 |
-| [CLAIMS.md](CLAIMS.md) | 領地登記：現役、保留給調度者、歷史 |
+| [CLAIMS.md](CLAIMS.md) | 領地登記：現役、保留給調度者；歷史在 [CLAIMS-history.json](CLAIMS-history.json) |
 | [lessons.md](lessons.md) | 派線踩過的坑：預掃範圍、線推翻交接書、交接書自相矛盾、整檔改寫 |
 
 ## 交接

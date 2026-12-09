@@ -1,0 +1,43 @@
+{
+ "contract": "wf-table/1",
+ "source": "07-existing-wheels.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "no",
+  "trial",
+  "scope",
+  "headless_ok"
+ ],
+ "rows": [
+  {
+   "no": "1",
+   "trial": "AStar3D 體積尋路",
+   "scope": "10×10×5 的點格、挖幾個實心柱，算 50 組路徑",
+   "headless_ok": "exit 0；路徑繞過實心點；同一輸入跑兩次，結果逐點相同"
+  },
+  {
+   "no": "2",
+   "trial": "NavigationServer2D 純 Server 尋路",
+   "scope": "用與 `grid.gd` 相同的障礙產 navmesh（`NavigationMeshSourceGeometryData2D` 純陣列）；`map_create`、`region_create`，等一個 physics frame 後 `map_get_path`",
+   "headless_ok": "不掛任何節點就拿到非空路徑；200 組起終點跟 `pathfinder.gd` 比長度；跑兩次 hash 相同"
+  },
+  {
+   "no": "3",
+   "trial": "NavigationServer2D RVO 避讓",
+   "scope": "只開 avoidance agent（不用 navmesh），20 單位兩側對穿，固定 60 tick/s 跑 600 tick",
+   "headless_ok": "卡住數（10 tick 位移小於 0.1 格）跟 `movement.gd` 比較；兩次最終位置 hash 是否相同"
+  },
+  {
+   "no": "4",
+   "trial": "MultiMesh 畫單位",
+   "scope": "一個 MultiMeshInstance3D、100 個實例、per-instance 顏色",
+   "headless_ok": "headless 下 `instance_count`、`get_instance_transform` 與輸入一致；畫面交使用者目視"
+  },
+  {
+   "no": "5",
+   "trial": "程式建 Animation",
+   "scope": "一個 Animation，兩條軌（手臂旋轉），AnimationPlayer 播放到 0.5 秒",
+   "headless_ok": "`seek(0.5, true)` 之後節點 rotation 等於內插值（誤差在 1e-4 以內）"
+  }
+ ]
+}

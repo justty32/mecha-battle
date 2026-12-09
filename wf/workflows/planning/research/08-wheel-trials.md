@@ -6,18 +6,7 @@
 
 ## 結論
 
-1. **sim 的尋路與避讓維持自寫（方案 A）**。依 [decisions](../../decisions.md) 的判準，試作 3 在預設設定下沒過：同一行程跑兩次，從第 1–12 tick 起就分岔；窄道情境有 2/6 跑到 1800 tick 仍沒全員到達。
-2. **AStar3D 可以用在 z 軸機動層**：純資料、不掛節點，同機跨行程結果逐點相同；動態障礙用 `set_point_disabled` 約 0.016 ms。代價有兩個：一是稠密 3D 格很重，64×64×8 建圖約 1.1 s、多吃約 60 MB；二是原始路徑呈階梯狀，必須拉直。
-3. **NavigationServer2D 尋路**：單次查詢比 `pathfinder.gd` 快 50–75 倍，跨行程結果相同，平均路徑長是自寫版的 1.008 倍。可以作非權威查詢（AI 遠程規劃、路徑預覽），**目前不採用**，原因有四：
-   - 改地圖後至少要等 1 個 physics frame 才生效；
-   - 每種半徑要各建一張 map；
-   - 單組路徑最多比自寫版長 22%；
-   - 現行尋路不是瓶頸。
-
-   「≤105%」照平均算是過，照逐組算有 8.5% 的組沒過；因為結論已定為維持自寫，不必再定義採哪種算法。
-4. **RVO 避讓**：關掉多執行緒（`override.cfg`）後同機可重現，但這個設定文件沒有承諾。窄道仍固定有 1 個單位卡到最後，卡住的 unit-tick 數（1978）也多於自寫版（1705）。要用它，就得自己補防卡，那正是 `movement.gd` 已在做的事。
-5. **MultiMesh（試作 4）**：API 照規矩用（`use_colors`／`use_custom_data` 在 `instance_count` 為 0 時設）可正常寫入，但 **headless（dummy 渲染器）不保留實例資料**：`get_instance_transform`／`color`／`custom_data` 讀回預設值、`buffer.size()` 為 0。所以 [07 主檔](07-existing-wheels.md) 原定的「headless 讀回與輸入一致」驗不了；之後若採用，headless 測試只能斷言自己組出來的輸入陣列，畫面交使用者目視。繪製耗時 headless 量不到；量到的寫入耗時是 dummy 的呼叫成本，不代表實機。
-6. **程式建 Animation（試作 5）**：可行。兩條 `TYPE_VALUE` 旋轉軌、`seek(0.5, true)` 與 `advance(0.25)` 兩次的誤差都是 0（判準 1e-4），跨行程結果相同；`TYPE_ROTATION_3D` 軌與 slerp 期望值差 0.00069 rad（選做項，未設判準）。100 台建立約 1.6 ms、全部 seek 一輪約 0.8 ms、advance 一輪約 0.4 ms（headless CPU，繪製耗時量不到）。機體動作排進 roadmap 時可直接用，不需要外掛。
+已抽到 [08-wheel-trials-conclusions.json](08-wheel-trials-conclusions.json)（6 列：結論 1–6）。欄位：`n`＝原編號、`text`＝條目原文（巢狀子項與續行原樣併在同一列），依原順序。
 
 ## 判準對照
 

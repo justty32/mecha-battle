@@ -1,0 +1,61 @@
+{
+ "contract": "wf-table/1",
+ "source": "07-existing-wheels-community.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "name",
+  "url",
+  "license",
+  "updated",
+  "version",
+  "language",
+  "comment"
+ ],
+ "rows": [
+  {
+   "name": "LimboAI",
+   "url": "https://github.com/limbonaut/limboai",
+   "license": "MIT",
+   "updated": "2026-11-29（v1.8.1 發布於 2026-08-20）",
+   "version": "GDExtension 版需 4.6 以上；module 版要自己編譯引擎（4.7.2）",
+   "language": "C++",
+   "comment": "行為樹加狀態機，最強、維護積極；GDExtension 版能不能在 4.7.2 跑沒驗證"
+  },
+  {
+   "name": "Debug Draw 3D",
+   "url": "https://github.com/DmitriySalnikov/godot_debug_draw_3d",
+   "license": "不確定（API 回「Other」）",
+   "updated": "2026-04-04（1.7.3）",
+   "version": "4.4.1 以上",
+   "language": "C++ GDExtension",
+   "comment": "最強的除錯繪圖；原生二進位檔可能超過 repo 的 1 MB 上限（沒驗證）"
+  },
+  {
+   "name": "Klotho",
+   "url": "https://github.com/xpTURN/Klotho",
+   "license": "Apache-2.0",
+   "updated": "2026-12-08",
+   "version": "Godot .NET",
+   "language": "C#",
+   "comment": "決定性 lockstep、固定點數學、ECS；我們沒有 mono 版"
+  },
+  {
+   "name": "godot-tilemap-flowfields",
+   "url": "https://github.com/arnemileswinter/godot-tilemap-flowfields",
+   "license": "不確定",
+   "updated": "不確定",
+   "version": "4",
+   "language": "Rust",
+   "comment": "2D tilemap 的 flow field"
+  },
+  {
+   "name": "gdmapf",
+   "url": "https://github.com/nathanfranke/gdmapf",
+   "license": "不確定",
+   "updated": "不確定",
+   "version": "4",
+   "language": "GDExtension",
+   "comment": "多代理路徑規劃"
+  }
+ ]
+}

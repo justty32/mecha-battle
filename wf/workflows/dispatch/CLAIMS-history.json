@@ -1,0 +1,92 @@
+{
+ "contract": "wf-table/1",
+ "source": "CLAIMS.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "lane",
+  "evidence",
+  "closed"
+ ],
+ "rows": [
+  {
+   "lane": "L0 地基（15:15）",
+   "evidence": "8 PASS，[done/L0](handoffs/done/L0-foundation.md)；結果檔 [L0-results](../planning/plans/2026-12-08-prototype-L0-results.md)",
+   "closed": "2026-12-08 15:40"
+  },
+  {
+   "lane": "L1 模擬（15:34，codex）",
+   "evidence": "5 PASS，[done/L1](handoffs/done/L1-sim.md)",
+   "closed": "2026-12-08 16:00"
+  },
+  {
+   "lane": "L2 呈現（15:34，codex）",
+   "evidence": "6 PASS，[done/L2](handoffs/done/L2-view.md)",
+   "closed": "2026-12-08 15:52"
+  },
+  {
+   "lane": "L3 整合",
+   "evidence": "commit `8612aed`、`44c0e54`，VERIFY OK",
+   "closed": "2026-12-08"
+  },
+  {
+   "lane": "V0 3D 地基（上線 16:24）",
+   "evidence": "6 條 PASS，見 [done/V0](handoffs/done/V0-foundation.md)",
+   "closed": "2026-12-08 16:31"
+  },
+  {
+   "lane": "V1 3D 鏡頭（12-09 08:45，codex）",
+   "evidence": "5 PASS，[done/V1](handoffs/done/V1-camera.md)",
+   "closed": "2026-12-09"
+  },
+  {
+   "lane": "V2 3D 網格（12-09 08:45，codex）",
+   "evidence": "5 PASS，[done/V2](handoffs/done/V2-mesh.md)",
+   "closed": "2026-12-09"
+  },
+  {
+   "lane": "V3 3D 整合（12-09 08:56，codex＋領導）",
+   "evidence": "7 PASS＋1 偏離（未推送），[done/V3](handoffs/done/V3-integration.md)",
+   "closed": "2026-12-09"
+  },
+  {
+   "lane": "Z0 z 軸地基（12-09 10:14，領導）",
+   "evidence": "6 PASS，基準 `.local/tmp/Z0/trace-before.txt`，[done/Z0](handoffs/done/Z0-foundation.md)",
+   "closed": "2026-12-09 10:20"
+  },
+  {
+   "lane": "Z1 分層模擬（12-09 10:20，codex）",
+   "evidence": "8 PASS，軌跡 `True`，[done/Z1](handoffs/done/Z1-sim.md)",
+   "closed": "2026-12-09 10:30"
+  },
+  {
+   "lane": "Z2 分層 2D＋下令（12-09 10:20，codex）",
+   "evidence": "6 PASS，快照 7 張同 hash，[done/Z2](handoffs/done/Z2-view2d.md)",
+   "closed": "2026-12-09 10:33"
+  },
+  {
+   "lane": "Z3 分層 3D（12-09 10:22，codex）",
+   "evidence": "5 PASS，[done/Z3](handoffs/done/Z3-view3d.md)",
+   "closed": "2026-12-09 10:35"
+  },
+  {
+   "lane": "Z4 z 軸整合（12-09 10:32，codex＋領導）",
+   "evidence": "6 PASS，軌跡 `True`、快照 7 張同 hash、冒煙 5 次 OK，[done/Z4](handoffs/done/Z4-integration.md)",
+   "closed": "2026-12-09 10:37"
+  },
+  {
+   "lane": "P1 待補小項（12-09 10:44，codex＋領導）",
+   "evidence": "VERIFY OK、軌跡 `True`、sea／space 冒煙 OK、試作 4–5 跑完，[done/P1](handoffs/done/P1-small-items.md)",
+   "closed": "2026-12-09 10:50"
+  },
+  {
+   "lane": "Z5 邊走邊升降＋3D 點選本體（12-09 11:00，codex astra ×2＋領導）",
+   "evidence": "VERIFY OK、變紅證明、軌跡 `True`、sea／space 冒煙 OK，[done/Z5](handoffs/done/Z5-walk-shift.md)",
+   "closed": "2026-12-09"
+  },
+  {
+   "lane": "biglist 條列走資料檔（12-09 11:23，opus 領導）",
+   "evidence": "24 個超標區塊抽成 21 個 wf-table/1 資料檔、逐字還原核對全 OK；`bash dev/wf-lint.sh --strict` 六項 0、VERIFY OK",
+   "closed": "2026-12-09 11:28"
+  }
+ ]
+}

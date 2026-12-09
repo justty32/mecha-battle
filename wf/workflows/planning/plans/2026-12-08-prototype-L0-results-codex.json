@@ -1,0 +1,31 @@
+{
+ "contract": "wf-table/1",
+ "source": "2026-12-08-prototype-L0-results.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "text"
+ ],
+ "rows": [
+  {
+   "text": "**可用模型**：`gpt-6-astra` 4 次都可用（codex-cli 0.174.0）。6.2／6.1 沒試。"
+  },
+  {
+   "text": "**goal 寫法定案：在 `exec --ephemeral` 下 a、b 都不行。**\n  - a：prompt 首行 `/goal …` 不會被解析，`--json` 也沒有 goal 事件，只被當成一般文字。\n  - b：模型確實呼叫了 `create_goal`／`update_goal`，但回「目前不是 persistent thread」而失敗。推斷要拿掉 `--ephemeral` 才設得起來，但這和使用者規定的 `--ephemeral` 衝突，所以沒試。"
+  },
+  {
+   "text": "**stdin 寫法**：`Start-Process … -RedirectStandardInput <prompt 檔>` 搭配最後一個引數 `-`，可以正常讀完並退出（4 次 exit 0，沒有卡住）。"
+  },
+  {
+   "text": "**沙箱能否跑 verify：不能。** workspace-write 沙箱裡任何 shell 都起不來：`exec_command` 失敗，訊息是 `CreateProcessAsUserW failed: 5（存取被拒）`，pwsh 是 WindowsApps 版。檔案寫入走 `apply_patch`，可以用。`verify-exit.txt`＝`NOT_STARTED`。"
+  },
+  {
+   "text": "**能否看圖：可以。** prompt 沒透露圖的內容，`seen.txt` 卻正確寫出「白色背景上有一個紅色實心正方形，位於圖片中央」。"
+  },
+  {
+   "text": "**`--approve-for-me`**：沒試。shell 失敗是沙箱造成的，不是批准問題；stderr 提示 exec 會直接拒絕批准請求。"
+  },
+  {
+   "text": "**結論**：照現行限制（`--ephemeral`、不加 `--dangerously-*`），codex 工人設不了 goal、也跑不了 Godot。依 plan 風險表，L1、L2 改由 **sonnet 子 agent** 照原交接書做。L1／L2 交接書的 GOAL 區已改成純文字目標並加註。"
+  }
+ ]
+}

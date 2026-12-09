@@ -1,0 +1,85 @@
+{
+ "contract": "wf-table/1",
+ "source": "2026-12-08-prototype-L0-results.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "no",
+  "result",
+  "evidence",
+  "fallback"
+ ],
+ "rows": [
+  {
+   "no": "2",
+   "result": "`debug/file_logging/enable_file_logging=false` 與 `.pc=false` 有效",
+   "evidence": "關：`app_userdata/envlog-off/logs` 不存在；開：`envlog-on/logs` 存在",
+   "fallback": "未啟用"
+  },
+  {
+   "no": "3",
+   "result": "未試 `._sc_`（做法 1 已通過，交接書限定退路才建）；mecha-srpg 用自己的執行檔",
+   "evidence": "`.local/tmp/L0/step1-godot-procs.txt`、行程列表",
+   "fallback": "未啟用"
+  },
+  {
+   "no": "4",
+   "result": "headless `--script` 與 `--quit-after` 都**不會**產生 `.gd.uid`，也**不會**建 `.godot/`",
+   "evidence": "跑完後 `game/`、`envcheck/`、`envitems/` 檔案清單",
+   "fallback": "—"
+  },
+  {
+   "no": "5",
+   "result": "見 §3、§4",
+   "evidence": "`.local/codex/probe1–4.*`",
+   "fallback": "—"
+  },
+  {
+   "no": "6",
+   "result": "沒有 `.godot/` 時 `preload` 正常；`class_name` **不可用**（`Parse Error: Identifier \"EnvNamed\" not declared`）",
+   "evidence": "`item-items.log` 的 ITEM6",
+   "fallback": "設計本來就不靠 `class_name`"
+  },
+  {
+   "no": "7",
+   "result": "見表下的「第 7 項」",
+   "evidence": "`item-err_runtime.log`、`item-err_preload.log`、`item-argnest.log`",
+   "fallback": "`verify.ps1` 加逾時（預設 180 秒，只終止自己起的行程樹）＋比對 `SCRIPT ERROR`"
+  },
+  {
+   "no": "8",
+   "result": "`DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES` 不切角",
+   "evidence": "(1,0) 實心時 (0,0)→(1,1) 路徑＝`[(0,0),(0,1),(1,1)]`；無障礙＝`[(0,0),(1,1)]`",
+   "fallback": "未啟用"
+  },
+  {
+   "no": "9",
+   "result": "`--headless --quit-after 5` 跑主場景：`_ready` 1 次、`_process` 5 次、`_draw` 6 次，exit 0",
+   "evidence": "`item-scene.log`",
+   "fallback": "可選冒煙可行"
+  },
+  {
+   "no": "10",
+   "result": "CanvasLayer、Label、`queue_redraw`、`draw_arc`、`draw_polyline`、`draw_colored_polygon`、`draw_string`、`OS.get_cmdline_user_args`、`ThemeDB.fallback_font` 都存在",
+   "evidence": "`item-items.log` 的 ITEM10",
+   "fallback": "未啟用"
+  },
+  {
+   "no": "11",
+   "result": "手寫 `main.tscn`（`format=3`，ext_resource 不帶 uid）可以載入執行",
+   "evidence": "`item-scene.log`",
+   "fallback": "未啟用"
+  },
+  {
+   "no": "A",
+   "result": "可以：`load_svg_from_string` 後 `save_png(<.local 下絕對路徑>)` 寫出 PNG（中心像素紅、角落白）",
+   "evidence": "`.local/tmp/codex-probe/probe.png`、`item-items2.log`",
+   "fallback": "—"
+  },
+  {
+   "no": "B",
+   "result": "**不行**：SVG 的 `<text>` 不會畫進 PNG（白底黑字 200×60，暗像素 0）",
+   "evidence": "`svgtext.png`、`item-items2.log`",
+   "fallback": "**啟用**：PNG 改用線段字，或文字只留在 SVG（L2 二選一）"
+  }
+ ]
+}

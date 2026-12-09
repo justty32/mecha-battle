@@ -4,6 +4,8 @@
 
 本檔與 spec 衝突以本檔為準。欄位名（`units`、`buildings`、`grid` 等）照前一輪契約第 4 節。
 
+超過 1 KB 的節內條列存在同名資料檔 [2026-12-08-view3d-plan-contracts.json](2026-12-08-view3d-plan-contracts.json)：欄位 `section`＝節號、`text`＝條目原文（巢狀子項與續行原樣併在同一列），依原順序；節號與節標題仍以本檔為準。
+
 ## 1. 共通規則
 
 - 跨檔一律 `const X = preload("res://…")`；**常數名不可與內建型別同名**（上一輪 `Projection` 出事）：用 `Coords3`、`Rig`、`Pick3`、`Mats`、`Builder`、`Vox`、`D3`、`Parts`、`Envs`、`Cmds`。
@@ -61,12 +63,7 @@ V0 把 2D `shapes.gd` 的陣營色值**複製**到 defs3d（2D 檔不改讀法�
 
 ## 7. 共用檔改動（V0）
 
-- `view/commands.gd`：`is_controllable(world, main, unit) -> bool`、`controllable_ids(world, main, ids) -> Array`、`order_right(world, main, ids, target_id: int, ground: Vector2) -> void`（敵＝ATTACK，否則 MOVE；分組與 `orders_while_paused` 把關在此）、`next_build_kind(cfg, kind) -> String`、`place(world, main, kind, cell)`、`remove_at_cell(world, main, cell)`、`stop(world, main, ids)`。實際參數以 2D `input_controller.gd` 現有邏輯為準，可增不可漏；`.submit(` 在 `game/view*` 只出現在本檔。
-- `view/keymap.gd`：加 `view_toggle`(F4)、`rot_left`(Q)、`rot_right`(E)、`cam_reset`(Home)、`alt_up`(PageUp)、`alt_down`(PageDown)；`help_lines()` 若已有就補文字。
-- `view/projection.gd`：加 `hud_lines()`，輸出與現行 HUD 投影行**逐字相同**；`hud.gd` 改呼叫它。
-- `tests/verify.gd`：Scope `view3d`＝T1＋T9–T12；`all`＝T1–T12。T1 另有 view3d 載入清單（下列 13 支）；**清單中尚未存在的檔計為「未建 k」不算失敗**，行尾印 `(載入 n／缺 m／未建 k)`。T9–T12 的案例檔不存在時印 `SKIP Tn 未建`（不算失敗）。T9、T10→`cases_view3d.gd`；T11→`cases_mesh3d.gd`；T12→`cases_scene3d.gd`。
-- T1 view3d 清單：`data/defs3d.gd`、`data/mech_parts.gd`、`data/environments.gd`、`view/commands.gd`、`view3d/` 的 coords3d、cam_rig、pick3d、materials3d、mech_builder、world_view3d、env3d、ground3d、markers3d、overlay3d、input3d（voxel_mesh、unit_nodes 為選配：存在才載入）。
-- `dev/verify.ps1`：ValidateSet 加 `view3d`，末行 `VERIFY OK (view3d)`。
+本節條列在 [2026-12-08-view3d-plan-contracts.json](2026-12-08-view3d-plan-contracts.json)（`section`＝`7`，6 列）。
 
 ## 8. 啟動參數與冒煙（V3）
 

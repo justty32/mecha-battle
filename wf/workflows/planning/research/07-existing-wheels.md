@@ -4,30 +4,18 @@
 
 ## 結論
 
-1. **sim 層其實已經在用輪子**：`pathfinder.gd` 就是內建 AStarGrid2D 加上自寫的路徑拉直與半徑檢查。z 軸自由機動對應的內建輪子是 **AStar3D**（RefCounted，不違反 sim 規矩），值得先試。
-2. **內建導航（NavigationServer、NavigationAgent、RVO 避讓）不適合直接進 sim**，原因有三：官方標 experimental；改動要等下一個 physics frame 才生效；預設多執行緒，且沒有決定性承諾。另外，3D navmesh 只描述地面，**宇宙／海底的上下機動本來就不在它的範圍內**。
-3. 開源 3D RTS 參考專案（godot-open-rts）用的正是 NavigationAgent3D 加 RVO，但它**自己補了防卡死**。換句話說，內建避讓不會讓 `movement.gd` 那套靠右繞行、卡住重算的邏輯消失。
-4. 社群輪子能直接用的少。鏡頭與點選我們已有無節點版本（`view3d/cam_rig.gd`、`pick3d.gd`），比社群那些節點式 addon 更合規矩。編隊、3D 戰爭迷霧、RTS 全圖小地圖、GDScript 決定性庫都**沒找到**，確定要自己寫。
-5. 呈現層可以放心用的內建項目：MultiMesh（大量單位）、程式建立的 Animation（機體動作）、SubViewport 小地圖（headless 下取不到圖，驗收只能交目視）。
+已抽到 [07-existing-wheels-conclusions.json](07-existing-wheels-conclusions.json)（5 列）。欄位：`n`＝原編號、`text`＝條目原文（巢狀子項與續行原樣併在同一列），依原順序。
 
 ## 逐項適配建議
 
-| 輪子 | 對應的本專案檔案 | 建議 | 理由 |
-|---|---|---|---|
-| AStarGrid2D | `sim/pathfinder.gd` | 已採用 | 現況 |
-| AStar3D | 未來的 z 軸機動（`movement.gd` 擴充）| **先試** | 純資料、headless 可跑、決定性只要自己測一次 |
-| NavigationServer2D 尋路（純 Server API）| `pathfinder.gd` | 先試，**只作比較** | 想知道它能否在不掛場景樹、同機兩次結果一致的條件下跑；採用判準見下方「已定案」 |
-| NavigationServer 的 RVO 避讓 | `movement.gd` 的推擠與避讓 | 先試，**只作比較** | 跟現有避讓比卡住率與決定性；參考專案證明它仍要自己補防卡 |
-| NavigationAgent3D、CharacterBody3D、Area3D | sim | 不採用 | 綁場景樹與 physics step |
-| NavigationServer3D navmesh | 宇宙／海底 | 不採用 | 只做地面導航，不涵蓋體積移動 |
-| MultiMesh | `view3d` 的單位與網格 | **先試**（單位多於約 50 再做）| 只影響呈現；headless 能斷言實例數與 transform 資料 |
-| 程式建立的 Animation、AnimationPlayer | `view3d/mech_builder.gd` | 之後再看 | 機體動作還沒排進 roadmap |
-| GDQuest steering framework | `movement.gd` | 讀碼參考，不引入 | Godot 4 支援不確定，2024-09 後沒更新 |
-| RTS 鏡頭與框選 addon | `cam_rig.gd`、`pick3d.gd`、`view/selection.gd` | 不採用 | 已有、合規矩；addon 是節點式，還用了 `class_name` |
-| Beehave、godot-statecharts | `sim/enemy_ai.gd`（56 行）| 不採用 | 節點式，跟純資料 sim 不合；AI 規模還小 |
-| LimboAI、Debug Draw 3D、Klotho | — | 不採用（使用者定案）| 需要 GDExtension 或 C#；使用者定純 GDScript |
-| godot-debug-draw（純 GDScript）| 呈現層除錯 | 符合 `addons/` 條件才採用 | 只放呈現層；autoload 已解禁 |
-| godot-open-rts | — | 讀碼參考 | 戰爭迷霧、小地圖的做法可以拿來參考 |
+已抽到 [07-existing-wheels-fit.json](07-existing-wheels-fit.json)（14 列）。
+
+欄位說明：
+
+- `wheel`：輪子。
+- `project_file`：對應的本專案檔案。
+- `advice`：建議（已採用／先試／不採用…）。
+- `reason`：理由。
 
 ## 跟「sim 純資料、決定性、headless 可測」的衝突與折衷
 
@@ -50,13 +38,14 @@
 
 ## 試作順序（最多五項；都在 `.local/` 的暫存專案做，不碰 `game/`；一次只跑一個 Godot）
 
-| 序 | 試作 | 最小範圍 | headless 怎麼算「能用」|
-|---|---|---|---|
-| 1 | AStar3D 體積尋路 | 10×10×5 的點格、挖幾個實心柱，算 50 組路徑 | exit 0；路徑繞過實心點；同一輸入跑兩次，結果逐點相同 |
-| 2 | NavigationServer2D 純 Server 尋路 | 用與 `grid.gd` 相同的障礙產 navmesh（`NavigationMeshSourceGeometryData2D` 純陣列）；`map_create`、`region_create`，等一個 physics frame 後 `map_get_path` | 不掛任何節點就拿到非空路徑；200 組起終點跟 `pathfinder.gd` 比長度；跑兩次 hash 相同 |
-| 3 | NavigationServer2D RVO 避讓 | 只開 avoidance agent（不用 navmesh），20 單位兩側對穿，固定 60 tick/s 跑 600 tick | 卡住數（10 tick 位移小於 0.1 格）跟 `movement.gd` 比較；兩次最終位置 hash 是否相同 |
-| 4 | MultiMesh 畫單位 | 一個 MultiMeshInstance3D、100 個實例、per-instance 顏色 | headless 下 `instance_count`、`get_instance_transform` 與輸入一致；畫面交使用者目視 |
-| 5 | 程式建 Animation | 一個 Animation，兩條軌（手臂旋轉），AnimationPlayer 播放到 0.5 秒 | `seek(0.5, true)` 之後節點 rotation 等於內插值（誤差在 1e-4 以內）|
+已抽到 [07-existing-wheels-trials.json](07-existing-wheels-trials.json)（5 列：試作 1–5）。
+
+欄位說明：
+
+- `no`：序。
+- `trial`：試作。
+- `scope`：最小範圍。
+- `headless_ok`：headless 怎麼算「能用」。
 
 ## 查不到／不確定
 

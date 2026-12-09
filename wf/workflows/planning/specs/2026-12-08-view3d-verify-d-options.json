@@ -1,0 +1,42 @@
+{
+ "contract": "wf-table/1",
+ "source": "2026-12-08-view3d-verify.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "candidate",
+  "window_focus",
+  "network_install",
+  "writes_outside",
+  "to_verify"
+ ],
+ "rows": [
+  {
+   "candidate": "D1 真實繪製＋視窗極小／最小化／移到螢幕外／不取焦點，腳本讀 viewport 貼圖存 PNG 後退出；或 `--write-movie` 輸出影格",
+   "window_focus": "會建立視窗；能否完全不搶焦點未知",
+   "network_install": "不需要",
+   "writes_outside": "著色器快取等是否全被 `dev/godot.ps1` 導回 `.local/` 未知；顯示卡驅動自己的快取管不到",
+   "to_verify": "`--position`、`--resolution`、`--write-movie`、`--fixed-fps`、`--quit-after` 在 4.7.2 的行為；視窗模式與「不取焦點」的專案設定鍵名；最小化時是否仍會繪製"
+  },
+  {
+   "candidate": "D2 在 WSL 用 Linux 版 Godot＋虛擬顯示＋軟體繪製",
+   "window_focus": "完全不出現視窗",
+   "network_install": "**需要**：下載 Linux 版執行檔與套件",
+   "writes_outside": "套件裝在 WSL 系統內，屬 repo 外，需使用者同意",
+   "to_verify": "繪製驅動與顯示驅動旗標；軟體繪製的速度；與 Windows 實機畫面的差異"
+  },
+  {
+   "candidate": "D3 第三方 plugin 讓 headless 出圖",
+   "window_focus": "未知",
+   "network_install": "未知，需上網查",
+   "writes_outside": "未知",
+   "to_verify": "是否存在都未確認"
+  },
+  {
+   "candidate": "D4 自寫線框快照：用 `cam_rig.project` 把 3D 物件的包圍盒邊線投影成 2D，走現有 SVG／PNG 快照管線",
+   "window_focus": "無視窗（純 headless）",
+   "network_install": "不需要",
+   "writes_outside": "否",
+   "to_verify": "無新 API；但不是真實畫面，驗不到材質、光影、遮擋"
+  }
+ ]
+}

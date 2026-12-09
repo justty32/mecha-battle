@@ -2,7 +2,7 @@
 
 [dispatch](../README.md)｜[planning](../../planning.md)
 
-本目錄＝現役交接書；收線後移 `done/`（附證據）。**本檔是每份交接書的一部分**：工人讀「本檔＋自己那份交接書＋交接書指到的 spec／附錄」即可開工，其他 wf 文件不必讀。
+本目錄＝現役交接書；收線後移 `done/`（附證據）。**本檔（含它抽出的 [hard-limits.json](hard-limits.json)）是每份交接書的一部分**：工人讀「本檔＋hard-limits.json＋自己那份交接書＋交接書指到的 spec／附錄」即可開工，其他 wf 文件不必讀。
 
 | 線 | 交接書 | 誰做 |
 |----|--------|------|
@@ -28,15 +28,7 @@
 
 ## 使用者的硬限制（權威，任何交接書都不能放寬）
 
-1. **不汙染 repo 外**：不寫 repo 以外任何位置；不改任何全域設定（git、codex、Godot、系統環境變數）；草稿只放 `.local/tmp/<線名>/`，丟棄物用 `mv` 到 `.local/tmp/<線名>/trash/`，**不 `rm`、不刪檔**。
-2. **只准 headless**：不開 GUI／視窗、不截圖、不送鍵鼠；不執行 `dev/editor.cmd`、`dev/play.cmd`；Godot 不加 `-e`、`-p`、`--import`、`--doctool`。
-3. **Godot 一律經 `dev/` 包裝**：工人只准跑交接書寫明的 `dev/verify.ps1`、`dev/snapshot.ps1`（L2）指令；同一時間全機最多 1 個 Godot 行程，由 `dev/godot.ps1` 的 repo 內行程鎖 `.local/locks/godot.lock` 把關（被佔回 exit 75），工人不碰鎖目錄。
-4. **不用網路**：不上網查、不下載、不安裝任何東西（含 Godot 外掛、測試框架、pip／npm 套件）。
-5. **只寫、只跑交接書列出的那幾條測試**：不另加測試、不寫臨時測試腳本、不反覆重跑；重跑次數上限寫在各交接書。
-6. **git**：工人不 `git init`、不 commit、不 push、不改 git 設定（commit 由實作領導在收線時以 repo-local 的 justty32 身分做）。推送只由實作領導／調度者在 commit 後做（`origin main`、不 force），授權見 [user](../../common/user.md)；工人不 push。
-7. **範圍**：只確立玩法與呈現形式；不寫世界觀、文案、平衡、內容、美術風格。範圍外的東西想加 → 停下回報，不自己加。
-8. **誰寫碼**：程式碼盡量都由 codex 寫；opus 領導只調度、寫 prompt、代跑驗證、核驗收、改 wf 文件與 commit（使用者 2026-12-09 原話：「做事的應該是codex」「盡量都用codex」）。
-9. 工人不開子 agent。整檔改寫用單一寫入操作，不要先刪再建（[lessons](../lessons.md) 第 4 條）。
+九條已抽到 [hard-limits.json](hard-limits.json)（9 列）。欄位：`n`＝原編號、`text`＝條目原文（巢狀子項與續行原樣併在同一列），依原順序。
 
 ## 兩道 gate（任一觸發就停，回報 BLOCKED）
 

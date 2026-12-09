@@ -1,0 +1,109 @@
+{
+ "contract": "wf-table/1",
+ "source": "decisions.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "date",
+  "decision",
+  "source",
+  "premise"
+ ],
+ "rows": [
+  {
+   "date": "2026-12-08",
+   "decision": "地圖視角採**正方格斜俯視**（不是等角菱形格）",
+   "source": "使用者原文：「正方格斜俯視」",
+   "premise": "使用者對「45 度角俯視」的定義不變"
+  },
+  {
+   "date": "2026-12-08",
+   "decision": "方格只用於**擺放建築等物件與判定位置**；機甲等單位的移動是**自由（連續座標）**，不受限於方格",
+   "source": "使用者原文：「方格地圖只是方便擺放建築物等物件和判定位置，但機甲等單位的行動不受限於方格。」",
+   "premise": "同左"
+  },
+  {
+   "date": "2026-12-08",
+   "decision": "現階段範圍：**只確立玩法與呈現形式**；世界觀、數值平衡、內容填充不做，美術風格不定（佔位符即可）",
+   "source": "使用者原文：「先不要考慮世界觀、數值平衡、內容填充等，美術這塊也不需要確定風格，我是希望能夠先確立玩法、呈現形式」",
+   "premise": "玩法與呈現形式確立後重看"
+  },
+  {
+   "date": "2026-12-08",
+   "decision": "codex 工人可使用 node_repl，不另加限制",
+   "source": "使用者原文：「不用另加限制。」",
+   "premise": "codex 沙箱維持 workspace-write"
+  },
+  {
+   "date": "2026-12-08",
+   "decision": "呈現形式改走 3D（沿用現有模擬層，下一輪重做呈現層）；美術方向候選為 voxel 或組件化拼裝，未定案（取代同日「正方格斜俯視」的 2D 呈現決定；方格用途與單位連續移動兩條不變）",
+   "source": "使用者原文：「好，那就3d。美術這塊大不了用voxel，或是組件化。」",
+   "premise": "模擬層與呈現層維持分離；現有 2D 呈現保留作除錯視圖與 headless 快照"
+  },
+  {
+   "date": "2026-12-08",
+   "decision": "機甲尺度比照約十幾到二十公尺級的大型人形機；戰場包含地面、宇宙、海底；有一定程度的 z 軸元素，但主玩法仍是 xy 俯視",
+   "source": "使用者原文：「機甲的大小就仿照鋼彈那樣。戰鬥背景也不只地面，也包括宇宙、海底，會有一定程度的z軸元素，但主要還是xy軸俯視。」",
+   "premise": "同左"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "只做單機單人版 → 模擬結果「同機可重現」即可，不需跨機決定性",
+   "source": "使用者原文：同上一列",
+   "premise": "不做連線對戰、不分享重播檔"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "純 GDScript、目標跨平台、效能可犧牲 → 不採用 GDExtension／C#",
+   "source": "使用者原文：「我打算只做單機版，一台電腦上、一個玩家，我自己玩。剩下都按照推薦。我希望純gdscript，目標是跨平台，效能可以犧牲。」",
+   "premise": "同左"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "現成輪子方針：可上網找現成輪子、可先試 Godot 內建節點。採用判準：(a) sim 經包裝檔（`sim/nav_adapter.gd`）呼叫內建 NavigationServer，須先試作比較、**全過才採用**——同場景跑兩次每 tick 摘要 100% 相同；固定 200 組起終點路徑長度 ≤ 自寫版 105%；20 單位對穿卡住次數 ≤ 自寫版；單 tick 耗時 ≤ 自寫版 3 倍（調查原推薦 1.5 倍，調度者依「效能可以犧牲」提議放寬為 3 倍，使用者未表示異議）；有一項沒過就維持 sim 自寫。(b) `addons/` 可不受 `class_name`／autoload 禁令限制，條件：省 300 行以上自寫碼、純 GDScript、MIT 或相容授權、單檔 ≤ 1 MB；模擬層永不放行。調查見 [研究主檔](planning/research/07-existing-wheels.md)",
+   "source": "使用者原文：「可以多去網路上找現成的輪子，導航啦、角色控制啦這些，沒必要自己實作...當然，要用gdscript的話可能還是得自己做。對了，godot應該有提供一些節點，雖然穩定性無法保證，但可以先試試看。」判準以「剩下都按照推薦」接受",
+   "premise": "單機（同機可重現即可）；純 GDScript"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "autoload 解禁。**解讀（調度者，非使用者原話）**：適用 app／view／`addons/`；`game/sim/` 不依賴 Node 的純度規矩不放寬，sim 不取用 autoload",
+   "source": "使用者原文：「autoload可以用。」",
+   "premise": "sim 純度規矩不變（[testing](testing.md) 硬規則）"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "體素（voxel）方向若需要額外工具（外部編輯器、匯入外掛等），先告知使用者再引入",
+   "source": "使用者原文：「體素這塊需要額外工具再跟我說」",
+   "premise": "同左"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "模擬層尋路與避讓維持自寫（方案 A），不經包裝檔呼叫 NavigationServer。NavigationServer2D 尋路可作非權威查詢（AI 遠程規劃、路徑預覽），目前不採用。數字見 [08 試作結果](planning/research/08-wheel-trials.md)",
+   "source": "依 2026-12-09 使用者接受的判準，試作 3 預設設定下兩次結果不同、窄道未全員到達",
+   "premise": "Godot 導航避讓的決定性與死鎖行為不變；判準不變"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "z 軸機動採**分層**：xy 沿用現有 AStarGrid2D 格子尋路，加少數離散高度層與層間垂直連線；不採粗體素 3D 格＋AStar3D。取代 3D scale spec 的「連續 alt」設想",
+   "source": "使用者原文：「分層（推薦）」——回答「z 軸機動要用哪種做法？」，選項為「分層：xy 沿用現有 AStarGrid2D 格子尋路，加少數高度層與層間垂直連線」vs「粗體素 3D 格＋AStar3D」",
+   "premise": "主玩法仍是 xy 俯視；高度需求是少數離散層（≤ 4 層）、大多數單位貼層移動；不需任意高度斜飛"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "分工：程式碼盡量都由 codex 寫；opus 領導只調度、寫 prompt、代跑驗證、核驗收、改 wf 文件與 commit",
+   "source": "使用者原文：「做事的應該是codex」「盡量都用codex」",
+   "premise": "codex 可用；驗證與 Godot 仍由領導代跑（headless 限制不變）"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "升降改為**邊走邊升降**：升降期間照常平移，碰撞與尋路用較低那層、升完重新尋路；上升與下降都立刻開始（下降當下不能降就續飛、每 tick 重試，抵達仍不能降就停在原層）。取代 z 軸 spec 的「升降中不能水平移動、降在目的地」。**解讀（Z5 領導，非使用者原話）**：「能降」另要求下層從當下位置找得到通往目的地的路，避免降在牆的另一側被困",
+   "source": "使用者目視後回報 PageUp／PageDown「感覺都會延遲一段時間才開始運動」，調度者列選項後使用者選定「邊走邊升降」",
+   "premise": "每層 1.5 秒、升降中不開火、跨層互射、LAYER 原地升降不變；單層場景行為逐位元不變"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": ">1 KB 條列一律照 wf-table/1 抽資料檔：decisions 記錄改存 decisions.json、列序改為由舊到新（新決定用 tabledb add 追加在最後）；CLAIMS「歷史」改存 CLAIMS-history.json（收線時追加一列）；三份 *-plan-contracts.md 的超標節內條列抽到同名 json（以 section 欄區分），節號與節標題不變；WAIT_USER 照 wait-user/ 按類別拆檔，但 hub 保留部分條目，讓開場 grep -c '^- \\[' 仍非 0。wf-lint 固定用 bash dev/wf-lint.sh 跑（先找真的 Python）",
+   "source": "biglist 線 opus 領導判斷（非使用者原話）；調度者交辦「條列走資料檔」、把 wf-lint --strict 的 biglist 降到 0",
+   "premise": "wf-table/1 契約與 tabledb add 只能追加不變；AGENTS.md 開場 grep 協議不變；本機 python3 仍是空殼"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "contract": "wf-table/1",
+ "source": "conventions.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "item",
+  "rule"
+ ],
+ "rows": [
+  {
+   "item": "行數",
+   "rule": "每支 `.gd` ≤ 300 行；查 `(Get-Content f).Count`"
+  },
+  {
+   "item": "引用",
+   "rule": "只用 `preload`，禁 `class_name`（`addons/` 符合[輪子條件](../decisions.md)可例外）；grep 查"
+  },
+  {
+   "item": "架構",
+   "rule": "無 InputMap、跨層訊號；autoload 可用但 sim 不取用；`addons/` 例外條件見 [decisions](../decisions.md)（sim 永不放行）；查 `project.godot`"
+  },
+  {
+   "item": "型別",
+   "rule": "加型別標註；識別字英文、註解繁中；review"
+  },
+  {
+   "item": "sim 純度",
+   "rule": "見 [testing](../testing.md) 硬規則指令"
+  },
+  {
+   "item": "素材",
+   "rule": "`game/` 無圖、字型、音檔、`.import`；查 `git ls-files game`"
+  },
+  {
+   "item": "數值",
+   "rule": "字面量放 `game/data/`（規則 `defs.gd`、3D 鏡頭色彩 `defs3d.gd`、機體外型 `mech_parts.gd`、環境 `environments.gd`、分層場景 `scenario_layers.gd`），他處只留 0、1、0.5、2；review"
+  },
+  {
+   "item": "契約",
+   "rule": "照 [契約](../planning/plans/2026-12-08-prototype-plan-contracts.md)，可加欄位不可改名；`dev/verify.ps1`"
+  },
+  {
+   "item": "繪圖",
+   "rule": "畫面與快照只消費 `view/draw_list.gd` 圖元；查 `_draw`"
+  }
+ ]
+}

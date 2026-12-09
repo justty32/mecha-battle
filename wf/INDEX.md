@@ -7,14 +7,14 @@ mecha-battle = **用 Godot 4.7.2（GDScript）製作的 2D 即時戰略遊戲（
 | 路徑 | 內容 |
 |------|------|
 | `game/` | Godot 專案根（`res://`）：`data/`、`sim/`、`app/`、`view/`、`view3d/`、`tests/`、`tools/`；領域見 [code-map](workflows/common/code-map.md) |
-| `dev/` | 啟動與驗證包裝腳本：`godot.ps1`（唯一 Godot 入口）、`verify.ps1`、`snapshot.ps1`、`snapshot3d.ps1`、`audit-outside.ps1`、`play.cmd`（3D）、`play2d.cmd`、`play-space.cmd`、`play-sea.cmd`、`editor.cmd` |
+| `dev/` | 啟動與驗證包裝腳本：`godot.ps1`（唯一 Godot 入口）、`verify.ps1`、`snapshot.ps1`、`snapshot3d.ps1`、`audit-outside.ps1`、`wf-lint.sh`（用真的 Python 跑 wf-lint）、`play.cmd`（3D）、`play2d.cmd`、`play-space.cmd`、`play-sea.cmd`、`editor.cmd` |
 | `.local/` | 不進 git：Godot 使用者資料、驗證 log、快照、暫存 |
 | `.gitignore` | 排除 `.local/`、`.godot/`、執行檔等 |
 | `Godot_v4.7.2-stable_win64.exe`、`Godot_v4.7.2-stable_win64_console.exe` | 專案根的 Godot 4.7.2 執行檔（使用者放置）|
 | `AGENTS.md`、`CLAUDE.md` | 專案根：agent 入口（薄路由器）與 Claude Code 轉址檔 |
 | `wf/` | 工作流文件全收在這（非侵入式佈局）；本檔即 `wf/INDEX.md` |
 | `wf/workflows/` | 工作流（派發見 [WORKFLOWS.md](WORKFLOWS.md)；共享區 [workflows/common/](workflows/common/README.md)）|
-| `.claude/commands/` | slash 指令適配層（可選）。Claude Code 為例：只讀專案根的這層，非侵入式佈局也留在根；沒有 slash 機制的工具忽略本目錄，直接跑 `wf/tools/wf-lint.sh` |
+| `.claude/commands/` | slash 指令適配層（可選）。Claude Code 為例：只讀專案根的這層，非侵入式佈局也留在根；沒有 slash 機制的工具忽略本目錄，直接跑 `bash dev/wf-lint.sh`（包 `wf/tools/wf-lint.sh`，見 [gotchas](workflows/common/gotchas.md)）|
 | `wf/tools/` | kernel 工具：`wf-lint.sh`（檢查）、`tabledb.py`（資料檔 CRUD／連結）、`find_big_lists.py`、`fix_moved_links.py`；資料檔契約見 [workflows/common/data-files.md](workflows/common/data-files.md) |
 | `inbox/`（專案根）| agent 之間的信件收件匣：頂層＝未處理、`done/`＝已處理；使用方式 [workflows/inbox/](workflows/inbox/README.md) |
 | `tools/`（專案根）| inbox 腳本（multi-agent 包）：`inbox_send.sh`（原子投遞一封信）、`inbox_read.sh`（唯讀列出未處理的信）；升級五通道後另加 `inbox_mail.sh`、`inbox_poll.sh`、`inbox_team.sh`、`notify_watch.sh`、`test_inbox.sh` |

@@ -1,0 +1,31 @@
+{
+ "contract": "wf-table/1",
+ "source": "07-existing-wheels.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "n",
+  "text"
+ ],
+ "rows": [
+  {
+   "n": "1",
+   "text": "**sim 層其實已經在用輪子**：`pathfinder.gd` 就是內建 AStarGrid2D 加上自寫的路徑拉直與半徑檢查。z 軸自由機動對應的內建輪子是 **AStar3D**（RefCounted，不違反 sim 規矩），值得先試。"
+  },
+  {
+   "n": "2",
+   "text": "**內建導航（NavigationServer、NavigationAgent、RVO 避讓）不適合直接進 sim**，原因有三：官方標 experimental；改動要等下一個 physics frame 才生效；預設多執行緒，且沒有決定性承諾。另外，3D navmesh 只描述地面，**宇宙／海底的上下機動本來就不在它的範圍內**。"
+  },
+  {
+   "n": "3",
+   "text": "開源 3D RTS 參考專案（godot-open-rts）用的正是 NavigationAgent3D 加 RVO，但它**自己補了防卡死**。換句話說，內建避讓不會讓 `movement.gd` 那套靠右繞行、卡住重算的邏輯消失。"
+  },
+  {
+   "n": "4",
+   "text": "社群輪子能直接用的少。鏡頭與點選我們已有無節點版本（`view3d/cam_rig.gd`、`pick3d.gd`），比社群那些節點式 addon 更合規矩。編隊、3D 戰爭迷霧、RTS 全圖小地圖、GDScript 決定性庫都**沒找到**，確定要自己寫。"
+  },
+  {
+   "n": "5",
+   "text": "呈現層可以放心用的內建項目：MultiMesh（大量單位）、程式建立的 Animation（機體動作）、SubViewport 小地圖（headless 下取不到圖，驗收只能交目視）。"
+  }
+ ]
+}

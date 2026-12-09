@@ -1,0 +1,142 @@
+{
+ "contract": "wf-table/1",
+ "source": "07-existing-wheels-community.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "category",
+  "name",
+  "url",
+  "license",
+  "updated",
+  "godot_version",
+  "comment"
+ ],
+ "rows": [
+  {
+   "category": "鏡頭",
+   "name": "GodotRTSCamera3D",
+   "url": "https://github.com/alfredbaudisch/GodotRTSCamera3D",
+   "license": "MIT",
+   "updated": "資產庫 2025-01-29",
+   "godot_version": "4.2",
+   "comment": "功能最全（拖曳、縮放、環繞、邊緣捲動），但是 Camera3D 節點式"
+  },
+  {
+   "category": "鏡頭",
+   "name": "3D-RTS-Camera",
+   "url": "https://github.com/EmilHakala/3D-RTS-Camera",
+   "license": "MIT",
+   "updated": "2025-10-11",
+   "godot_version": "4.3（取自搜尋摘要）",
+   "comment": "小巧"
+  },
+  {
+   "category": "選取",
+   "name": "godot-rts-entity-controller",
+   "url": "https://github.com/philipbeaucamp/godot-rts-entity-controller",
+   "license": "MIT",
+   "updated": "2026-02-16",
+   "godot_version": "4.4",
+   "comment": "用元件組選取、移動、攻擊；3D 框選靠碰撞形狀"
+  },
+  {
+   "category": "選取",
+   "name": "RTS Advanced Lite",
+   "url": "https://godotengine.org/asset-library/asset/5562",
+   "license": "MIT",
+   "updated": "頁面 2026-10-25",
+   "godot_version": "4.7",
+   "comment": "唯一標 4.7 的一項；地面走 8 向格 A*，模型跟我們不同；作者與品質不確定"
+  },
+  {
+   "category": "steering",
+   "name": "godot-steering-ai-framework（GDQuest）",
+   "url": "https://github.com/GDQuest/godot-steering-ai-framework",
+   "license": "MIT",
+   "updated": "2024-09-13",
+   "godot_version": "Godot 4 支援情況不確定",
+   "comment": "純資料的 steering 代理，2D 與 3D 都有，**最貼合 sim 純資料規矩**；沒有編隊"
+  },
+  {
+   "category": "flow field",
+   "name": "Godot-4-VectorFieldNavigation",
+   "url": "https://github.com/D2klaas/Godot-4-VectorFieldNavigation",
+   "license": "MIT",
+   "updated": "2024-05-06",
+   "godot_version": "4.x",
+   "comment": "唯一找到的 GDScript flow field；舊、小眾"
+  },
+  {
+   "category": "行為樹",
+   "name": "Beehave",
+   "url": "https://github.com/bitbrain/beehave",
+   "license": "MIT",
+   "updated": "2026-09-20（v2.9.3 發布於 2026-08-18）",
+   "godot_version": "README 寫 4.5 以上要用 2.10 以上，但最新 release 是 2.9.3，兩者對不上",
+   "comment": "節點式，只能放在場景樹裡"
+  },
+  {
+   "category": "狀態圖",
+   "name": "godot-statecharts",
+   "url": "https://github.com/derkork/godot-statecharts",
+   "license": "MIT",
+   "updated": "2026-06-26",
+   "godot_version": "4（細版本不確定）",
+   "comment": "節點式"
+  },
+  {
+   "category": "迷霧",
+   "name": "godot-open-rts 內建",
+   "url": "見下方參考專案",
+   "license": "MIT",
+   "updated": "—",
+   "godot_version": "—",
+   "comment": "README 自述「basic」，實作沒讀到；**沒找到獨立的 3D 迷霧 addon**"
+  },
+  {
+   "category": "小地圖",
+   "name": "DynamicMinimap",
+   "url": "https://github.com/SkooGamer/DynamicMinimap",
+   "license": "不確定（搜尋摘要說 MIT，API 回 NOASSERTION）",
+   "updated": "2026-04-09",
+   "godot_version": "4.6",
+   "comment": "圓形跟隨式，不是 RTS 全圖小地圖"
+  },
+  {
+   "category": "除錯繪圖",
+   "name": "godot-debug-draw（hardalex）",
+   "url": "https://github.com/hardalex/godot-debug-draw",
+   "license": "MIT",
+   "updated": "2026-08-10",
+   "godot_version": "4.x",
+   "comment": "純 GDScript、用 MultiMesh；是否用 autoload 不確定"
+  },
+  {
+   "category": "參考專案",
+   "name": "godot-open-rts",
+   "url": "https://github.com/lampe-games/godot-open-rts",
+   "license": "MIT",
+   "updated": "2025-01-07",
+   "godot_version": "4.3",
+   "comment": "最完整的開源 3D RTS，約 1.1k 星；拿來讀，不拿來搬"
+  },
+  {
+   "category": "參考專案",
+   "name": "rts-framework",
+   "url": "https://github.com/rluders/rts-framework",
+   "license": "MIT",
+   "updated": "2025-05-13",
+   "godot_version": "4",
+   "comment": "模組化的選取與命令管理"
+  },
+  {
+   "category": "教學",
+   "name": "kidscancode 多單位選取",
+   "url": "https://kidscancode.org/godot_recipes/4.x/input/multi_unit_select/",
+   "license": "不確定",
+   "updated": "—",
+   "godot_version": "4.x",
+   "comment": "2D 教學，思路是把單位投影到螢幕後比對框選矩形"
+  }
+ ]
+}

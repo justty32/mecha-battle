@@ -1,0 +1,151 @@
+{
+ "contract": "wf-table/1",
+ "source": "07-existing-wheels-builtin.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "item",
+  "use",
+  "experimental",
+  "headless",
+  "no_scene_tree",
+  "determinism",
+  "pitfalls"
+ ],
+ "rows": [
+  {
+   "item": "AStarGrid2D／AStar2D／AStar3D",
+   "use": "格／圖尋路",
+   "experimental": "否",
+   "headless": "**可（題 5 已驗）**",
+   "no_scene_tree": "可，RefCounted",
+   "determinism": "同機可重現（純演算法）；平手路徑規則文件沒寫",
+   "pitfalls": "`update()` 會清空點資料；`jumping_enabled` 開啟後權重失效；不可達目標加 partial path 可能很慢"
+  },
+  {
+   "item": "NavigationServer2D/3D",
+   "use": "navmesh 尋路、避讓的底層",
+   "experimental": "**是**",
+   "headless": "不確定",
+   "no_scene_tree": "可：`map_create`、`region_create`、`agent_create`",
+   "determinism": "未保證；預設用 threadpool",
+   "pitfalls": "改動要等**下一個 physics frame** 同步才生效；`map_force_update` 已 deprecated"
+  },
+  {
+   "item": "NavigationRegion＋NavigationMesh 烘焙",
+   "use": "從幾何產 navmesh",
+   "experimental": "烘焙 API 沒標",
+   "headless": "不確定",
+   "no_scene_tree": "可：`NavigationMeshSourceGeometryData*` 純陣列填入，再 `bake_from_source_geometry_data`",
+   "determinism": "未保證",
+   "pitfalls": "parse 場景樹那一步必須在主執行緒；3D navmesh 只描述**可走的表面**，不涵蓋自由飛行的體積"
+  },
+  {
+   "item": "NavigationAgent＋RVO 避讓",
+   "use": "群體避讓",
+   "experimental": "**是**",
+   "headless": "不確定",
+   "no_scene_tree": "節點要掛樹；Server 有 `agent_*`",
+   "determinism": "不宜假設決定性",
+   "pitfalls": "沒設 target 時 safe_velocity 恆為 0；避讓不看 navmesh，會把單位推出可走區；對頭相撞分不開邊；路徑太常重算會抖"
+  },
+  {
+   "item": "NavigationObstacle",
+   "use": "動態／靜態障礙",
+   "experimental": "不確定",
+   "headless": "不確定",
+   "no_scene_tree": "Server 有 `obstacle_*`",
+   "determinism": "未保證",
+   "pitfalls": "靜態（頂點）障礙只對 2D 避讓有效；carve 不考慮 agent 半徑"
+  },
+  {
+   "item": "NavigationLink",
+   "use": "跨區連接點",
+   "experimental": "**是**",
+   "headless": "不確定",
+   "no_scene_tree": "Server 有 `link_*`",
+   "determinism": "未保證",
+   "pitfalls": "端點會吸附到最近的多邊形"
+  },
+  {
+   "item": "CharacterBody3D",
+   "use": "物理移動",
+   "experimental": "否",
+   "headless": "不確定",
+   "no_scene_tree": "否",
+   "determinism": "未保證",
+   "pitfalls": "只能在 `_physics_process` 內用；4.6 起新專案預設 Jolt（我們是從 4.7 建的，引擎沒驗）"
+  },
+  {
+   "item": "PhysicsDirectSpaceState3D",
+   "use": "射線、形狀查詢（點選）",
+   "experimental": "否",
+   "headless": "不確定",
+   "no_scene_tree": "文件說可自建 space，細節頁被截斷，不確定",
+   "determinism": "未保證",
+   "pitfalls": "要先有碰撞形狀；我們的 `view3d/pick3d.gd` 已用純幾何求交"
+  },
+  {
+   "item": "Camera3D",
+   "use": "射線、投影",
+   "experimental": "否",
+   "headless": "不確定",
+   "no_scene_tree": "否（要 Viewport）",
+   "determinism": "純數學",
+   "pitfalls": "**沒有官方 RTS 鏡頭**；我們的 `view3d/cam_rig.gd` 已是無節點鏡頭"
+  },
+  {
+   "item": "MultiMesh／MultiMeshInstance3D",
+   "use": "大量同型網格",
+   "experimental": "不確定",
+   "headless": "資料可設，**畫不出來**（dummy 渲染器）",
+   "no_scene_tree": "可（RenderingServer）",
+   "determinism": "只影響呈現",
+   "pitfalls": "`use_colors`、`use_custom_data` 必須在 `instance_count` 為 0 時設；顏色要材質開 vertex color"
+  },
+  {
+   "item": "AnimationPlayer／AnimationTree",
+   "use": "動畫",
+   "experimental": "否",
+   "headless": "不確定",
+   "no_scene_tree": "否",
+   "determinism": "只影響呈現",
+   "pitfalls": "`Animation` 可純程式建（add_track、insert_key）"
+  },
+  {
+   "item": "GridMap",
+   "use": "3D 方格擺件",
+   "experimental": "否",
+   "headless": "不確定",
+   "no_scene_tree": "否",
+   "determinism": "靜態",
+   "pitfalls": "必須有 MeshLibrary；程式產 MeshLibrary 可不可行文件沒寫"
+  },
+  {
+   "item": "Area3D",
+   "use": "範圍偵測",
+   "experimental": "否",
+   "headless": "不確定",
+   "no_scene_tree": "否",
+   "determinism": "未保證",
+   "pitfalls": "重疊清單在 physics step 才更新，移動後立刻查會拿到舊值"
+  },
+  {
+   "item": "SubViewport",
+   "use": "小地圖、子畫面",
+   "experimental": "否",
+   "headless": "**取不到圖**",
+   "no_scene_tree": "否",
+   "determinism": "只影響呈現",
+   "pitfalls": "headless 不渲染；驗收只能改用資料斷言"
+  },
+  {
+   "item": "3D physics interpolation",
+   "use": "固定步長畫面平滑",
+   "experimental": "預設關",
+   "headless": "不確定",
+   "no_scene_tree": "不確定",
+   "determinism": "只影響呈現",
+   "pitfalls": "1–2 tick 延遲；我們已用 `prev_pos→pos` 插值"
+  }
+ ]
+}

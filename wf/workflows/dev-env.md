@@ -34,6 +34,8 @@
 
 另有：`dev\play2d.cmd`（使用者）＝ `play.cmd` 加 `-- --view=2d` 開 2D 除錯視圖（`play.cmd` 預設 3D，遊戲中 F4 切換）；`pwsh -NoProfile -File dev/audit-outside.ps1 -Snapshot A`／`-Compare A,B` ＝ repo 外寫入稽核（只讀列 `%APPDATA%\Godot`、`%LOCALAPPDATA%\Godot`，快照存 `.local/tmp/L0/`，無差異印 `NO DIFF`）。
 
+wf 文件檢查：`bash dev/wf-lint.sh --strict`（包 `wf/tools/wf-lint.sh`、先找真的 Python；本機 `python3` 是空殼，見 [gotchas](common/gotchas.md)），`TOTAL` 行六項全 0 才算乾淨。
+
 驗證與測試指令不列這裡——連同「誰跑」一起在 [testing](testing.md)。
 
 ## 跨機 / 離線差異

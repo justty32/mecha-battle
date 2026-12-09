@@ -4,6 +4,8 @@
 
 本檔與 spec 衝突以本檔為準；**可加欄位不可改名**。名稱已對過 HEAD `0e78d0e` 原始碼。
 
+超過 1 KB 的節內條列存在同名資料檔 [2026-12-09-zaxis-plan-contracts.json](2026-12-09-zaxis-plan-contracts.json)：欄位 `section`＝節號、`text`＝條目原文（巢狀子項與續行原樣併在同一列），依原順序；節號與節標題仍以本檔為準。
+
 ## 1. 共通與出入
 
 - preload 常數名：`Layers`、`ScenarioLayers`、`Envs`、`Cmds`、`Coords3`（不與內建型別同名）。
@@ -50,21 +52,11 @@
 
 ## 7. 基準軌跡工具 `game/tools/trace.gd`（Z0）
 
-- `extends SceneTree`；引數 `--out <絕對路徑>`（須在 `<repo>/.local/tmp/` 下，否則 `push_error`、`quit(2)`；判法照 `tools/snapshot.gd`）、`--ticks=N`（預設 1800）、`--perturb`（defs 副本所有 `frames.*.speed` ×1.01）。
-- 世界：`SimWorld.create(Defs.data(), Switches.defaults(), Scenario.data())`。
-- 固定命令（該 tick 的 `step` 前 `world.submit`，回傳值寫進該行）：t10 MOVE [1..6]→(24,16)；t300 ATTACK [1,2]→7；t450 STOP [3]；t500 PLACE block (22,4) team 0；t700 REMOVE id 13；t900 MOVE [4,5,6]→(40,16)。
-- 每 tick 一行 `<tick> <submit 結果或 -> <hash>`；hash＝`hash([tick, unit_rows, buildings, points, winner, order_log, path_epoch, events, next_building_id, cells, contacted_enemies, point_hold_team, point_hold_ticks])`，`unit_rows`、`cells` 照現行 `digest()` 的 25 欄與第 0 層四旗標自己組，`events` 為該 tick `take_events()`。**不含 cfg、不含新欄位、不呼叫 `digest()`**，所以 Z0–Z4 的加法不改它。
-- 每 300 tick 加一行 `D <tick>`＋各單位 `id:pos:hp`（`var_to_str`）供定位；結尾印 `TRACE OK ticks=<N>`、`quit(0)`。
-- 本工具只讀 sim 既有欄位；Z1–Z4 不得改它（不在任何後續清單）。
+本節條列在 [2026-12-09-zaxis-plan-contracts.json](2026-12-09-zaxis-plan-contracts.json)（`section`＝`7`，6 列）。
 
 ## 8. 呈現端（Z2、Z3）
 
-- 容忍缺鍵：`alt` 缺 → 0.0；`prev_alt` 缺 → `alt`；`layer`／`layer_to` 缺 → 0；`cfg.layer_alts` 缺 → 單層。一律 `u.get(...)`。
-- `alt == 0` 時 2D 圖元逐項與現行相同；單層時 HUD 逐字相同。
-- `Cmds.shift_layer(world, main, clock, ids: Array, delta: int) -> void`（Z2 寫、Z3 照簽名呼叫）：依 id 遞增；目標＝`clampi(layer_to + delta, 0, n - 1)`，同則略過；現命令是 MOVE → 送同 `pos` 帶 `layer` 的 MOVE，否則 `LAYER`；一台一筆；n＝1 不送。
-- `projection.gd` 加 `static func unit_alt(u, alpha: float) -> float`（Z2）；`coords3d.gd` 加 `unit_alt_at(u, alpha: float) -> float`＝`lerpf(prev_alt, alt, alpha)`，`unit_alt` 不改（Z3）；`markers3d._height_cue` 加末參 `alpha`。
-- HUD（只多層）：已選單位行尾 ` L<layer>`，升降中 ` L<layer>>L<layer_to>`；末加一行 `PGUP/PGDN LAYER`。
-- 輸入：`input3d._key` 的 `alt_up`／`alt_down` 改呼叫 `shift_layer(…, 1)`／`(…, -1)`，`view_toggle` 維持 `pass`；`input_controller._key` 加同兩分支。
+本節條列在 [2026-12-09-zaxis-plan-contracts.json](2026-12-09-zaxis-plan-contracts.json)（`section`＝`8`，6 列）。
 
 ## 9. 啟動參數（Z4）
 

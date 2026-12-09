@@ -1,0 +1,97 @@
+{
+ "contract": "wf-table/1",
+ "source": "07-existing-wheels.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "wheel",
+  "project_file",
+  "advice",
+  "reason"
+ ],
+ "rows": [
+  {
+   "wheel": "AStarGrid2D",
+   "project_file": "`sim/pathfinder.gd`",
+   "advice": "已採用",
+   "reason": "現況"
+  },
+  {
+   "wheel": "AStar3D",
+   "project_file": "未來的 z 軸機動（`movement.gd` 擴充）",
+   "advice": "**先試**",
+   "reason": "純資料、headless 可跑、決定性只要自己測一次"
+  },
+  {
+   "wheel": "NavigationServer2D 尋路（純 Server API）",
+   "project_file": "`pathfinder.gd`",
+   "advice": "先試，**只作比較**",
+   "reason": "想知道它能否在不掛場景樹、同機兩次結果一致的條件下跑；採用判準見下方「已定案」"
+  },
+  {
+   "wheel": "NavigationServer 的 RVO 避讓",
+   "project_file": "`movement.gd` 的推擠與避讓",
+   "advice": "先試，**只作比較**",
+   "reason": "跟現有避讓比卡住率與決定性；參考專案證明它仍要自己補防卡"
+  },
+  {
+   "wheel": "NavigationAgent3D、CharacterBody3D、Area3D",
+   "project_file": "sim",
+   "advice": "不採用",
+   "reason": "綁場景樹與 physics step"
+  },
+  {
+   "wheel": "NavigationServer3D navmesh",
+   "project_file": "宇宙／海底",
+   "advice": "不採用",
+   "reason": "只做地面導航，不涵蓋體積移動"
+  },
+  {
+   "wheel": "MultiMesh",
+   "project_file": "`view3d` 的單位與網格",
+   "advice": "**先試**（單位多於約 50 再做）",
+   "reason": "只影響呈現；headless 能斷言實例數與 transform 資料"
+  },
+  {
+   "wheel": "程式建立的 Animation、AnimationPlayer",
+   "project_file": "`view3d/mech_builder.gd`",
+   "advice": "之後再看",
+   "reason": "機體動作還沒排進 roadmap"
+  },
+  {
+   "wheel": "GDQuest steering framework",
+   "project_file": "`movement.gd`",
+   "advice": "讀碼參考，不引入",
+   "reason": "Godot 4 支援不確定，2024-09 後沒更新"
+  },
+  {
+   "wheel": "RTS 鏡頭與框選 addon",
+   "project_file": "`cam_rig.gd`、`pick3d.gd`、`view/selection.gd`",
+   "advice": "不採用",
+   "reason": "已有、合規矩；addon 是節點式，還用了 `class_name`"
+  },
+  {
+   "wheel": "Beehave、godot-statecharts",
+   "project_file": "`sim/enemy_ai.gd`（56 行）",
+   "advice": "不採用",
+   "reason": "節點式，跟純資料 sim 不合；AI 規模還小"
+  },
+  {
+   "wheel": "LimboAI、Debug Draw 3D、Klotho",
+   "project_file": "—",
+   "advice": "不採用（使用者定案）",
+   "reason": "需要 GDExtension 或 C#；使用者定純 GDScript"
+  },
+  {
+   "wheel": "godot-debug-draw（純 GDScript）",
+   "project_file": "呈現層除錯",
+   "advice": "符合 `addons/` 條件才採用",
+   "reason": "只放呈現層；autoload 已解禁"
+  },
+  {
+   "wheel": "godot-open-rts",
+   "project_file": "—",
+   "advice": "讀碼參考",
+   "reason": "戰爭迷霧、小地圖的做法可以拿來參考"
+  }
+ ]
+}

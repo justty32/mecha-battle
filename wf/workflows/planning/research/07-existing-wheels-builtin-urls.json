@@ -1,0 +1,58 @@
+{
+ "contract": "wf-table/1",
+ "source": "07-existing-wheels-builtin.md",
+ "extracted": "2026-12-09",
+ "columns": [
+  "text"
+ ],
+ "rows": [
+  {
+   "text": "NavigationServer3D：https://docs.godotengine.org/en/stable/classes/class_navigationserver3d.html"
+  },
+  {
+   "text": "用 Server API 導航：https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_using_navigationservers.html"
+  },
+  {
+   "text": "navmesh 烘焙：https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_using_navigationmeshes.html"
+  },
+  {
+   "text": "NavigationAgent 與避讓：https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_using_navigationagents.html"
+  },
+  {
+   "text": "NavigationObstacle：https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_using_navigationobstacles.html"
+  },
+  {
+   "text": "論壇「NavigationServer2D 是否決定性」（非官方）：https://forum.godotengine.org/t/is-navigationserver2d-pathfinding-deterministic/142677"
+  },
+  {
+   "text": "AStarGrid2D／AStar3D：https://docs.godotengine.org/en/stable/classes/class_astargrid2d.html 、https://docs.godotengine.org/en/stable/classes/class_astar3d.html"
+  },
+  {
+   "text": "Jolt：https://docs.godotengine.org/en/stable/tutorials/physics/using_jolt_physics.html 、https://godotengine.org/releases/4.6/"
+  },
+  {
+   "text": "PhysicsDirectSpaceState3D：https://docs.godotengine.org/en/stable/classes/class_physicsdirectspacestate3d.html"
+  },
+  {
+   "text": "Camera3D：https://docs.godotengine.org/en/stable/classes/class_camera3d.html"
+  },
+  {
+   "text": "MultiMesh：https://docs.godotengine.org/en/stable/classes/class_multimesh.html"
+  },
+  {
+   "text": "Animation：https://docs.godotengine.org/en/stable/classes/class_animation.html"
+  },
+  {
+   "text": "GridMap：https://docs.godotengine.org/en/stable/classes/class_gridmap.html"
+  },
+  {
+   "text": "Area3D：https://docs.godotengine.org/en/stable/classes/class_area3d.html"
+  },
+  {
+   "text": "SubViewport：https://docs.godotengine.org/en/stable/classes/class_subviewport.html"
+  },
+  {
+   "text": "physics interpolation：https://docs.godotengine.org/en/stable/tutorials/physics/interpolation/physics_interpolation_introduction.html"
+  }
+ ]
+}
