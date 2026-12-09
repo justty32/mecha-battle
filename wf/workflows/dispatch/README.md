@@ -70,7 +70,6 @@
 
 | 線 | 可寫目錄 | 唯讀 / 禁區 | 上線時間 |
 |----|---------|------------|---------|
-| Z0 地基（待啟動）| `game/data` 3 檔、`tests/verify.gd`、`tools/trace.gd` | 其餘 `game/`、`dev/` | 待啟動 |
 | Z1 模擬（待啟動）| `game/sim` 8 檔＋選配、`tests/cases_layers.gd` | `grid`、`pathfinder`、其餘 `game/`、`dev/` | 待啟動 |
 | Z2 2D（待啟動）| `game/view` 7 檔 | 其餘 `game/`、`dev/` | 待啟動 |
 | Z3 3D（待啟動）| `game/view3d` 6 檔 | 其餘 `game/`、`dev/` | 待啟動 |
@@ -95,6 +94,7 @@
 | V1 3D 鏡頭（12-09 08:45，codex）| 5 PASS，[done/V1](handoffs/done/V1-camera.md) | 2026-12-09 |
 | V2 3D 網格（12-09 08:45，codex）| 5 PASS，[done/V2](handoffs/done/V2-mesh.md) | 2026-12-09 |
 | V3 3D 整合（12-09 08:56，codex＋領導）| 7 PASS＋1 偏離（未推送），[done/V3](handoffs/done/V3-integration.md) | 2026-12-09 |
+| Z0 z 軸地基（12-09 10:14，領導）| 6 PASS，基準 `.local/tmp/Z0/trace-before.txt`，[done/Z0](handoffs/done/Z0-foundation.md) | 2026-12-09 10:20 |
 
 上面三張表是活狀態，隨每輪派線增減；膨脹到難讀就照 [STRUCTURE](../../STRUCTURE.md) 拆成 `CLAIMS.md`。
 

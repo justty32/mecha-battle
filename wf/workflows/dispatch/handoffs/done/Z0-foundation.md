@@ -47,3 +47,26 @@ z 軸分層會改 sim，單層行為必須逐位元不變，所以先錄基準�
 **就這 6 條。** 終局報告照 handoffs/README 格式，寫到收線證據段（本線無 codex）。
 
 > 自查：「唯一目標」只錄基準與加法，「工作」第 1–2 步先錄後改，兩者一致；衝突時以 plan 步驟 2 為準。
+
+## 完成證據（2026-12-09 收線，實作領導；上線 10:14）
+
+```
+=== FINAL REPORT Z0 ===
+STATUS: DONE
+SUMMARY: 先入庫 tools/trace.gd 錄下單層基準軌跡並證明工具會變紅，再以純加法加好 layers 資料鍵、space／sea 環境、分層場景與 verify 的 T13–T15 清單；軌跡與 7 張快照皆與改動前逐位元相同。
+FILES CHANGED:
+- game/tools/trace.gd（新增，121 行）
+- game/data/defs.gd（修改，加 layers 區塊）
+- game/data/environments.gd（修改，三筆 layer_alts＋space、sea）
+- game/data/scenario_layers.gd（新增，50 行）
+- game/tests/verify.gd（修改，211 行）
+ACCEPTANCE:
+1. PASS — 5 檔都在，行數 71／47／50／211／121；commit 前 `git status --short -- game dev` 只列這 5 檔（無 .gd.uid 產生）。
+2. PASS — 其餘 4 檔未改時：before 與 again 比 `True`、before 與 perturb 比 `False`；三檔末行皆 `TRACE OK ticks=1800`（`.local/tmp/Z0/proof.txt`）。
+3. PASS — `dev/verify.ps1` 末行 `VERIFY OK`；PASS T1–T12，T1 行 `(載入 47／缺 2／未建 0)`；`SKIP T13`／`T14`／`T15 …: 案例檔不存在 res://tests/cases_layers.gd`；破壞跑 exit=5、FAIL 5 條（`.local/tmp/Z0/verify-1.txt`、`verify-normal.log`）。
+4. PASS — `trace-z0.txt` 與 `trace-before.txt` 比 `True`（`proof.txt`）。
+5. PASS — 改後快照 7 張 SHA256 與 `snap-before/` 全同（`snap-before.sha256` 對 `snap-z0.sha256` diff 無輸出）。
+6. PASS — commit `Z0: z 軸地基與基準軌跡`；commit 後 `git status --short -- game dev` 無輸出。
+NOTES: 基準檔 `.local/tmp/Z0/trace-before.txt`（SHA256 13D127DCAFCD48BC5A85BDAC6E5356FF8EBE7A3B19D67FBF1ADBD45E906F2203），`<Z0 前 HEAD>`＝a0babe9331ccd07cbc0968f34521a4cb312f38bb。固定命令中 t300 ATTACK（7 號已陣亡）與 t900 MOVE（4 號已陣亡）在預設場景回 false，照契約保留、不改命令。verify.gd 另順手更新 T1 清單註解（加 z 軸 4 支）。environments 的 space／sea 的 ref_plane、height_cue 字串為佔位（本輪無讀者）。次數：verify 1／3、trace 4／6、快照 2／2。
+=== END ===
+```

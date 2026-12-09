@@ -1,5 +1,5 @@
 extends SceneTree
-## headless 測試執行器：依序跑 T1–T12，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
+## headless 測試執行器：依序跑 T1–T15，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
 ## 用法：--headless --path game --script res://tests/verify.gd -- [--sabotage] [--scope=sim|view|view3d|all]
 ## 案例檔契約：extends RefCounted；func run(name: String, ctx: Dictionary) -> String
 ##   回 "" ＝ PASS；"SKIP:" 開頭＝略過；其他字串＝FAIL 原因。
@@ -15,12 +15,15 @@ const CASES_VIEW := "res://tests/cases_view.gd"
 const CASES_VIEW3D := "res://tests/cases_view3d.gd"
 const CASES_MESH3D := "res://tests/cases_mesh3d.gd"
 const CASES_SCENE3D := "res://tests/cases_scene3d.gd"
+const CASES_LAYERS := "res://tests/cases_layers.gd"
 
-# T1 清單：files.json 的 27 支 .gd ＋ 快照附錄追加 3 支，共 30 支。
+# T1 清單：files.json 的 27 支 .gd ＋ 快照附錄追加 3 支，共 30 支；z 軸再加 4 支（sim/layers.gd、
+# tests/cases_layers.gd 由 Z1 建，未建前計「缺」）。
 const SCRIPTS_COMMON := [
 	"res://data/defs.gd",
 	"res://data/switches.gd",
 	"res://data/scenario.gd",
+	"res://data/scenario_layers.gd",
 	"res://tests/verify.gd",
 ]
 const SCRIPTS_SIM := [
@@ -35,6 +38,9 @@ const SCRIPTS_SIM := [
 	"res://sim/enemy_ai.gd",
 	"res://app/sim_clock.gd",
 	"res://tests/cases_sim.gd",
+	"res://sim/layers.gd",
+	"res://tests/cases_layers.gd",
+	"res://tools/trace.gd",
 ]
 const SCRIPTS_VIEW := [
 	"res://view/projection.gd",
@@ -90,6 +96,9 @@ const TESTS := [
 	["T10", "3D 點選", CASES_VIEW3D, "view3d"],
 	["T11", "機體網格", CASES_MESH3D, "view3d"],
 	["T12", "3D 場景對帳", CASES_SCENE3D, "view3d"],
+	["T13", "分層移動", CASES_LAYERS, "sim"],
+	["T14", "跨層戰鬥", CASES_LAYERS, "sim"],
+	["T15", "分層決定性", CASES_LAYERS, "sim"],
 ]
 
 var _fails: int = 0

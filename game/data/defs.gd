@@ -45,6 +45,8 @@ static func data() -> Dictionary:
 		},
 		"ai": {"think_s": 0.5},
 		"points": {"capture_s": 5.0, "hold_win_s": 20.0},
+		# z 軸分層：層數上限、升降秒數、跨層互射、升降中能否開火、可佔點的層。
+		"layers": {"max_count": 4, "shift_s": 1.5, "cross_fire": true, "fire_while_shifting": false, "capture_layer": 0},
 		"view": {
 			"cell_px": 64,
 			"theta_step": 5,

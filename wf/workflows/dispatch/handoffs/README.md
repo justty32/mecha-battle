@@ -14,7 +14,7 @@
 | V1 3D 鏡頭／點選 | [done/V1-camera.md](done/V1-camera.md)（已收線）| codex |
 | V2 3D 網格 | [done/V2-mesh.md](done/V2-mesh.md)（已收線）| codex |
 | V3 3D 整合 | [done/V3-integration.md](done/V3-integration.md)（已收線）| codex＋實作領導 |
-| Z0 z 軸地基 | [Z0-foundation.md](Z0-foundation.md)（待啟動）| 實作領導親自 |
+| Z0 z 軸地基 | [done/Z0-foundation.md](done/Z0-foundation.md)（已收線）| 實作領導親自 |
 | Z1 分層模擬 | [Z1-sim.md](Z1-sim.md)（待啟動）| codex gpt-6-astra |
 | Z2 分層 2D＋下令 | [Z2-view2d.md](Z2-view2d.md)（待啟動）| codex gpt-6-astra |
 | Z3 分層 3D | [Z3-view3d.md](Z3-view3d.md)（待啟動）| codex gpt-6-astra |
