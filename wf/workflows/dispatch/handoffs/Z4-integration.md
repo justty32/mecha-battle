@@ -1,6 +1,6 @@
 # 任務：z 軸整合（`--scenario` 啟動、啟動檔、基準軌跡定案、文件對齊）
 
-> 共同規矩見 [handoffs/README](README.md)（本交接書的一部分）。**做的人：實作領導親自**（定案基準軌跡與多層冒煙，不外派）。前置：Z1、Z2、Z3 都已收線並 commit；領導已在 Z1–Z3 全收線後 compact。
+> 共同規矩見 [handoffs/README](README.md)（本交接書的一部分）。**做的人**（2026-12-09 分工更正，使用者要求「寫程式的應該是 codex」）：**4 個程式檔由 codex 寫**（`main.gd` 用 gpt-6-astra；兩個 `.cmd` 純機械可用 gpt-6-sol），先 `create_goal`、少測試、只寫列舉的檔；**實作領導（opus）只做 prompt、代跑驗證、定案基準軌跡與冒煙、文件對齊、commit**。單行級修正領導可自改，但要列進證據段。前置：Z1、Z2、Z3 都已收線並 commit；領導已在 Z1–Z3 全收線後 compact。
 
 ## 背景與唯一目標
 

@@ -1,6 +1,6 @@
 # 任務：z 軸地基（資料鍵、分層場景、verify 清單、基準軌跡工具）
 
-> 共同規矩見 [handoffs/README](README.md)（本交接書的一部分）。**做的人：實作領導親自**（要在動 sim 前錄基準並逐位元比對，不外派）。前置：`git status --short -- game dev` 無輸出；HEAD 含 z 軸 spec 與 plan。Z1–Z3 依賴本線。
+> 共同規矩見 [handoffs/README](README.md)（本交接書的一部分）。**做的人：實作領導親自**（要在動 sim 前錄基準並逐位元比對，不外派）。〔2026-12-09 分工更正：使用者要求程式碼改由 codex 寫；本線 5 檔在更正送達前已由 opus 實作領導寫完並驗證，不重做。〕前置：`git status --short -- game dev` 無輸出；HEAD 含 z 軸 spec 與 plan。Z1–Z3 依賴本線。
 
 ## 背景與唯一目標
 
