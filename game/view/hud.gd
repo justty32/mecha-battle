@@ -12,6 +12,7 @@ var _label: Label
 
 static func lines(current_world, current_clock, proj, selection) -> PackedStringArray:
 	var out: PackedStringArray = []
+	var multilayer: bool = current_world.cfg.get("layer_alts", [0.0]).size() > 1
 	out.append("%s  TICK %d" % ["PAUSED" if current_clock.paused else "RUNNING", current_world.tick])
 	out.append("SPEED %s  VIEW %s" % [str(current_clock.speed), proj.preset_name])
 	out.append_array(proj.hud_lines())
@@ -27,7 +28,16 @@ static func lines(current_world, current_clock, proj, selection) -> PackedString
 		var weapons: PackedStringArray = []
 		for weapon in u.weapons:
 			weapons.append(str(weapon.cd_left))
-		out.append("#%d %s HP%d/%d CD%s" % [u.id, u.kind, u.hp, u.max_hp, "/".join(weapons)])
+		var unit_line: String = "#%d %s HP%d/%d CD%s" % [u.id, u.kind, u.hp, u.max_hp, "/".join(weapons)]
+		if multilayer:
+			var value: Variant = u.get("layer")
+			var target_value: Variant = u.get("layer_to")
+			var layer: int = 0 if value == null else int(value)
+			var layer_to: int = 0 if target_value == null else int(target_value)
+			unit_line += " L%d" % layer
+			if layer != layer_to:
+				unit_line += ">L%d" % layer_to
+		out.append(unit_line)
 	if current_world.winner != -1:
 		out.append("WINNER TEAM %d - R RESTART" % current_world.winner)
 	out.append("LMB SELECT SHIFT ADD RMB ORDER")
@@ -35,7 +45,13 @@ static func lines(current_world, current_clock, proj, selection) -> PackedString
 	out.append("WASD/PAN MMB/DRAG WHEEL/ZOOM")
 	out.append("B BUILD RMB REMOVE ESC EXIT")
 	out.append("X STOP R RESET F1 DEBUG")
-	out.append("F2 VIEW F3 OUTLINE [/] ANGLE")
+	if proj.get("yaw") != null:
+		out.append("F2 PRESET F3 FADE [/] TILT")
+		out.append("HOME CAMERA RESET")
+	else:
+		out.append("F2 VIEW F3 OUTLINE [/] ANGLE")
+	if multilayer:
+		out.append("PGUP/PGDN LAYER")
 	return out
 
 

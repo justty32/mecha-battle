@@ -49,3 +49,26 @@
 - 總回合（含首跑）≤ 4。一線一 thread、不 compact；回合用完即收線。
 
 > 自查：「唯一目標」要快照全同，取捨 4 要求 `alt == 0` 與單層逐項不變，兩者一致；衝突以契約第 8 節為準。
+
+## 完成證據（2026-12-09 收線，實作領導核；上線 10:20）
+
+```
+=== FINAL REPORT Z2 ===
+STATUS: DONE
+SUMMARY: 2D 除錯視圖依 alt 抬高機身並畫落點垂線、HUD 多層才顯示層別與 PGUP/PGDN 行、PageUp／PageDown 經新增的共用下令 Cmds.shift_layer 換層；單層與 alt == 0 逐位元不變，7 張快照 hash 與 Z0 全同。
+FILES CHANGED:
+- game/view/commands.gd、projection.gd、shapes.gd、selection.gd、draw_overlay.gd、hud.gd、input_controller.gd（修改）
+ACCEPTANCE:
+1. PASS — 7 檔都在：commands 79／projection 79／shapes 117／selection 80／draw_overlay 63／hud 93／input_controller 172 行。
+2. PASS — `.submit(` 只命中 `view/commands.gd:23`；`game/view/*.gd` 的 `res://sim/|res://view3d/|class_name`（大小寫敏感）無輸出。
+3. PASS — 簽名 Select-String 恰 2 筆（commands.gd `shift_layer`、projection.gd `unit_alt`）。
+4. PASS — `dev/verify.ps1 -Scope view`：`PASS T1 (載入 19／缺 0／未建 0)`、`PASS T2 投影與排序`、末行 `VERIFY OK (view)`、0 個 SCRIPT ERROR（`.local/tmp/Z2/verify-r1.log`）。收線前完整 verify 末行 `VERIFY OK`（PASS T1–T15）。
+5. PASS — Z1 檔可載入後 `dev/snapshot.ps1 -Source sim`：`SNAPSHOT OK source=sim failures=0`，7 張 SHA256 與 `.local/tmp/Z0/snap-before/` 全同（`.local/tmp/Z2/snap-r1.sha256` 對 `snap-before-recheck.sha256` diff 無輸出）。
+6. PASS — `git status --short -- game/data game/app game/tests game/tools game/view/keymap.gd game/view/draw_ground.gd game/view/world_view.gd dev wf AGENTS.md` 只有 Z1 的 `?? game/tests/cases_layers.gd`（Z1 commit 前）。
+NOTES: 契約無偏離。順帶處理已知問題：`hud.lines()` 以鴨子型別 `proj.get("yaw") != null` 判斷 3D，3D 下把「F2 VIEW F3 OUTLINE [/] ANGLE」換成「F2 PRESET F3 FADE [/] TILT」並多一行「HOME CAMERA RESET」；2D 輸出逐字不變（快照 hash 相同為證）。3D 的 Q/E 旋轉未列入說明行。
+=== END ===
+```
+
+- 工人：codex `gpt-6-astra`，thread `01a25899-cfd7-78d2-99c0-8061cb3e9ca3`；首跑約 2 分鐘寫完 7 檔，回合 2／4（首跑＋1 次 `exec resume` 只改終局報告）；goal 有效、未空轉、未越界；報告 `.local/codex/Z2-report.md`。
+- 領導親手改的程式行：無。
+- 新癖好：無新觀察（照 prompt 把 `alt == 0` 走原算式、`alt != 0` 才覆寫，未改既有浮點式）。

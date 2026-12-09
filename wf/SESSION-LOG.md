@@ -12,7 +12,7 @@
 ## 最新進度
 
 - [feature-dev] 3D 呈現層 V0–V3 已收線（[done/V3](workflows/dispatch/handoffs/done/V3-integration.md)），已推送 origin main（`539376c`）→ 等使用者目視（WAIT_USER 3D 目視 8 項）後調鏡頭預設／HUD 說明行
-- [planning] z 軸分層 Z0 已收線（[done/Z0](workflows/dispatch/handoffs/done/Z0-foundation.md)；Z0 commit＝`git log -1 --format=%h --grep='^Z0: '`，`<Z0 前 HEAD>`＝`a0babe9`；基準 `.local/tmp/Z0/trace-before.txt`、快照基準 `.local/tmp/Z0/snap-before/`（hash 在 `.local/tmp/Z0/snap-before.sha256`））；Z1 已收線（[done/Z1](workflows/dispatch/handoffs/done/Z1-sim.md)，軌跡與 before 相同）→ 下一步：收 Z2、Z3（codex 已寫完、代跑全綠），三線收完做 Z4 整合
+- [planning] z 軸分層 Z0 已收線（[done/Z0](workflows/dispatch/handoffs/done/Z0-foundation.md)；Z0 commit＝`git log -1 --format=%h --grep='^Z0: '`，`<Z0 前 HEAD>`＝`a0babe9`；基準 `.local/tmp/Z0/trace-before.txt`、快照基準 `.local/tmp/Z0/snap-before/`（hash 在 `.local/tmp/Z0/snap-before.sha256`））；Z1 已收線（[done/Z1](workflows/dispatch/handoffs/done/Z1-sim.md)，軌跡與 before 相同）；Z2 已收線（[done/Z2](workflows/dispatch/handoffs/done/Z2-view2d.md)，快照同 hash）→ 下一步：收 Z3（codex 已寫完、代跑全綠），三線收完做 Z4 整合
 - [tidy] 2D 原型的 spec／plan／research 尚未移 `archive/`：契約檔（plan-contracts）仍被 conventions、handoffs/README、view3d 文件當現行契約引用，verify spec 仍被 wait-user/visual 的 open 目視項引用 → 3D 線收完、目視項清掉後再盤點入鏈、整批 `git mv` 並拿掉活文件裡的連結
 
 ## 各工作流 session-log

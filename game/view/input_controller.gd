@@ -79,6 +79,8 @@ func _key(code: int) -> void:
 		"preset": world_view.proj.set_preset(world_view.proj.preset_index + 1)
 		"angle_down": world_view.proj.adjust_angle(-1.0)
 		"angle_up": world_view.proj.adjust_angle(1.0)
+		"alt_up": Cmds.shift_layer(world, main, clock, world_view.selection.ids, 1)
+		"alt_down": Cmds.shift_layer(world, main, clock, world_view.selection.ids, -1)
 		"restart": main.restart()
 		"stop": Cmds.stop(world, main, clock, world_view.selection.ids)
 		"build":

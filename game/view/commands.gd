@@ -16,7 +16,7 @@ static func controllable_ids(world, main, ids: Array) -> Array:
 
 
 static func submit(world, clock, order: Dictionary) -> void:
-	if clock.paused and not world.cfg.orders_while_paused and order.type in ["MOVE", "ATTACK", "STOP"]:
+	if clock.paused and not world.cfg.orders_while_paused and order.type in ["MOVE", "ATTACK", "STOP", "LAYER"]:
 		return
 	if order.has("unit_ids") and order.unit_ids.is_empty():
 		return
@@ -38,6 +38,25 @@ static func order_right(world, main, clock, ids: Array, target_id: int, ground: 
 		submit(world, clock, {"type": "ATTACK", "unit_ids": attackers, "target_id": target_id})
 	if not movers.is_empty():
 		submit(world, clock, {"type": "MOVE", "unit_ids": movers, "pos": ground})
+
+
+static func shift_layer(world, main, clock, ids: Array, delta: int) -> void:
+	var count: int = world.cfg.get("layer_alts", [0.0]).size()
+	if count <= 1:
+		return
+	var controlled: Array = controllable_ids(world, main, ids)
+	controlled.sort()
+	for id in controlled:
+		var u: Variant = world.units_by_id[id]
+		var value: Variant = u.get("layer_to")
+		var layer_to: int = 0 if value == null else int(value)
+		var target: int = clampi(layer_to + delta, 0, count - 1)
+		if target == layer_to:
+			continue
+		if u.order.get("type", "") == "MOVE":
+			submit(world, clock, {"type": "MOVE", "unit_ids": [id], "pos": u.order.pos, "layer": target})
+		else:
+			submit(world, clock, {"type": "LAYER", "unit_ids": [id], "layer": target})
 
 
 static func next_build_kind(cfg, kind: String) -> String:

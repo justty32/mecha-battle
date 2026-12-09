@@ -79,6 +79,12 @@ static func unit(u, proj, alpha: float = 1.0, silhouette: bool = false) -> Array
 	var pos: Vector2 = Proj.unit_pos(u, alpha)
 	var base: Vector2 = proj.project(pos)
 	var top: Vector2 = proj.project(pos, u.height)
+	var ground: Vector2 = base
+	var alt: float = Proj.unit_alt(u, alpha)
+	# 零高度保留原算式；落點橢圓始終貼地。
+	if alt != 0.0:
+		base = proj.project(pos, alt)
+		top = proj.project(pos, alt + u.height)
 	var radius: float = u.radius * proj.cfg.cell_px * proj.zoom
 	var radii: Vector2 = Vector2(radius, radius * proj.ky)
 	var color: Color = team_color(u.team)
@@ -88,7 +94,9 @@ static func unit(u, proj, alpha: float = 1.0, silhouette: bool = false) -> Array
 		color.a = 0.0
 		edge = Color(team_color(u.team), 1.0 - 0.5 * 0.5)
 	else:
-		out.append(poly(ellipse(base, radii, proj.cfg.ellipse_points), Color(Color.BLACK, 0.5)))
+		out.append(poly(ellipse(ground, radii, proj.cfg.ellipse_points), Color(Color.BLACK, 0.5)))
+	if alt > 0.0:
+		out.append(line(ground, base, edge))
 	if base.y > top.y:
 		out.append(rect(Rect2(top - Vector2(radius, 0.0), Vector2(radius + radius, base.y - top.y)),
 			color.darkened(0.5), edge))
@@ -98,6 +106,10 @@ static func unit(u, proj, alpha: float = 1.0, silhouette: bool = false) -> Array
 	var arrow: PackedVector2Array = [proj.project(pos + forward, u.height),
 		proj.project(pos - forward * 0.5 + side, u.height),
 		proj.project(pos - forward * 0.5 - side, u.height)]
+	if alt != 0.0:
+		arrow = [proj.project(pos + forward, alt + u.height),
+			proj.project(pos - forward * 0.5 + side, alt + u.height),
+			proj.project(pos - forward * 0.5 - side, alt + u.height)]
 	out.append(poly(arrow, Color.TRANSPARENT if silhouette else Color.WHITE, edge))
 	if silhouette:
 		for primitive in out:

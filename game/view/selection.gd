@@ -23,6 +23,10 @@ static func body_rect(unit, proj, alpha: float = 1.0) -> Rect2:
 	var pos: Vector2 = Proj.unit_pos(unit, alpha)
 	var bottom: Vector2 = proj.project(pos)
 	var top: Vector2 = proj.project(pos, unit.height)
+	var alt: float = Proj.unit_alt(unit, alpha)
+	if alt != 0.0:
+		bottom = proj.project(pos, alt)
+		top = proj.project(pos, alt + unit.height)
 	var r: float = unit.radius * proj.cfg.cell_px * proj.zoom
 	return Rect2(Vector2(top.x - r, top.y), Vector2(r + r, bottom.y - top.y))
 
@@ -36,21 +40,29 @@ static func ellipse_hit(point: Vector2, center: Vector2, radii: Vector2) -> bool
 static func body_hit(unit, point: Vector2, proj, alpha: float = 1.0) -> bool:
 	var r: float = unit.radius * proj.cfg.cell_px * proj.zoom
 	var pos: Vector2 = Proj.unit_pos(unit, alpha)
+	var top: Vector2 = proj.project(pos, unit.height)
+	var alt: float = Proj.unit_alt(unit, alpha)
+	if alt != 0.0:
+		top = proj.project(pos, alt + unit.height)
 	return body_rect(unit, proj, alpha).has_point(point) or ellipse_hit(
-		point, proj.project(pos, unit.height), Vector2(r, r * proj.ky))
+		point, top, Vector2(r, r * proj.ky))
 
 
 static func hit(units: Array, point: Vector2, proj, alpha: float = 1.0) -> int:
 	var ordered: Array = DrawOrder.objects(units, [], alpha, proj.cfg.sort_bias)
 	ordered.reverse()
-	# 機身／頂面優先；全都沒中才退到地面橢圓。
+	# 機身／頂面優先；全都沒中才退到機身底部橢圓。
 	for entry in ordered:
 		if body_hit(entry.item, point, proj, alpha):
 			return entry.id
 	for entry in ordered:
 		var u = entry.item
 		var r: float = u.radius * proj.cfg.cell_px * proj.zoom
-		if ellipse_hit(point, proj.project(Proj.unit_pos(u, alpha)), Vector2(r, r * proj.ky)):
+		var bottom: Vector2 = proj.project(Proj.unit_pos(u, alpha))
+		var alt: float = Proj.unit_alt(u, alpha)
+		if alt != 0.0:
+			bottom = proj.project(Proj.unit_pos(u, alpha), alt)
+		if ellipse_hit(point, bottom, Vector2(r, r * proj.ky)):
 			return u.id
 	return -1
 
@@ -61,6 +73,7 @@ static func box(units: Array, rect: Rect2, proj, alpha: float = 1.0) -> Array:
 		if not u.alive:
 			continue
 		var r: float = u.radius * proj.cfg.cell_px * proj.zoom
+		# 與點選共用含插值高度的機身範圍。
 		var bounds: Rect2 = body_rect(u, proj, alpha).grow(r * proj.ky)
 		if rect.abs().intersects(bounds):
 			out.append(u.id)

@@ -18,6 +18,9 @@ static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) ->
 			if _occluded(u, ordered.slice(i + 1), world.cfg, proj, alpha):
 				out.append_array(Shapes.unit(u, proj, alpha, true))
 		var top: Vector2 = proj.project(Proj.unit_pos(u, alpha), u.height)
+		var alt: float = Proj.unit_alt(u, alpha)
+		if alt != 0.0:
+			top = proj.project(Proj.unit_pos(u, alpha), alt + u.height)
 		var radius: float = u.radius * proj.cfg.cell_px * proj.zoom
 		var thickness: float = maxf(1.0, radius * 0.5 * 0.5)
 		var area: Rect2 = Rect2(top - Vector2(radius, radius * proj.ky + thickness + thickness),

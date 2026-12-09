@@ -69,3 +69,11 @@ func hud_lines() -> PackedStringArray:
 
 static func unit_pos(unit, alpha: float = 1.0) -> Vector2:
 	return unit.prev_pos.lerp(unit.pos, clampf(alpha, 0.0, 1.0))
+
+
+static func unit_alt(u, alpha: float) -> float:
+	var value: Variant = u.get("alt")
+	var alt: float = 0.0 if value == null else float(value)
+	var previous: Variant = u.get("prev_alt")
+	var prev_alt: float = alt if previous == null else float(previous)
+	return lerpf(prev_alt, alt, alpha)
