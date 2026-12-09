@@ -16,7 +16,7 @@
 
 - [testing] 請看 3D 畫面：雙擊 `dev\play.cmd`（預設 3D；`dev\play2d.cmd` 開 2D，遊戲中 F4 切換），照 [wait-user/visual](wait-user/visual.md) 的「3D 目視 8 項」回報 → 我依回報調鏡頭預設、尺寸、顏色
 - [dev-env] 請確認工作假設（Godot 4.7.2、GDScript、分支 main、commit 身分 justty32、codex 代別）——文件已照預設填 → 有異議我改 dev-env／user
-- [planning] 請決定 z 軸尋路採「xy 沿用 AStarGrid2D＋少數高度層」或「粗體素 3D 格」；判準：稠密 64×64×8 建圖約 1.1 s／60 MB、查詢約 0.85 ms，點數加倍時建圖與記憶體約跟著加倍——若宇宙／海底地圖的高度層 ≤ 4 且大多數單位貼層移動選分層，需要真正自由飛行（任意高度斜飛）選粗體素（2–4 格一體素）；見 [08 試作結果](workflows/planning/research/08-wheel-trials.md) → 定了我開 z 軸實作線
+- [planning] z 軸分層 5 題（詳見 [spec 待使用者決定](workflows/planning/specs/2026-12-09-zaxis-architecture.md)；未答照預設動工）：①層數層高，預設 2 層 `[0, 3]` 格（上層須 > 1.5 格才飛越建築）②跨層能否互射，預設可（層差 3 格時射程 6 的武器水平只剩 5.2 格；`cross_fire=false` 即只同層）③哪裡能升降，預設任意處（覺得建築對高層無阻擋意義就改限定升降點，多一條線）④升降耗時，預設每層 1.5 秒、升降中不能開火可被打（`shift_s`、`fire_while_shifting` 可改）⑤是否加 T13–T15 三個測試案例，預設加（完整驗證多跑 > 10 秒就減半 tick）→ 答了我改 `data/` 對應值或交接書
 - [planning] 請決定單位粒度：單機（現行）或小隊 → 定了我改 scenario 與選取邏輯
 - [planning] 請決定暫停中可否下令的預設（現行＝可，開關 1）→ 定了我改 `data/switches.gd` 預設
 - [planning] 請確認 3D 畫面驗收方式：是否允許 agent 開視窗截圖（你的傾向，尚未正式授權）與時機（例如只在你不在電腦前時）；是否要試「不搶畫面的出圖方式」——選項與代價見 [view3d verify spec](workflows/planning/specs/2026-12-08-view3d-verify.md) → 選定後細化段據此寫 3D 驗收

@@ -12,6 +12,7 @@
 ## 最新進度
 
 - [feature-dev] 3D 呈現層 V0–V3 已收線（[done/V3](workflows/dispatch/handoffs/done/V3-integration.md)），已推送 origin main（`539376c`）→ 等使用者目視（WAIT_USER 3D 目視 8 項）後調鏡頭預設／HUD 說明行
+- [planning] z 軸分層已規劃完（[plan](workflows/planning/plans/2026-12-09-zaxis-plan.md)，交接書 `dispatch/handoffs/Z0`–`Z4` 待啟動）→ 下一步：實作領導先做 Z0（錄基準軌跡），收線後 Z1 ∥ Z2 ∥ Z3 三條 codex 線同時起（Z3 的代跑驗證須等 Z2 的 `shift_layer` 在），三線收完做 Z4 整合
 - [tidy] 2D 原型的 spec／plan／research 尚未移 `archive/`：契約檔（plan-contracts）仍被 conventions、handoffs/README、view3d 文件當現行契約引用，verify spec 仍被 wait-user/visual 的 open 目視項引用 → 3D 線收完、目視項清掉後再盤點入鏈、整批 `git mv` 並拿掉活文件裡的連結
 
 ## 各工作流 session-log

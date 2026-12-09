@@ -1,6 +1,6 @@
 # handoffs — 原型動工的現役交接書（共同規矩）
 
-[dispatch](../README.md)｜[plan](../../planning/plans/2026-12-08-prototype-plan.md)
+[dispatch](../README.md)｜[plan](../../planning/plans/2026-12-08-prototype-plan.md)｜[z 軸 plan](../../planning/plans/2026-12-09-zaxis-plan.md)
 
 本目錄＝現役交接書；收線後移 `done/`（附證據）。**本檔是每份交接書的一部分**：工人讀「本檔＋自己那份交接書＋交接書指到的 spec／附錄」即可開工，其他 wf 文件不必讀。
 
@@ -14,6 +14,11 @@
 | V1 3D 鏡頭／點選 | [done/V1-camera.md](done/V1-camera.md)（已收線）| codex |
 | V2 3D 網格 | [done/V2-mesh.md](done/V2-mesh.md)（已收線）| codex |
 | V3 3D 整合 | [done/V3-integration.md](done/V3-integration.md)（已收線）| codex＋實作領導 |
+| Z0 z 軸地基 | [Z0-foundation.md](Z0-foundation.md)（待啟動）| 實作領導親自 |
+| Z1 分層模擬 | [Z1-sim.md](Z1-sim.md)（待啟動）| codex gpt-6-astra |
+| Z2 分層 2D＋下令 | [Z2-view2d.md](Z2-view2d.md)（待啟動）| codex gpt-6-astra |
+| Z3 分層 3D | [Z3-view3d.md](Z3-view3d.md)（待啟動）| codex gpt-6-astra |
+| Z4 z 軸整合 | [Z4-integration.md](Z4-integration.md)（待啟動）| 實作領導親自 |
 
 ## 第一步（每條線都一樣）
 
@@ -56,4 +61,4 @@ STATUS 語意：`DONE`＝驗收全 PASS；`BLOCKED`＝觸發 gate 或缺前置�
 
 ## 權重
 
-實作領導的指示 > 交接書 > [跨線契約](../../planning/plans/2026-12-08-prototype-plan-contracts.md) > spec。交接書內寫死「以 X 為準」處照寫死的做。
+實作領導的指示 > 交接書 > [跨線契約](../../planning/plans/2026-12-08-prototype-plan-contracts.md) > spec。交接書內寫死「以 X 為準」處照寫死的做。z 軸線（Z0–Z4）的跨線契約另以 [zaxis 契約](../../planning/plans/2026-12-09-zaxis-plan-contracts.md) 為準。

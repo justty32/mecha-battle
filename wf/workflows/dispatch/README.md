@@ -70,6 +70,11 @@
 
 | 線 | 可寫目錄 | 唯讀 / 禁區 | 上線時間 |
 |----|---------|------------|---------|
+| Z0 地基（待啟動）| `game/data` 3 檔、`tests/verify.gd`、`tools/trace.gd` | 其餘 `game/`、`dev/` | 待啟動 |
+| Z1 模擬（待啟動）| `game/sim` 8 檔＋選配、`tests/cases_layers.gd` | `grid`、`pathfinder`、其餘 `game/`、`dev/` | 待啟動 |
+| Z2 2D（待啟動）| `game/view` 7 檔 | 其餘 `game/`、`dev/` | 待啟動 |
+| Z3 3D（待啟動）| `game/view3d` 6 檔 | 其餘 `game/`、`dev/` | 待啟動 |
+| Z4 整合（待啟動）| `app/main.gd`、`dev/play-space.cmd`、`play-sea.cmd`、選配 `verify.gd` | Z0–Z3 的檔、其餘 `game/`、`dev/` | 待啟動 |
 
 ### 保留給調度者，任何線都不得寫
 
