@@ -6,8 +6,8 @@ mecha-battle = **用 Godot 4.7.2（GDScript）製作的 2D 即時戰略遊戲（
 
 | 路徑 | 內容 |
 |------|------|
-| `game/` | Godot 專案根（`res://`）：`data/`、`sim/`、`app/`、`view/`、`tests/`、`tools/`；領域見 [code-map](workflows/common/code-map.md) |
-| `dev/` | 啟動與驗證包裝腳本：`godot.ps1`（唯一 Godot 入口）、`verify.ps1`、`snapshot.ps1`、`play.cmd`、`editor.cmd` |
+| `game/` | Godot 專案根（`res://`）：`data/`、`sim/`、`app/`、`view/`、`view3d/`、`tests/`、`tools/`；領域見 [code-map](workflows/common/code-map.md) |
+| `dev/` | 啟動與驗證包裝腳本：`godot.ps1`（唯一 Godot 入口）、`verify.ps1`、`snapshot.ps1`、`snapshot3d.ps1`、`audit-outside.ps1`、`play.cmd`（3D）、`play2d.cmd`、`play-space.cmd`、`play-sea.cmd`、`editor.cmd` |
 | `.local/` | 不進 git：Godot 使用者資料、驗證 log、快照、暫存 |
 | `.gitignore` | 排除 `.local/`、`.godot/`、執行檔等 |
 | `Godot_v4.7.2-stable_win64.exe`、`Godot_v4.7.2-stable_win64_console.exe` | 專案根的 Godot 4.7.2 執行檔（使用者放置）|

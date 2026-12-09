@@ -31,9 +31,10 @@
 3. **Godot 一律經 `dev/` 包裝**：工人只准跑交接書寫明的 `dev/verify.ps1`、`dev/snapshot.ps1`（L2）指令；同一時間全機最多 1 個 Godot 行程，由 `dev/godot.ps1` 的 repo 內行程鎖 `.local/locks/godot.lock` 把關（被佔回 exit 75），工人不碰鎖目錄。
 4. **不用網路**：不上網查、不下載、不安裝任何東西（含 Godot 外掛、測試框架、pip／npm 套件）。
 5. **只寫、只跑交接書列出的那幾條測試**：不另加測試、不寫臨時測試腳本、不反覆重跑；重跑次數上限寫在各交接書。
-6. **git**：工人不 `git init`、不 commit、不 push、不改 git 設定（commit 由實作領導在收線時以 repo-local 的 justty32 身分做）。任何人都不 push。
+6. **git**：工人不 `git init`、不 commit、不 push、不改 git 設定（commit 由實作領導在收線時以 repo-local 的 justty32 身分做）。推送只由實作領導／調度者在 commit 後做（`origin main`、不 force），授權見 [user](../../common/user.md)；工人不 push。
 7. **範圍**：只確立玩法與呈現形式；不寫世界觀、文案、平衡、內容、美術風格。範圍外的東西想加 → 停下回報，不自己加。
-8. 工人不開子 agent。整檔改寫用單一寫入操作，不要先刪再建（[lessons](../lessons.md) 第 4 條）。
+8. **誰寫碼**：程式碼盡量都由 codex 寫；opus 領導只調度、寫 prompt、代跑驗證、核驗收、改 wf 文件與 commit（使用者 2026-12-09 原話：「做事的應該是codex」「盡量都用codex」）。
+9. 工人不開子 agent。整檔改寫用單一寫入操作，不要先刪再建（[lessons](../lessons.md) 第 4 條）。
 
 ## 兩道 gate（任一觸發就停，回報 BLOCKED）
 
