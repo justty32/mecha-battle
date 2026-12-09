@@ -43,7 +43,7 @@ func sync_now(world: Variant, selection: Variant, placement: Dictionary,
 				var next: Vector3 = Coords3.to_world(path[index], _lift)
 				_segment(previous, next, colors["dest"])
 				previous = next
-		_height_cue(unit, point, radius, colors["select"])
+		_height_cue(unit, point, radius, colors["select"], alpha)
 	for tracer in tracers:
 		_segment(tracer["start3"], tracer["end3"], colors["tracer"], false)
 	if not placement.is_empty():
@@ -96,8 +96,8 @@ func _segment(start: Vector3, end: Vector3, color: Color, no_depth: bool = true)
 		Transform3D(basis, (start + end) * 0.5), no_depth)
 
 
-func _height_cue(unit: Variant, point: Vector2, radius: float, color: Color) -> void:
-	var altitude: float = Coords3.unit_alt(unit)
+func _height_cue(unit: Variant, point: Vector2, radius: float, color: Color, alpha: float) -> void:
+	var altitude: float = Coords3.unit_alt_at(unit, alpha)
 	if altitude <= 0.0:
 		return
 	_ring(point, radius, color)

@@ -152,7 +152,7 @@ func _sync_units(alpha: float) -> void:
 			_unit_root.add_child(created)
 			_units[id] = created
 		var node: Node3D = _units[id]
-		node.position = Coords3.to_world(Coords3.unit_pos(unit, alpha), Coords3.unit_alt(unit))
+		node.position = Coords3.to_world(Coords3.unit_pos(unit, alpha), Coords3.unit_alt_at(unit, alpha))
 		node.rotation.y = lerp_angle(node.rotation.y, facing, _facing_weight)
 	for id in _units.keys():
 		if not present.has(id):
@@ -203,14 +203,17 @@ func push_events(events: Array) -> void:
 			continue
 		var tracer: Dictionary = event.duplicate(true)
 		tracer["left"] = float(world.cfg.view.tracer_s)
-		tracer["start3"] = _shot_point(event["from"], true)
-		tracer["end3"] = _shot_point(event["to"], false)
+		tracer["start3"] = _shot_point(event["from"], true, event["from_alt"]) if event.has("from_alt") \
+			else _shot_point(event["from"], true)
+		tracer["end3"] = _shot_point(event["to"], false, event["to_alt"]) if event.has("to_alt") \
+			else _shot_point(event["to"], false)
 		tracers.append(tracer)
 
 
-func _shot_point(point: Vector2, weapon_height: bool) -> Vector3:
-	# 事件只保證平面端點；以端點附近的機體還原高度，陣亡後仍保留固定端點。
-	var height: float = float(world.cfg.frames["medium"]["height"]) * 0.5
+func _shot_point(point: Vector2, weapon_height: bool, event_alt: Variant = null) -> Vector3:
+	# 優先採事件層高；缺鍵才還原機體高度，機身比例與舊事件路徑相同。
+	var altitude: float = 0.0 if event_alt == null else float(event_alt)
+	var height: float = altitude + float(world.cfg.frames["medium"]["height"]) * 0.5
 	var nearest: float = INF
 	for unit in world.units:
 		var position: Vector2 = unit.get("pos")
@@ -225,7 +228,8 @@ func _shot_point(point: Vector2, weapon_height: bool) -> Vector3:
 			if not frame["mount_order"].is_empty():
 				var mount: Vector3 = Mats.vector3(frame["mounts"][frame["mount_order"][0]])
 				fraction = mount.y
-		height = Coords3.unit_alt(unit) + float(unit.get("height")) * fraction
+		var base: float = Coords3.unit_alt(unit) if event_alt == null else altitude
+		height = base + float(unit.get("height")) * fraction
 	return Coords3.to_world(point, height)
 
 

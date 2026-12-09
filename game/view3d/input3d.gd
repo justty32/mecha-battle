@@ -106,8 +106,10 @@ func _key(code: int) -> void:
 			_panning = false
 			world_view.box_rect = Rect2()
 			world_view.placement = {}
-		"view_toggle", "alt_up", "alt_down":
-			# F4 由 Main 接手；本輪沒有高度命令。
+		"alt_up": Cmds.shift_layer(world, main, clock, world_view.selection.ids, 1)
+		"alt_down": Cmds.shift_layer(world, main, clock, world_view.selection.ids, -1)
+		"view_toggle":
+			# F4 由 Main 接手。
 			pass
 
 

@@ -48,3 +48,25 @@
 - 總回合（含首跑）≤ 4。一線一 thread、不 compact；回合用完即收線。
 
 > 自查：「唯一目標」要 T9–T12 綠，取捨 2、3 保證 T9、T10 的假單位結果不變，兩者一致；衝突以契約第 8 節為準。
+
+## 完成證據（2026-12-09 收線，實作領導核；上線 10:22）
+
+```
+=== FINAL REPORT Z3 ===
+STATUS: DONE
+SUMMARY: 3D 呈現改用 unit_alt_at 依 prev_alt→alt 內插高度（節點、高度提示、血條、點選），曳光有 from_alt／to_alt 時用事件高度，PageUp／PageDown 呼叫 Z2 的 Cmds.shift_layer；T9–T12 與 3D 冒煙皆綠。
+FILES CHANGED:
+- game/view3d/coords3d.gd、pick3d.gd、markers3d.gd、overlay3d.gd、world_view3d.gd、input3d.gd（修改）
+ACCEPTANCE:
+1. PASS — 6 檔都在：coords3d 43／pick3d 121／markers3d 121／overlay3d 65／world_view3d 247／input3d 221 行。
+2. PASS — `game/view3d/*.gd` 的 `res://sim/|class_name|\.submit\(`（大小寫敏感）無輸出；coords3d 簽名 Select-String 恰 2 筆。
+3. PASS — `dev/verify.ps1 -Scope view3d`：`PASS T1 (載入 20／缺 0／未建 0)`、PASS T9–T12、末行 `VERIFY OK (view3d)`（`.local/tmp/Z3/verify-r1.log`）。收線前完整 verify 末行 `VERIFY OK`（PASS T1–T15）。
+4. PASS — `dev/godot.ps1 --headless --path game -- --smoke-frames=120`（自加逾時）：exit 0、`SMOKE OK view=3d units=12 nodes=12 buildings=12 building_nodes=12 tick=28`，log 無 `SCRIPT ERROR`／`ERROR:`（`.local/tmp/Z3/smoke3d-r1.log`）。
+5. PASS — `git status --short -- game/data game/app game/tools game/view3d/cam_rig.gd game/view3d/env3d.gd game/view3d/ground3d.gd dev wf AGENTS.md` 無輸出（收線登記前）。
+NOTES: 契約無偏離。`_shot_point` 加選填末參 `event_alt`（私有函式，契約範圍內）。多層場景的實機升降與曳光高度留給 Z4 冒煙與使用者目視。
+=== END ===
+```
+
+- 工人：codex `gpt-6-astra`，thread `01a2589b-c572-7ce2-9b5d-50a848f85ff8`；首跑約 2.5 分鐘寫完 6 檔（Z2 首跑結束後才起，`shift_layer` 已在），回合 2／4（首跑＋1 次 `exec resume` 只改終局報告）；goal 有效、未空轉、未越界；報告 `.local/codex/Z3-report.md`。
+- 領導親手改的程式行：無。
+- 新癖好：無新觀察。

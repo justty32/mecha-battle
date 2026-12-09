@@ -19,6 +19,13 @@ static func unit_alt(u: Variant) -> float:
 	return 0.0 if alt == null else float(alt)
 
 
+static func unit_alt_at(u, alpha: float) -> float:
+	var alt: float = unit_alt(u)
+	var previous: Variant = u.get("prev_alt")
+	var prev_alt: float = alt if previous == null else float(previous)
+	return lerpf(prev_alt, alt, alpha)
+
+
 static func unit_pos(u: Variant, alpha: float) -> Vector2:
 	var previous: Vector2 = u.get("prev_pos")
 	var current: Vector2 = u.get("pos")

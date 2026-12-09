@@ -22,7 +22,7 @@ static func unit_at(ray: Dictionary, units: Array, alpha: float, d3: Dictionary)
 		if not u.get("alive"):
 			continue
 		var radius: float = float(u.get("radius"))
-		var base: Vector3 = Coords3.to_world(Coords3.unit_pos(u, alpha), Coords3.unit_alt(u))
+		var base: Vector3 = Coords3.to_world(Coords3.unit_pos(u, alpha), Coords3.unit_alt_at(u, alpha))
 		var box: AABB = AABB(base - Vector3(radius, 0.0, radius),
 			Vector3(radius * 2.0, float(u.get("height")), radius * 2.0))
 		var travel: float = _box_distance(ray, box)
@@ -55,7 +55,7 @@ static func units_in_rect(rect: Rect2, units: Array, rig: Variant, viewport: Vec
 		if not u.get("alive"):
 			continue
 		var waist: Vector3 = Coords3.to_world(Coords3.unit_pos(u, alpha),
-			Coords3.unit_alt(u) + float(u.get("height")) * 0.5)
+			Coords3.unit_alt_at(u, alpha) + float(u.get("height")) * 0.5)
 		var center: Dictionary = rig.project(waist, viewport)
 		if not center["visible"]:
 			continue

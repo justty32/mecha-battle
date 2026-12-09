@@ -43,7 +43,7 @@ func _draw_overlay() -> void:
 		if hp >= maximum and not world_view.selection.ids.has(unit.get("id")):
 			continue
 		var head: Vector3 = Coords3.to_world(Coords3.unit_pos(unit, alpha),
-			Coords3.unit_alt(unit) + float(unit.get("height")))
+			Coords3.unit_alt_at(unit, alpha) + float(unit.get("height")))
 		var projected: Dictionary = world_view.proj.project(head, viewport)
 		if not projected["visible"]:
 			continue

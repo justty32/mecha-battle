@@ -17,7 +17,7 @@
 | Z0 z 軸地基 | [done/Z0-foundation.md](done/Z0-foundation.md)（已收線）| opus 實作領導（分工更正前已寫完並驗證，未重做）|
 | Z1 分層模擬 | [done/Z1-sim.md](done/Z1-sim.md)（已收線）| codex gpt-6-astra（領導代跑驗證與 R1–R3）|
 | Z2 分層 2D＋下令 | [done/Z2-view2d.md](done/Z2-view2d.md)（已收線）| codex gpt-6-astra（領導代跑驗證與快照）|
-| Z3 分層 3D | [Z3-view3d.md](Z3-view3d.md)（待啟動）| codex gpt-6-astra |
+| Z3 分層 3D | [done/Z3-view3d.md](done/Z3-view3d.md)（已收線）| codex gpt-6-astra（領導代跑驗證與冒煙）|
 | Z4 z 軸整合 | [Z4-integration.md](Z4-integration.md)（待啟動）| 程式碼：codex（astra；純機械的啟動檔可用 sol）；領導代跑驗證、文件、commit |
 
 ## 第一步（每條線都一樣）
