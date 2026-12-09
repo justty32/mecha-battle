@@ -10,13 +10,13 @@
 ## Done when
 
 - 交接書檔案存在，且「驗收」段**條數 ≥ 1 且每條可觀察**。
-- 下方「現役」表有該線一列，「可寫目錄」非空。
+- [CLAIMS](CLAIMS.md)「現役」表有該線一列，「可寫目錄」非空。
 
 ## 流程
 
 <!-- wf-nav -->
 1. **切線**：按**獨立 repo** 或**明確列舉的檔案清單**切，**不按功能切**。**同一時間一個目錄只能有一條線持有寫入權**——兩條線寫同一處，先寫的一定被蓋掉。
-2. **登記領地**：在下方「現役」表加一列。**線只能追加自己那一格，不得改動既有內容**；收線移除與歷史整理歸調度者。落後於現實的領地表比沒有更危險。
+2. **登記領地**：在 [CLAIMS](CLAIMS.md)「現役」表加一列。**線只能追加自己那一格，不得改動既有內容**；收線移除與歷史整理歸調度者。落後於現實的領地表比沒有更危險。
 3. **寫交接書**：照 [TEMPLATE.handoff.md](../TEMPLATE.handoff.md)，最容易踩的六條見下一節。
 4. **啟動**：借現成通道——同機在線用 agent 工具內建的即時通道或子 agent（例：Claude Code 的 SendMessage、Agent），跨資料夾用 [inbox](../inbox/README.md) 寄 `REQUEST`；外部 CLI agent 的啟動、監看與收線七步見 [driving-cli-agents](driving-cli-agents.md)。給整條線的目標與邊界，不逐步替它重算。
 5. **監看**三個訊號，缺一不可：
@@ -66,43 +66,14 @@
 
 ## 領地登記
 
-### 現役
-
-| 線 | 可寫目錄 | 唯讀 / 禁區 | 上線時間 |
-|----|---------|------------|---------|
-| Z4 整合（待啟動）| `app/main.gd`、`dev/play-space.cmd`、`play-sea.cmd`、選配 `verify.gd` | Z0–Z3 的檔、其餘 `game/`、`dev/` | 待啟動 |
-
-### 保留給調度者，任何線都不得寫
-
-| 目錄 | 理由 |
-|------|------|
-| `AGENTS.md`、`wf/`（SESSION-LOG、WAIT_USER、INDEX、code-map）| 多條線同時動會互相打架，收線時由調度者統一更新 |
-| 本表既有內容、交接書目錄 | 線只能追加自己那一格 |
-
-### 歷史（收線後移來，附完成證據）
-
-| 線 | 完成證據 | 收線時間 |
-|----|---------|---------|
-| L0 地基（15:15）| 8 PASS，[done/L0](handoffs/done/L0-foundation.md)；結果檔 [L0-results](../planning/plans/2026-12-08-prototype-L0-results.md) | 2026-12-08 15:40 |
-| L1 模擬（15:34，codex）| 5 PASS，[done/L1](handoffs/done/L1-sim.md) | 2026-12-08 16:00 |
-| L2 呈現（15:34，codex）| 6 PASS，[done/L2](handoffs/done/L2-view.md) | 2026-12-08 15:52 |
-| L3 整合 | commit `8612aed`、`44c0e54`，VERIFY OK | 2026-12-08 |
-| V0 3D 地基（上線 16:24）| 6 條 PASS，見 [done/V0](handoffs/done/V0-foundation.md) | 2026-12-08 16:31 |
-| V1 3D 鏡頭（12-09 08:45，codex）| 5 PASS，[done/V1](handoffs/done/V1-camera.md) | 2026-12-09 |
-| V2 3D 網格（12-09 08:45，codex）| 5 PASS，[done/V2](handoffs/done/V2-mesh.md) | 2026-12-09 |
-| V3 3D 整合（12-09 08:56，codex＋領導）| 7 PASS＋1 偏離（未推送），[done/V3](handoffs/done/V3-integration.md) | 2026-12-09 |
-| Z0 z 軸地基（12-09 10:14，領導）| 6 PASS，基準 `.local/tmp/Z0/trace-before.txt`，[done/Z0](handoffs/done/Z0-foundation.md) | 2026-12-09 10:20 |
-| Z1 分層模擬（12-09 10:20，codex）| 8 PASS，軌跡 `True`，[done/Z1](handoffs/done/Z1-sim.md) | 2026-12-09 10:30 |
-| Z2 分層 2D＋下令（12-09 10:20，codex）| 6 PASS，快照 7 張同 hash，[done/Z2](handoffs/done/Z2-view2d.md) | 2026-12-09 10:33 |
-| Z3 分層 3D（12-09 10:22，codex）| 5 PASS，[done/Z3](handoffs/done/Z3-view3d.md) | 2026-12-09 10:35 |
-
-上面三張表是活狀態，隨每輪派線增減；膨脹到難讀就照 [STRUCTURE](../../STRUCTURE.md) 拆成 `CLAIMS.md`。
+現役／保留給調度者／歷史三張表在 [CLAIMS](CLAIMS.md)（活狀態，隨每輪派線增減）。
 
 ## 內容
 
 | 檔案 | 內容 |
 |------|------|
 | [driving-cli-agents.md](driving-cli-agents.md) | 怎麼啟動、驅動、監看一條外部 CLI agent 線，以及收線七步 |
+| [CLAIMS.md](CLAIMS.md) | 領地登記：現役、保留給調度者、歷史 |
 | [lessons.md](lessons.md) | 派線踩過的坑：預掃範圍、線推翻交接書、交接書自相矛盾、整檔改寫 |
 
 ## 交接

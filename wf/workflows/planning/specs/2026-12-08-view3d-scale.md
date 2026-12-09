@@ -1,5 +1,7 @@
 # 3D 呈現層：尺度、戰場環境、有限 z 軸
 
+> 2026-12-09：本檔「有限 z 軸」一節（連續 `alt`＋步進下令、`ALT` 命令、`alt_target`）已被 z 軸**分層**取代（[decisions](../../decisions.md) 2026-12-09、[z 軸 spec](2026-12-09-zaxis-architecture.md)、[z 軸契約](../plans/2026-12-09-zaxis-plan-contracts.md)）；尺度、環境、鏡頭限制仍有效。
+
 [主檔](2026-12-08-view3d-architecture.md)｜相關：[bridge](2026-12-08-view3d-bridge.md)、[art](2026-12-08-view3d-art.md)｜來源：[decisions](../../decisions.md) 2026-12-08 尺度與戰場那一列
 
 使用者前提：機甲是約十幾到二十公尺級的大型人形機；戰場含地面、宇宙、海底；有一定程度的 z 軸元素，但主玩法仍是 xy 俯視。以下把模擬座標的 z（離地高）稱為「高度」，對應世界 +Y。

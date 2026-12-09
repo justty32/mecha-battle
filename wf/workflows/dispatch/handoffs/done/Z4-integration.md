@@ -44,6 +44,38 @@
 5. `Get-ChildItem game/sim/*.gd, game/app/sim_clock.gd | Select-String -CaseSensitive -Pattern '\b(Node|Input|DisplayServer|get_tree|randf|randi|class_name)\b|Time\.|OS\.|res://view/'` 無輸出；`game/` 下所有 `.gd` ≤ 300 行；`Select-String -Path game/view/*.gd,game/view3d/*.gd -Pattern '\.submit\('` 只在 `view/commands.gd`。
 6. 「Z4 文件對齊」各處已改；`git log -1 --format=%s` 為 `Z4: z 軸整合`；`git status --short` 無輸出。
 
-**就這 6 條。** 終局報告照 handoffs/README 格式，寫到收線證據段（本線無 codex）。
+**就這 6 條。** 終局報告照 handoffs/README 格式，寫到收線證據段（2026-12-09 收線更正：本線程式由 codex 寫，報告另在 `.local/codex/Z4-report.md`）。
 
 > 自查：「唯一目標」定案軌跡，取捨 4 禁止重錄、工作 3 只錄 after，三者一致；衝突以 plan 步驟 4 為準。
+
+## 完成證據（2026-12-09 收線，實作領導核；上線 10:32）
+
+工人報告原文（第 6 條由領導收線時補成 PASS）：
+
+```
+=== FINAL REPORT Z4 ===
+STATUS: DONE
+SUMMARY: Z4 程式已完成，領導首回合代跑驗收 1–5 全數通過；文件與 commit 由領導接續。
+FILES CHANGED:
+- game/app/main.gd（修改）
+- dev/play-space.cmd（新增）
+- dev/play-sea.cmd（新增）
+- .local/codex/Z4-report.md（新增）
+ACCEPTANCE:
+1. PASS — 領導代跑 dev/verify.ps1：exit 0，PASS T1 腳本可載入 (載入 49／缺 0／未建 0)、PASS T2–T15；破壞跑 exit=7（FAIL 7 條），末行 VERIFY OK。證據：.local/tmp/Z4/verify-r1.log。領導確認 git diff --stat a0babe9 HEAD -- game/tests 只列 cases_layers.gd、verify.gd。
+2. PASS — 領導確認 .local/tmp/Z4/trace-after.txt 末行 TRACE OK ticks=1800；與 .local/tmp/Z0/trace-before.txt 的 SHA256 皆為 13D127DC…2203，比對 True。
+3. PASS — 領導代跑 dev/snapshot.ps1 -Source sim：SNAPSHOT OK source=sim failures=0；7 張與 snap-before SHA256 全同。證據：.local/tmp/Z4/snap-compare.txt。
+4. PASS — 領導代跑指定 5 次冒煙，全 exit 0、SMOKE OK，log 無 SCRIPT ERROR／ERROR:。無旗標 view=3d tick=28；--smoke-toggle view=3d tick=29；--view=2d view=2d tick=28；space：SMOKE OK view=3d units=12 nodes=12 buildings=28 building_nodes=28 tick=28 scenario=space layers=2；sea 加 --view=2d：SMOKE OK view=2d units=12 nodes=0 buildings=28 building_nodes=0 tick=28 scenario=sea layers=2。證據：.local/tmp/Z4/smoke-*.log。
+5. PASS — 領導確認 sim 硬規則 Select-String 0 筆；game/ 53 支 .gd 均 ≤ 300 行（main.gd 191 行）；.submit( 只在 view/commands.gd:23。證據：.local/tmp/Z4/check5.txt。
+6. PASS（領導收線核）— 「Z4 文件對齊」各處已改（code-map、conventions、testing、dev-env、wait-user/visual、WAIT_USER、原型契約第 10 節、view3d 契約第 4 節、scale spec 檔頭）；commit `Z4: z 軸整合` 後 `git status --short` 無輸出。
+NOTES: 領導回報驗證回合 1/4 全綠；本次只更新報告，未修改任何程式。驗收 1–5 依領導提供的代跑證據記錄，工人未執行指令。3 個程式檔已於首跑逐檔靜態自查；未新增測試／檢查腳本，未修改 wf/ 或 verify.gd。STATUS DONE 依本輪指示表示程式工人任務完成，第 6 條仍待領導；無契約偏離。
+=== END ===
+```
+
+- 領導逐條核：① `.local/tmp/Z4/verify-r1.log` 末行 `VERIFY OK`、PASS T1–T15、T1 `(載入 49／缺 0／未建 0)`；`git diff --stat a0babe9 HEAD -- game/tests` 只列 `cases_layers.gd`、`verify.gd`。② `.local/tmp/Z4/trace-after.txt` 末行 `TRACE OK ticks=1800`，SHA256 `13D127DCAFCD48BC5A85BDAC6E5356FF8EBE7A3B19D67FBF1ADBD45E906F2203`，與 `.local/tmp/Z0/trace-before.txt` 相同（`True`），只錄 1 次。③ `.local/tmp/Z4/snap-compare.txt` 7 列皆 `True`。④ `.local/tmp/Z4/smoke-{plain,toggle,2d,space,sea2d}.log` 各 1 次、全 exit 0、`SCRIPT ERROR`／`ERROR:` 0 筆。⑤ `.local/tmp/Z4/check5.txt`（`check5.ps1` 只是把驗收第 5 條三條指令寫成檔以免 bash 轉義，不是測試）。
+- 次數：verify 1／3、trace 1／1、快照 1／2、冒煙每種 1／2。
+- 工人：codex `gpt-6-astra`，thread `01a258a5-cd6f-7d42-bf72-054e63609024`；3 個程式檔（含 2 個 `.cmd`）併在同一回合、沒另起 sol；首跑約 1 分鐘寫完，回合 2／4（首跑＋1 次 `exec resume` 只改終局報告）；goal 有效、未空轉、未越界、未加測試。
+- 取捨 3：Z1 未用 `formation.gd` → `verify.gd` 不動。
+- 領導親手改的程式行：無。
+- 偏離交接書：① 本檔末句原寫「本線無 codex」，與分工更正後實情不符，已更正；② 收線時 `dispatch/README.md` 逼近 8 KB，照 STRUCTURE 把領地三表拆到 `dispatch/CLAIMS.md`（README 留導航）。
+- 新癖好：無新觀察。

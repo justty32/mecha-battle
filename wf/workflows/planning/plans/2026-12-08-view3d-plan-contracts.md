@@ -41,7 +41,7 @@ V0 把 2D `shapes.gd` 的陣營色值**複製**到 defs3d（2D 檔不改讀法�
 
 ## 4. 純函式簽名（V1）
 
-`view3d/coords3d.gd`：`to_world(p: Vector2, h := 0.0) -> Vector3`、`to_sim(v: Vector3) -> Vector2`、`yaw_of(facing: float) -> float`（＝`-facing`）、`unit_alt(u) -> float`、`unit_pos(u, alpha: float) -> Vector2`（`prev_pos.lerp(pos, alpha)`）、`cell_center(c: Vector2i) -> Vector3`、`building_box(b, cfg) -> AABB`。
+`view3d/coords3d.gd`：`to_world(p: Vector2, h := 0.0) -> Vector3`、`to_sim(v: Vector3) -> Vector2`、`yaw_of(facing: float) -> float`（＝`-facing`）、`unit_alt(u) -> float`、`unit_alt_at(u, alpha: float) -> float`（＝`lerpf(prev_alt, alt, alpha)`，z 軸 Z3 追加，見 [z 軸契約第 8 節](2026-12-09-zaxis-plan-contracts.md)）、`unit_pos(u, alpha: float) -> Vector2`（`prev_pos.lerp(pos, alpha)`）、`cell_center(c: Vector2i) -> Vector3`、`building_box(b, cfg) -> AABB`。
 
 `view3d/cam_rig.gd`（RefCounted）：欄位 `focus: Vector2`、`yaw`、`pitch`、`distance`、`fov`、`mode`、`preset`、`map_size: Vector2`；方法 `setup(d3: Dictionary, map_size: Vector2) -> void`、`apply_preset(name: String)`、`cycle_preset() -> String`、`reset()`、`position() -> Vector3`、`transform() -> Transform3D`、`ortho_size() -> float`、`ray(screen: Vector2, viewport: Vector2) -> Dictionary`（`origin`、`dir` 已正規化）、`project(point: Vector3, viewport: Vector2) -> Dictionary`（`pos`、`visible`）、`pan(move: Vector2, dt: float)`、`zoom_at(steps: int, screen: Vector2, viewport: Vector2)`、`rotate_yaw(deg: float)`、`tilt(steps: int)`、`hud_lines() -> PackedStringArray`。
 

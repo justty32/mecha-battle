@@ -68,3 +68,7 @@
 ## 9. 3D 接縫（2026-12-09 追加）
 
 3D 呈現層與 app 的接縫見 [view3d 契約第 6、8 節](2026-12-08-view3d-plan-contracts.md)：`WorldView3D` 與第 7 節 `WorldView` 同名欄位＋`reset_world()`、`sync_now(alpha)`、`counts()`；main.gd 依 `--view`（預設 3d）建 `WorldView3D`／`Input3D`／`Overlay3D` 或第 7 節三件，HUD 共用，F4 由 main 切換。第 7 節「view 不得跨幀快取」在 3D 改為每幀依 id 對帳（[bridge spec](../specs/2026-12-08-view3d-bridge.md)）。
+
+## 10. z 軸（2026-12-09 追加）
+
+z 軸分層（層欄位、`LAYER` 命令與帶 `layer` 的 `MOVE`、`shot` 的 `from_alt`／`to_alt`、`digest` 新欄、`--scenario=space|sea`）的跨線契約見 [z 軸契約](2026-12-09-zaxis-plan-contracts.md)，與本檔衝突時以它為準；單層（`layer_alts` 只有一層）時本檔各節逐字不變。

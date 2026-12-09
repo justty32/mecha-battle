@@ -3,10 +3,12 @@ extends Node
 ## 每幀推進時鐘與世界、轉送事件。F4 釋放目前那套、建另一套（世界與時鐘不動，帶過已選 id）。
 ## 實驗開關值存在 _switches，切換時同步寫進 world.cfg；重開沿用目前開關值。
 ## 冒煙：--smoke-frames=N 跑 N 幀後印 SMOKE 行並結束；--smoke-toggle 在第 N/3、2N/3 幀各切一次 F4。
+## --scenario=space|sea 使用分層場景，重開沿用；有效時冒煙行尾附上場景與層數。
 
 const Defs = preload("res://data/defs.gd")
 const Switches = preload("res://data/switches.gd")
 const Scenario = preload("res://data/scenario.gd")
+const ScenarioLayers = preload("res://data/scenario_layers.gd")
 const SimWorld = preload("res://sim/sim_world.gd")
 const SimClock = preload("res://app/sim_clock.gd")
 const WorldView = preload("res://view/world_view.gd")
@@ -26,6 +28,7 @@ var overlay
 var hud
 var view_mode: String = "3d"
 var _switches: Dictionary = {}
+var _scenario: String = ""
 var _smoke_frames: int = 0
 var _smoke_toggle: bool = false
 var _frame: int = 0
@@ -33,9 +36,17 @@ var _frame: int = 0
 
 func _ready() -> void:
 	_switches = Switches.defaults()
+	var scenario_warned: bool = false
 	for a in OS.get_cmdline_user_args():
 		if a == "--view=2d":
 			view_mode = "2d"
+		elif a.begins_with("--scenario="):
+			_scenario = a.trim_prefix("--scenario=")
+			if _scenario != "space" and _scenario != "sea":
+				if not scenario_warned:
+					push_warning("未知的 --scenario 值「%s」，使用預設場景。" % _scenario)
+					scenario_warned = true
+				_scenario = ""
 		elif a.begins_with("--smoke-frames="):
 			_smoke_frames = maxi(0, int(a.trim_prefix("--smoke-frames=")))
 		elif a == "--smoke-toggle":
@@ -49,7 +60,10 @@ func _ready() -> void:
 
 func restart() -> void:
 	var defs: Dictionary = Defs.data()
-	world = SimWorld.create(defs, _switches, Scenario.data())
+	if _scenario.is_empty():
+		world = SimWorld.create(defs, _switches, Scenario.data())
+	else:
+		world = SimWorld.create(defs, _switches, ScenarioLayers.data(_scenario))
 	clock = SimClock.create(defs)
 	_wire()
 
@@ -159,9 +173,12 @@ func _smoke_tick() -> bool:
 		nodes = world_view.counts()
 	var ok: bool = view_mode == "2d" or (int(nodes.units) == world.units.size()
 		and int(nodes.buildings) == world.buildings.size())
-	print("SMOKE %s view=%s units=%d nodes=%d buildings=%d building_nodes=%d tick=%d" % [
+	var smoke_line: String = "SMOKE %s view=%s units=%d nodes=%d buildings=%d building_nodes=%d tick=%d" % [
 		"OK" if ok else "FAIL", view_mode, world.units.size(), int(nodes.units),
-		world.buildings.size(), int(nodes.buildings), world.tick])
+		world.buildings.size(), int(nodes.buildings), world.tick]
+	if not _scenario.is_empty():
+		smoke_line += " scenario=%s layers=%d" % [_scenario, world.cfg.get("layer_alts", [0.0]).size()]
+	print(smoke_line)
 	for node in _view_nodes():
 		remove_child(node)
 		node.free()
