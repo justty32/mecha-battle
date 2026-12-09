@@ -16,6 +16,7 @@
 
 - [testing] 請看 3D 畫面：雙擊 `dev\play.cmd`（預設 3D；`dev\play2d.cmd` 開 2D，遊戲中 F4 切換），照 [wait-user/visual](wait-user/visual.md) 的「3D 目視 8 項」回報 → 我依回報調鏡頭預設、尺寸、顏色
 - [dev-env] 請確認工作假設（Godot 4.7.2、GDScript、分支 main、commit 身分 justty32、codex 代別）——文件已照預設填 → 有異議我改 dev-env／user
+- [planning] 請決定 z 軸尋路採「xy 沿用 AStarGrid2D＋少數高度層」或「粗體素 3D 格」；判準：稠密 64×64×8 建圖約 1.1 s／60 MB、查詢約 0.85 ms，點數加倍時建圖與記憶體約跟著加倍——若宇宙／海底地圖的高度層 ≤ 4 且大多數單位貼層移動選分層，需要真正自由飛行（任意高度斜飛）選粗體素（2–4 格一體素）；見 [08 試作結果](workflows/planning/research/08-wheel-trials.md) → 定了我開 z 軸實作線
 - [planning] 請決定單位粒度：單機（現行）或小隊 → 定了我改 scenario 與選取邏輯
 - [planning] 請決定暫停中可否下令的預設（現行＝可，開關 1）→ 定了我改 `data/switches.gd` 預設
 - [planning] 請確認 3D 畫面驗收方式：是否允許 agent 開視窗截圖（你的傾向，尚未正式授權）與時機（例如只在你不在電腦前時）；是否要試「不搶畫面的出圖方式」——選項與代價見 [view3d verify spec](workflows/planning/specs/2026-12-08-view3d-verify.md) → 選定後細化段據此寫 3D 驗收

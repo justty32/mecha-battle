@@ -22,5 +22,6 @@
 | gpt-6-astra（codex，L1／L2 實測）| workspace-write 沙箱下起不了 shell，只能 apply_patch 寫檔、看圖、用 node_repl 讀檔；prompt 禁用 node_repl 會停下來問、空轉；常數名撞過 Godot 內建型別（`Projection`）；沒有越界寫檔、沒有加碼寫測試（交接書寫死測試條數時）| 非 ephemeral 下以 create_goal 設目標有效；交接書寫死測試條數；不禁用 node_repl | |
 | astra（V1／V2）| 小範圍極快（首跑約 2 分）；未代跑的驗收寫成 FAIL | 註明 FAIL 只用於實際失敗 | 變紅證明拆兩次 resume |
 | astra（V3）| 首跑 5 分；案例誤用模擬語意仍 PASS | 介面先寫死進 prompt | 每回合只改一處 |
+| astra（輪子試作，2 條並行）| 試作腳本約 3 分寫完、一次可跑；照字面實作 prompt 的規格錯誤（未質疑）| API 先由領導 headless 探出簽名檔再給它對照 | 規格錯的小修領導自改，省一回合 |
 
 **新增一列時只填自己實測過的；沒證據的格子留空，不要猜。**

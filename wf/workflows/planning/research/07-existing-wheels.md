@@ -37,7 +37,7 @@
 | B 包一層 adapter | sim 只透過一支 `sim/nav_adapter.gd` 呼叫 NavigationServer2D 的 Server API；lint 白名單只放這一支 | sim tick 跟 physics frame 綁在一起（改地圖後要延遲一個 tick 才查得到）；測試只能保證「同機可重現」；verify 要在主迴圈裡跑 physics frame；experimental API 改版的風險 |
 | C 放寬規矩 | sim 改成 Node 式，用 NavigationAgent 加 RVO（open-rts 的做法）| 失去純資料的 headless 決定性測試（T3–T8 要重寫）；暫停、快轉、單步都要改成靠 SceneTree |
 
-現行：**走 A**；試作 2、3 全過下方判準 (a) 就改走 B。C 不採用。
+現行：**走 A**（試作 3 預設設定下決定性沒過，見 [08 試作結果](08-wheel-trials.md)）。C 不採用。
 
 ## 已定案（2026-12-09，見 [decisions](../../decisions.md)）
 
