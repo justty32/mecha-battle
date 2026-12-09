@@ -11,7 +11,7 @@
 
 ## 最新進度
 
-- [續行點] compact 後從這接：等使用者目視（3D 8 項＋z 軸 7 項，清單在 [wait-user/visual](wait-user/visual.md)）→ 依回報派 codex 線修；HEAD `0f43745` 已推 origin main、無現役線。待補小項：3D HUD 說明行未列 Q/E 旋轉、space／sea 配色與參考平面為佔位值、`dev/play-space.cmd`／`play-sea.cmd` 尚未實際執行過；輪子試作 4–5（MultiMesh、程式建 Animation）未做；voxel 範例資料未補
+- [續行點] compact 後從這接：等使用者目視（3D 8 項＋z 軸 7 項，清單在 [wait-user/visual](wait-user/visual.md)）→ 依回報派 codex 線修；HEAD `cd777b9`（P1 待補小項收線，之後只有本行的續行點 commit）已推 origin main、無現役線。待補小項：space／sea 配色與參考平面為佔位值（等使用者目視再定）；`voxel_sample` 已補但無消費者（`voxel_mesh.gd` 選配未做）
 - [tidy] 2D 原型的 spec／plan／research 尚未移 `archive/`；view3d、zaxis 的 spec／plan 完工後同為封存候選：契約檔（prototype-plan-contracts、view3d／zaxis plan-contracts）仍被 conventions、handoffs/README 當現行契約引用，verify spec 仍被 wait-user/visual 的 open 目視項引用 → 目視項清掉後再盤點入鏈、整批 `git mv` 並拿掉活文件裡的連結（本次只登記、未搬）
 
 ## 各工作流 session-log
