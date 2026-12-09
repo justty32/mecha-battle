@@ -9,8 +9,8 @@
 | 項目 | 規矩 |
 |------|------|
 | 行數 | 每支 `.gd` ≤ 300 行；查 `(Get-Content f).Count` |
-| 引用 | 只用 `preload`，禁 `class_name`；grep 查 |
-| 架構 | 無 autoload、InputMap、跨層訊號；查 `project.godot` |
+| 引用 | 只用 `preload`，禁 `class_name`（`addons/` 符合[輪子條件](../decisions.md)可例外）；grep 查 |
+| 架構 | 無 InputMap、跨層訊號；autoload 可用但 sim 不取用；`addons/` 例外條件見 [decisions](../decisions.md)（sim 永不放行）；查 `project.godot` |
 | 型別 | 加型別標註；識別字英文、註解繁中；review |
 | sim 純度 | 見 [testing](../testing.md) 硬規則指令 |
 | 素材 | `game/` 無圖、字型、音檔、`.import`；查 `git ls-files game` |

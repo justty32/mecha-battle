@@ -32,7 +32,8 @@
 |------|------------|---------|
 | 佔位符原型動工（L0 →（L1 ∥ L2）→ L3）| 已完成（2026-12-08，L0–L3 收線）；[動工計畫](planning/plans/2026-12-08-prototype-plan.md) | 架構 spec 已定；交接書在 `dispatch/handoffs/done/`；畫面目視待使用者 |
 | 3D 呈現層動工（V0 →（V1 ∥ V2）→ V3；沿用 game/sim，2D 保留為除錯視圖）| 已完成（2026-12-09，V0–V3 收線，headless 驗收綠）；[動工計畫](planning/plans/2026-12-08-view3d-plan.md)，交接書在 `dispatch/handoffs/done/` | [3D spec](planning/specs/2026-12-08-view3d-architecture.md) 已定；3D 目視 8 項待使用者（[wait-user/visual](../wait-user/visual.md)）；開視窗截圖、D4 線框快照待使用者授權／再議 |
-| z 軸機動與宇宙／海底環境（模擬層加 `alt`、環境定義擴充）| 3D 呈現層之後 | 增補清單見 [scale](planning/specs/2026-12-08-view3d-scale.md)；動 `game/sim/`，T7 類測試是否加案例先問使用者 |
+| 現成輪子試作（AStar3D、NavigationServer2D 尋路對比、RVO 避讓對比、MultiMesh、程式建 Animation）| 試作 1–3 進行中 | [研究主檔](planning/research/07-existing-wheels.md)；採用判準見 [decisions](decisions.md)；試作只在 `.local/`，不碰 `game/` |
+| z 軸機動與宇宙／海底環境（模擬層加 `alt`、環境定義擴充）| 3D 呈現層之後 | 增補清單見 [scale](planning/specs/2026-12-08-view3d-scale.md)；AStar3D 試作結果（[研究主檔](planning/research/07-existing-wheels.md) 試作 1）；動 `game/sim/`，T7 類測試是否加案例先問使用者 |
 
 ## 交接
 
