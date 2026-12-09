@@ -49,3 +49,23 @@
 ## codex 啟動
 
 同 [V1](done/V1-camera.md) 末段，線名換 `V3`。總回合（含首跑）≤ 5。
+
+## 完成證據（2026-12-09 收線，實作領導核）
+
+- 工人：codex `gpt-6-astra`，thread `01a2584c-39c2-73d3-b385-a20cc4cbb084`（首跑＋3 次 `exec resume`，總回合 4／5）；首跑約 5 分鐘寫完 7 檔，goal 有效、未空轉、未越界、未加碼測試；報告 `.local/codex/V3-report.md`。
+- 領導代跑驗證 4／4 回合：①T12 引發 SCRIPT ERROR（案例把單位 `order` 設成送單用的 `{"type":"STOP"}`，movement 讀 `order.pos`）→ 改 `{}` ②全綠＋三冒煙 OK ③變紅證明 ④還原後全綠。回合 1 另有兩次冒煙無效（領導的暫存冒煙腳本把陣列參數黏成一個字串、逾時殘鎖），修腳本後重跑，不算工人回合。
+1. PASS — 工人 7 檔（env3d 29、ground3d 106、markers3d 121、overlay3d 65、world_view3d 243、input3d 219、cases_scene3d 148 行；未拆 unit_nodes）＋領導 4 檔（main.gd、tools/snapshot3d.gd、dev/snapshot3d.ps1、dev/play2d.cmd）都在；`game/` 下無 >300 行的 `.gd`。
+2. PASS — `.submit(` 只命中 `view/commands.gd:23`；`res://sim/|class_name`（view3d，大小寫敏感）無輸出。
+3. PASS — 最終 `dev/verify.ps1`（all）：`PASS T1 腳本可載入 (載入 45／缺 0／未建 0)`、PASS T2–T12、破壞跑 exit=5 FAIL 5 條、末行 `VERIFY OK`；正常跑 log 0 個 `SCRIPT ERROR`／`ERROR:`（`.local/tmp/V3/verify-final*.log`）。變紅證明：`EMPTY_COUNT` 0→1 得 `FAIL T12 3D 場景對帳: 換世界時未立即清表`、`VERIFY FAIL: 正常跑 exit=1`（`.local/tmp/V3/verify-redproof.log`），已還原。
+4. PASS — `--smoke-frames=120`：`SMOKE OK view=3d units=12 nodes=12 buildings=12 building_nodes=12`，log 無錯（`.local/tmp/V3/smoke3d-final.log`）。
+5. PASS — `--smoke-toggle`：`SMOKE TOGGLE view=2d children=3`、`SMOKE TOGGLE view=3d children=4`、`SMOKE OK view=3d units=12 nodes=12`；`--view=2d`：`SMOKE OK view=2d units=12 nodes=0`（2D 無單位節點，nodes 固定 0）；log 皆無錯。
+6. PASS — `window`／`movie`／`wsl` 皆印 `NOT AUTHORIZED` exit 2、`wire` 印 `NOT IMPLEMENTED` exit 3；前後 Godot 行程數 0／0，未建 `.local/snapshots3d`。
+7. PASS — `dev/snapshot.ps1 -Source sim` 的 7 張 PNG 與 V0 收線（`.local/tmp/V0/after-height/`）SHA256 全同（`.local/tmp/V3/snapshot2d-hash-final.txt`）。
+8. 部分偏離 — 文件 5 處已改（conventions、code-map、testing、wait-user/visual、prototype contracts 第 9 節）＋收線登記；已 commit，**未推送**：本輪調度者指示「不 push」優先於交接書（權重：調度者 > 交接書），推送留給使用者／調度者。
+
+偏離與註記：
+- 領導改了 V1 的 `cam_rig.gd`（+4 行）：加唯讀屬性 `preset_name`（回傳 `preset`），因共用 HUD 讀 `proj.preset_name`，不加則 3D 下 HUD 報錯。契約「可加欄位不可改名」範圍內。
+- `wait-user/visual.md` 未整份換成 3D 8 項：原 2D 清單中與視圖無關的 3 項玩法（繞路、暫停下令、開關 2–8）保留為「玩法 3 項」，免得丟掉待驗項。
+- 材質屬性名（albedo_color、shading_mode、transparency、no_depth_test、render_priority）與陰影、霧屬性：冒煙與 T12 實際建出機體與標記，無 SCRIPT ERROR／ERROR——只證明存在、不證明畫面效果（待驗證第 3、6 項的效果交目視）。
+- 共用 HUD 的說明行仍是 2D 文字（如 `F3 OUTLINE`），3D 下 F3＝建築半透明；未改（`hud.gd` 是 V0 檔），留待目視後一起調。
+- voxel 未做（`mech_parts.gd` 無 `voxel_sample`）；F1 的 ray 誤差在 `world_view3d.camera_ray_error()` 已寫，headless 回 0、視窗內才有意義。

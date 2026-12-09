@@ -14,6 +14,6 @@
 | 型別 | 加型別標註；識別字英文、註解繁中；review |
 | sim 純度 | 見 [testing](../testing.md) 硬規則指令 |
 | 素材 | `game/` 無圖、字型、音檔、`.import`；查 `git ls-files game` |
-| 數值 | 字面量放 `data/defs.gd`，他處只留 0、1、0.5；review |
+| 數值 | 字面量放 `game/data/`（規則 `defs.gd`、3D 鏡頭色彩 `defs3d.gd`、機體外型 `mech_parts.gd`、環境 `environments.gd`），他處只留 0、1、0.5、2；review |
 | 契約 | 照 [契約](../planning/plans/2026-12-08-prototype-plan-contracts.md)，可加欄位不可改名；`dev/verify.ps1` |
 | 繪圖 | 畫面與快照只消費 `view/draw_list.gd` 圖元；查 `_draw` |

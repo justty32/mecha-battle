@@ -10,12 +10,12 @@
 |------|------|------|---------|
 | data | `game/data/*.gd` | 數值 defs、開關、場景；3D 的鏡頭色彩、機體外型、環境 | T3–T12 |
 | sim | `game/sim/*.gd` | 純資料世界：格、尋路、移動避讓、戰鬥、命令、勝負、敵 AI | `tests/cases_sim.gd`（T3–T8）|
-| app | `game/app/*.gd`、`game/main.tscn` | 固定步長時鐘、主場景組裝與開關切換 | T6、T1、冒煙 |
-| view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端、共用下令（`commands.gd`）| `tests/cases_view.gd`（T2）、快照 |
-| view3d | `game/view3d/*.gd` | 3D 座標、鏡頭、點選、網格材質、機體拼裝 | T9–T11 |
+| app | `game/app/*.gd`、`game/main.tscn` | 固定步長時鐘、主場景組裝、2D／3D 切換、冒煙、開關切換 | T6、T1、冒煙 |
+| view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端、共用下令（`commands.gd`）| T2、快照 |
+| view3d | `game/view3d/*.gd` | 3D 鏡頭點選、網格、場景對帳、輸入 | T9–T12、冒煙 |
 | tests | `game/tests/*.gd` | headless 執行器與案例（含 `view3d` scope）| — |
-| tools | `game/tools/snapshot.gd` | headless 出 SVG／PNG 快照 | `dev/snapshot.ps1` |
-| dev | `dev/*` | Godot 包裝、驗證、快照、使用者啟動檔 | `dev/verify.ps1` |
+| tools | `game/tools/snapshot.gd`、`snapshot3d.gd` | 2D 快照；3D 截圖骨架| `dev/snapshot*.ps1` |
+| dev | `dev/*` | Godot 包裝、驗證、快照、使用者啟動檔| `dev/verify.ps1` |
 
 一列一個**領域**、不是一列一個檔；檔案欄可用 glob。表大到難讀就按領域拆成 `common/code-map/` 資料夾＋一個 index（照 [STRUCTURE](../../STRUCTURE.md) 四級成長軌跡）。
 

@@ -70,7 +70,6 @@
 
 | 線 | 可寫目錄 | 唯讀 / 禁區 | 上線時間 |
 |----|---------|------------|---------|
-| V3 3D 整合（codex＋實作領導）| [V3 交接書](handoffs/V3-integration.md) 列舉的工人 7＋1、領導 4＋文件 | `game/sim/`、`game/project.godot`、V0–V2 的檔 | 待啟動（V1、V2 後）|
 
 ### 保留給調度者，任何線都不得寫
 
@@ -90,6 +89,7 @@
 | V0 3D 地基（上線 16:24）| 6 條 PASS，見 [done/V0](handoffs/done/V0-foundation.md) | 2026-12-08 16:31 |
 | V1 3D 鏡頭（12-09 08:45，codex）| 5 PASS，[done/V1](handoffs/done/V1-camera.md) | 2026-12-09 |
 | V2 3D 網格（12-09 08:45，codex）| 5 PASS，[done/V2](handoffs/done/V2-mesh.md) | 2026-12-09 |
+| V3 3D 整合（12-09 08:56，codex＋領導）| 7 PASS＋1 偏離（未推送），[done/V3](handoffs/done/V3-integration.md) | 2026-12-09 |
 
 上面三張表是活狀態，隨每輪派線增減；膨脹到難讀就照 [STRUCTURE](../../STRUCTURE.md) 拆成 `CLAIMS.md`。
 

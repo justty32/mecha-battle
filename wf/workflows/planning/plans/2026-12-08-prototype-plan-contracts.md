@@ -64,3 +64,7 @@
 
 - 每檔 ≤ 300 行。超過只准拆到**本線的選配檔**：L1 `game/sim/formation.gd`、L2 `game/view/placement.gd`；有拆就寫進報告，L3 把它補進 T1 清單。
 - Godot 若自動產生 `*.gd.uid`（看 L0 結果檔第 2 節第 4 項），歸 `.gd` 所屬的線；不手寫、不刪，一起 commit。
+
+## 9. 3D 接縫（2026-12-09 追加）
+
+3D 呈現層與 app 的接縫見 [view3d 契約第 6、8 節](2026-12-08-view3d-plan-contracts.md)：`WorldView3D` 與第 7 節 `WorldView` 同名欄位＋`reset_world()`、`sync_now(alpha)`、`counts()`；main.gd 依 `--view`（預設 3d）建 `WorldView3D`／`Input3D`／`Overlay3D` 或第 7 節三件，HUD 共用，F4 由 main 切換。第 7 節「view 不得跨幀快取」在 3D 改為每幀依 id 對帳（[bridge spec](../specs/2026-12-08-view3d-bridge.md)）。

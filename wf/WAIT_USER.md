@@ -12,8 +12,9 @@
 
 | 類別 | open | 清單 |
 |------|------|------|
-| 畫面與手感驗收 | 8 | [wait-user/visual](wait-user/visual.md) |
+| 畫面與手感驗收 | 11 | [wait-user/visual](wait-user/visual.md) |
 
+- [testing] 請看 3D 畫面：雙擊 `dev\play.cmd`（預設 3D；`dev\play2d.cmd` 開 2D，遊戲中 F4 切換），照 [wait-user/visual](wait-user/visual.md) 的「3D 目視 8 項」回報 → 我依回報調鏡頭預設、尺寸、顏色
 - [dev-env] 請確認工作假設（Godot 4.7.2、GDScript、分支 main、commit 身分 justty32、codex 代別）——文件已照預設填 → 有異議我改 dev-env／user
 - [planning] 請決定單位粒度：單機（現行）或小隊 → 定了我改 scenario 與選取邏輯
 - [planning] 請決定暫停中可否下令的預設（現行＝可，開關 1）→ 定了我改 `data/switches.gd` 預設

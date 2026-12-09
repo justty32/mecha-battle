@@ -11,6 +11,10 @@ var distance: float = 1.0
 var fov: float = 0.0
 var mode: String = "persp"
 var preset: String = ""
+## 共用 HUD 讀 proj.preset_name（與 2D projection 同名）；唯讀別名。
+var preset_name: String:
+	get:
+		return preset
 var map_size: Vector2 = Vector2.ZERO
 var _camera: Dictionary = {}
 
