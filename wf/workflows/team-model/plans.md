@@ -13,6 +13,14 @@
 
 某一層的模型要消失時（方案到期、漲價、下架），先在這裡寫替代方案與連帶效果（通常是工人層消耗整體上升），headcount 要不要下修也一併在這裡定。
 
-## 2026-12-09 分工（使用者指示）
+## 2026-12-09 派線流程（使用者指示）
 
-程式碼盡量都由 codex（gpt-6-astra）寫；opus 領導只調度、寫 prompt、代跑驗證、核驗收、改 wf 文件與 commit。來源與決策列見 [decisions](../decisions.md)。
+現行結論，取代同日舊的「程式碼盡量都由 codex 寫」一段（來源見 [decisions](../decisions.md)）。
+
+**頂層**只跟使用者溝通，事情盡量交給 agent：普通工作給 Opus，簡單工作與雜活給 Sonnet；agent 可再開子 agent；**所有 agent 做事前都要通讀 AGENTS.md 與 wf/ 規矩**。頂層只調度、寫 prompt、代跑驗證、核驗收、改 wf 文件與 commit。
+
+**正規流程**：Opus 帶隊指揮 Sonnet 蒐集資料 → 另一個 Opus 彙總交給 Fable → Fable 設計規劃與架構 → 另一個（可多個）Opus 細化 → Opus 帶隊指揮 Sonnet 實作。低難度任務簡化為「Opus 帶隊指揮 Sonnet」。
+
+**codex CLI**：盡量用 PowerShell 呼叫；gpt-6-astra ≈ Opus、gpt-6-sol ≈ Sonnet，可嫁接替換對應層（程式碼盡量由 astra 寫）。呼叫 astra／sol **一定要設 goal**（容易做到一半就停）；gpt 系愛寫、愛跑測試（可佔八成時間），交接書寫明**只寫／只跑必要的測試**。
+
+環境邊界與 commit 規矩見 [user](../common/user.md)。

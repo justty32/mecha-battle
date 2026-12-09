@@ -104,6 +104,18 @@
    "decision": ">1 KB 條列一律照 wf-table/1 抽資料檔：decisions 記錄改存 decisions.json、列序改為由舊到新（新決定用 tabledb add 追加在最後）；CLAIMS「歷史」改存 CLAIMS-history.json（收線時追加一列）；三份 *-plan-contracts.md 的超標節內條列抽到同名 json（以 section 欄區分），節號與節標題不變；WAIT_USER 照 wait-user/ 按類別拆檔，但 hub 保留部分條目，讓開場 grep -c '^- \\[' 仍非 0。wf-lint 固定用 bash dev/wf-lint.sh 跑（先找真的 Python）",
    "source": "biglist 線 opus 領導判斷（非使用者原話）；調度者交辦「條列走資料檔」、把 wf-lint --strict 的 biglist 降到 0",
    "premise": "wf-table/1 契約與 tabledb add 只能追加不變；AGENTS.md 開場 grep 協議不變；本機 python3 仍是空殼"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "暫停中可下令：預設維持「可」（開關 1，現行不變）；單位粒度做成「小隊」但可含單一單位，列入 roadmap，下一個 session 起跑正規派線（尚未動工）",
+   "source": "使用者 2026-12-09 回覆 WAIT_USER：單位粒度做小隊、也可有單一單位；暫停中可下令預設可",
+   "premise": "現行 data/switches.gd 預設不變；小隊動工時再依此改 scenario 與選取邏輯"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "z 軸 5 題（層數層高、跨層互射、升降處、升降方式耗時、T13–T15 案例）照現行預設不改；另「每張地圖的 z 軸上下限要預留接口」由另一條線 2026-12-09 做；commit 的 author／committer 統一 justty32、Co-Authored-By 可留（歷史 commit 本來就都是 justty32，無需改寫）；~/.codex 在 codex 執行時有檔案變動，使用者接受",
+   "source": "使用者 2026-12-09 回覆 WAIT_USER",
+   "premise": "z 軸現行契約與 data/ 值不變；改寫歷史需另行授權"
   }
  ]
 }

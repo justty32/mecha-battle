@@ -14,9 +14,10 @@ agent 不用重猜的事。always-on 鐵律在 AGENTS.md，這裡是**這位使�
 | 項目 | 設定 |
 |------|------|
 | 語言 | 繁中（使用者以繁中溝通）；程式註解繁中、識別字英文 |
-| 分支慣例 | `main`；commit 身分為 repo-local justty32（不改全域 git 設定）|
+| 分支慣例 | `main`；author／committer 統一 repo-local justty32（找不到才用 WSL git 設定；不改全域），Co-Authored-By 可留|
 | 直接做、不用問 | 每條線收線 commit 後推送 `origin main`（使用者已授權；不 force）|
-| 一定先問 | 其他對外動作依鐵律 2；repo 為公開，commit 前查無 email、使用者名稱、>1 MB 檔 |
+| 一定先問 | 其他對外動作依鐵律 2；repo 為公開，commit 前查無 email、使用者名稱，tracked 無 >1 MB 檔（有就拆分） |
+| 執行環境 | 測試一律 headless、注意 CPU／記憶體；不動 repo 以外的東西；盡量不用網路；需要 Godot MCP 或相關 skill 時頂層先問使用者 |
 | 回覆風格 | 通用風格見 [reply-style.md](reply-style.md)；這位使用者的例外：待定；使用者問「要不要」時附**可執行判準**（門檻數字）與後果，讓他能改數字 |
 | 時區 | Asia/Taipei（本機系統時區 Taipei Standard Time，UTC+08:00）|
 

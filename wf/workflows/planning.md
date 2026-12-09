@@ -33,10 +33,11 @@
 | 佔位符原型（L0 →（L1 ∥ L2）→ L3）| 已完成（2026-12-08）| spec／plan 已封存；現行契約見 [原型契約](planning/plans/2026-12-08-prototype-plan-contracts.md)；交接書在 `dispatch/handoffs/done/` |
 | 3D 呈現層（V0 →（V1 ∥ V2）→ V3；沿用 game/sim，2D 保留為除錯視圖）| 已完成（2026-12-09），使用者目視已過 | 現行契約見 [3D 契約](planning/plans/2026-12-08-view3d-plan-contracts.md)；開視窗截圖、D4 線框快照待使用者授權／再議（[WAIT_USER](../WAIT_USER.md)）|
 | 現成輪子試作（AStar3D、NavigationServer2D 尋路對比、RVO 避讓對比、MultiMesh、程式建 Animation）| 試作 1–5 完成（[08 結果](planning/research/08-wheel-trials.md)：sim 尋路與避讓維持自寫、AStar3D 可用於 z 軸層、MultiMesh headless 讀不回實例資料、程式建 Animation 可行） | [研究主檔](planning/research/07-existing-wheels.md)；採用判準見 [decisions](decisions.md)；試作只在 `.local/`，不碰 `game/` |
-| z 軸分層機動與宇宙／海底環境（Z0–Z4；Z5 改邊走邊升降、3D 點選點到單位本體）| 已完成（2026-12-09），使用者目視已過；`dev\play-space.cmd`／`play-sea.cmd` 開分層場景 | 現行契約見 [z 軸契約](planning/plans/2026-12-09-zaxis-plan-contracts.md)；分層與邊走邊升降見 [decisions](decisions.md)；5 題照預設、使用者可改（[WAIT_USER](../WAIT_USER.md)）|
+| z 軸分層機動與宇宙／海底環境（Z0–Z4；Z5 改邊走邊升降、3D 點選點到單位本體）| 已完成（2026-12-09），使用者目視已過；`dev\play-space.cmd`／`play-sea.cmd` 開分層場景 | 現行契約見 [z 軸契約](planning/plans/2026-12-09-zaxis-plan-contracts.md)；分層與邊走邊升降見 [decisions](decisions.md)；5 題使用者已定照預設不改（見 [decisions](decisions.md)）|
 | P1 待補小項（3D HUD 補 Q／E 旋轉說明、`mech_parts` 補 `voxel_sample`、試作 4–5）| 已完成（2026-12-09）| 交接書 [done/P1](dispatch/handoffs/done/P1-small-items.md) |
+| 小隊單位（可含單一單位）| 下一個 session 起跑正規派線（尚未動工；派線見 [plans](team-model/plans.md)）| 使用者 2026-12-09 決定：單位粒度做成小隊，也可有單一單位 |
 
-路線圖上的項目已全部完成；下一大項待使用者定方向。
+路線圖上除「小隊單位」外都已完成。
 
 ## 交接
 
