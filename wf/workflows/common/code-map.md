@@ -17,7 +17,7 @@
 | tools | `game/tools/*.gd` | 2D 快照；3D 截圖骨架；基準軌跡 | `dev/snapshot*.ps1` |
 | dev | `dev/*` | Godot 包裝、驗證、快照、使用者啟動檔| `dev/verify.ps1` |
 
-**z 軸分層**散在各領域：sim `layers.gd`（層數、同層、升降、跨層距離）、data `scenario_layers.gd`（分層場景）與 `environments.gd` 的 `layer_alts`、app `main.gd` 的 `--scenario=space|sea`、tools `trace.gd`（基準軌跡）、tests `cases_layers.gd`（T13–T15）、dev `play-space.cmd`／`play-sea.cmd`。
+**z 軸分層**散在各領域：sim `layers.gd`（層數、同層、升降、跨層距離、高度上下限驗證）與 `sim_world.gd`（讀場景選填 `z_min`／`z_max`／`max_layers`）、data `scenario_layers.gd`（分層場景）與 `environments.gd` 的 `layer_alts`、app `main.gd` 的 `--scenario=space|sea`、tools `trace.gd`（基準軌跡）、tests `cases_layers.gd`（T13–T15）、dev `play-space.cmd`／`play-sea.cmd`。
 
 一列一個**領域**、不是一列一個檔；檔案欄可用 glob。表大到難讀就按領域拆成 `common/code-map/` 資料夾＋一個 index（照 [STRUCTURE](../../STRUCTURE.md) 四級成長軌跡）。
 

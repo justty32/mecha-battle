@@ -47,6 +47,12 @@ func _scene(units: Array, buildings: Array = []) -> Dictionary:
 
 
 func _movement_case(ctx: Dictionary) -> String:
+	if Layers.valid_alts([1.0, 4.0], 4, 1.0, 5.0) != [1.0, 4.0]:
+		return "有效自訂高度未通過"
+	if Layers.valid_alts([1.0, 6.0], 4, 1.0, 5.0) != [1.0]:
+		return "超出高度上限未回退"
+	if Layers.valid_alts([0.0, 3.0], 4) != [0.0, 3.0]:
+		return "預設高度驗證結果改變"
 	var walls: Array = []
 	for y in range(8):
 		walls.append({"kind": "wall", "cell": Vector2i(5, y), "team": -1})

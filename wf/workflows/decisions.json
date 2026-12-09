@@ -116,6 +116,12 @@
    "decision": "z 軸 5 題（層數層高、跨層互射、升降處、升降方式耗時、T13–T15 案例）照現行預設不改；另「每張地圖的 z 軸上下限要預留接口」由另一條線 2026-12-09 做；commit 的 author／committer 統一 justty32、Co-Authored-By 可留（歷史 commit 本來就都是 justty32，無需改寫）；~/.codex 在 codex 執行時有檔案變動，使用者接受",
    "source": "使用者 2026-12-09 回覆 WAIT_USER",
    "premise": "z 軸現行契約與 data/ 值不變；改寫歷史需另行授權"
+  },
+  {
+   "date": "2026-12-09",
+   "decision": "z 軸上下限按地圖預留接口：scenario（或環境經 scenario_layers 帶入）可選填 z_min、z_max、max_layers，sim_world.create 讀入 cfg.z_min／cfg.z_max 並傳給 Layers.valid_alts；不帶＝現行（底層 0.0、無上限、層數上限 defs.layers.max_count）",
+   "source": "使用者 2026-12-09 交辦（另一條線做接口）",
+   "premise": "現行環境都不帶這三鍵；max_layers 只能收緊、不能超過 defs.layers.max_count"
   }
  ]
 }

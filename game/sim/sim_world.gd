@@ -38,7 +38,17 @@ static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary)
 	world.cfg.merge(switches.duplicate(true), true)
 	world.dt = 1.0 / float(world.cfg.tick_hz)
 	world.cfg.env = scenario.get("env", "ground")
-	world.cfg.layer_alts = Layers.valid_alts(scenario.get("layer_alts"), world.cfg.layers.max_count)
+	var z_min_value: Variant = scenario.get("z_min", 0.0)
+	var z_min: float = float(z_min_value) if typeof(z_min_value) == TYPE_INT or typeof(z_min_value) == TYPE_FLOAT else 0.0
+	var z_max_value: Variant = scenario.get("z_max", INF)
+	var z_max: float = float(z_max_value) if typeof(z_max_value) == TYPE_INT or typeof(z_max_value) == TYPE_FLOAT else INF
+	var max_layers: int = world.cfg.layers.max_count
+	var max_layers_value: Variant = scenario.get("max_layers", max_layers)
+	if typeof(max_layers_value) == TYPE_INT and max_layers_value >= 1 and max_layers_value <= max_layers:
+		max_layers = int(max_layers_value)
+	world.cfg.z_min = z_min
+	world.cfg.z_max = z_max
+	world.cfg.layer_alts = Layers.valid_alts(scenario.get("layer_alts"), max_layers, z_min, z_max)
 	world.cfg.layers.shift_ticks = maxi(1, roundi(world.cfg.layers.shift_s * world.cfg.tick_hz))
 	# 保留秒制原值，另外提供規則直接使用的整數 tick 欄位。
 	for weapon in world.cfg.weapons.values():

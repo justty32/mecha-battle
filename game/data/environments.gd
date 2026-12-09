@@ -1,6 +1,7 @@
 extends RefCounted
 ## 戰場環境定義；場景用 scenario.env（缺省 ground）指定，env3d.gd 負責套用。
 ## layer_alts：各層高度（格，遞增）；長度＝層數，1 層＝現行單層。
+## z_min／z_max／max_layers：場景可選的高度下限、上限與層數上限。
 
 
 static func data() -> Dictionary:

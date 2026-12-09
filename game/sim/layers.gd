@@ -6,21 +6,21 @@ static func count(cfg: Dictionary) -> int:
 	return cfg.get("layer_alts", [0.0]).size()
 
 
-static func valid_alts(raw: Variant, max_count: int) -> Array:
+static func valid_alts(raw: Variant, max_count: int, z_min: float = 0.0, z_max: float = INF) -> Array:
 	if not raw is Array or raw.is_empty() or raw.size() > max_count:
-		return [0.0]
+		return [z_min]
 	var alts: Array = []
 	for value in raw:
 		if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
-			return [0.0]
+			return [z_min]
 		var altitude: float = float(value)
-		if not is_finite(altitude):
-			return [0.0]
+		if not is_finite(altitude) or altitude > z_max:
+			return [z_min]
 		if alts.is_empty():
-			if altitude != 0.0:
-				return [0.0]
+			if altitude != z_min:
+				return [z_min]
 		elif altitude <= float(alts.back()):
-			return [0.0]
+			return [z_min]
 		alts.append(altitude)
 	return alts
 

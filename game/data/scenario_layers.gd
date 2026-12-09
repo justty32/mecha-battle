@@ -24,7 +24,7 @@ static func data(env: String = "space") -> Dictionary:
 		for x in range(RING_MIN.x, RING_MAX.x + 1):
 			if x == RING_MIN.x or x == RING_MAX.x or y == RING_MIN.y or y == RING_MAX.y:
 				buildings.append({"kind": "wall", "cell": Vector2i(x, y), "team": -1})
-	return {
+	var result: Dictionary = {
 		"env": env,
 		"layer_alts": envs[env].layer_alts.duplicate(),
 		"units": [
@@ -48,3 +48,7 @@ static func data(env: String = "space") -> Dictionary:
 			{"pos": Vector2(24.0, 26.0), "radius": 2.0},
 		],
 	}
+	for key: String in ["z_min", "z_max", "max_layers"]:
+		if envs[env].has(key):
+			result[key] = envs[env][key]
+	return result
