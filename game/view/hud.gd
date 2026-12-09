@@ -47,7 +47,7 @@ static func lines(current_world, current_clock, proj, selection) -> PackedString
 	out.append("X STOP R RESET F1 DEBUG")
 	if proj.get("yaw") != null:
 		out.append("F2 PRESET F3 FADE [/] TILT")
-		out.append("HOME CAMERA RESET")
+		out.append("Q/E ROTATE HOME RESET")
 	else:
 		out.append("F2 VIEW F3 OUTLINE [/] ANGLE")
 	if multilayer:

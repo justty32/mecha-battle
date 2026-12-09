@@ -1,6 +1,7 @@
 extends RefCounted
 ## 組件化機體外型（正規化座標：整體包圍盒底 y=0、頂 y=1，水平 |x|、|z| <= 1，前方 +X）。
 ## 根節點再縮放 (radius, height, radius)。武器依 unit.weapons 順序掛到 mount_order。
+## voxel_sample 為 voxel 範例（格式見 view3d art spec），目前無消費者（voxel_mesh.gd 為選配、未做）。
 
 
 static func data() -> Dictionary:
@@ -43,4 +44,6 @@ static func data() -> Dictionary:
 			"cannon": {"mesh": {"type": "cyl", "radius": 0.12, "length": 1.3}, "pos": [0.5, 0.0, 0.0], "tint": "dark"},
 			"melee": {"mesh": {"type": "prism", "size": [0.7, 0.08, 0.25]}, "pos": [0.3, 0.0, 0.0], "tint": "light"},
 		},
+		"voxel_sample": {"type": "voxel", "cell": 0.125, "palette": {"a": "team", "b": "dark"},
+			"layers": [["aa", "aa"], ["b.", ".."]]},
 	}
