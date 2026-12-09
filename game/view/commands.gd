@@ -1,6 +1,6 @@
 extends RefCounted
 ## 下令邏輯（2D、3D 共用）：可控判定、分組、暫停把關與送出。game/view* 只有本檔呼叫 world.submit。
-## 自 input_controller.gd 純搬移；main 參數保留給呼叫端一致，目前未用。
+## 供 2D、3D 共用下令與速度切換；main 參數保留給呼叫端一致，目前未用。
 
 
 static func is_controllable(world, _main, unit) -> bool:
@@ -77,3 +77,9 @@ static func remove_at_cell(world, _main, clock, cell: Vector2i) -> void:
 
 static func stop(world, main, clock, ids: Array) -> void:
 	submit(world, clock, {"type": "STOP", "unit_ids": controllable_ids(world, main, ids)})
+
+
+static func step_speed(world, clock, direction: int) -> void:
+	var speeds: Array = world.cfg.speeds
+	var index: int = speeds.find(clock.speed)
+	clock.speed = speeds[clampi(index + direction, 0, speeds.size() - 1)]

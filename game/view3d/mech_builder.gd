@@ -113,10 +113,7 @@ static func _attach(parent: Node3D, entry: Dictionary, team: int, d3: Dictionary
 
 static func _color(tint: String, team: int, d3: Dictionary) -> Color:
 	var colors: Dictionary = d3["colors"]
-	var teams: Array = colors["team"]
-	var color: Color = colors.get("neutral", Color.WHITE)
-	if team >= 0 and team < teams.size():
-		color = teams[team]
+	var color: Color = Mats.team_color(team, d3)
 	var factor: float = 1.0
 	if tint == "dark":
 		factor = float(colors["dark_k"])

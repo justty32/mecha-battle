@@ -72,8 +72,8 @@ func _key(code: int) -> void:
 		"step":
 			clock.paused = true
 			clock.step_requests += 1
-		"slower": _speed(-1)
-		"faster": _speed(1)
+		"slower": Cmds.step_speed(world, clock, -1)
+		"faster": Cmds.step_speed(world, clock, 1)
 		"debug": world_view.show_debug = not world_view.show_debug
 		"occluded": world_view.show_occluded = not world_view.show_occluded
 		"preset": world_view.proj.set_preset(world_view.proj.preset_index + 1)
@@ -93,12 +93,6 @@ func _key(code: int) -> void:
 			_dragging = false
 			world_view.box_rect = Rect2()
 			world_view.placement = {}
-
-
-func _speed(direction: int) -> void:
-	var speeds: Array = world.cfg.speeds
-	var index: int = speeds.find(clock.speed)
-	clock.speed = speeds[clampi(index + direction, 0, speeds.size() - 1)]
 
 
 func _button(event: InputEventMouseButton) -> void:

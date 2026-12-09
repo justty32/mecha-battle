@@ -6,6 +6,12 @@ static var _materials: Dictionary = {}
 static var _warned: Dictionary = {}
 
 
+static func team_color(team: int, d3: Dictionary) -> Color:
+	var colors: Dictionary = d3["colors"]
+	var teams: Array = colors["team"]
+	return teams[team] if team >= 0 and team < teams.size() else colors.get("neutral", Color.WHITE)
+
+
 static func mesh(def: Dictionary) -> Mesh:
 	var kind: String = str(def.get("type", "box"))
 	if kind not in ["box", "cyl", "prism", "torus", "plane"]:

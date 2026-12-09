@@ -11,7 +11,7 @@
 | data | `game/data/*.gd` | 數值 defs、開關、場景；3D 的鏡頭色彩、機體外型、環境 | T3–T15 |
 | sim | `game/sim/*.gd` | 純資料世界：格、尋路、移動避讓、戰鬥、命令、勝負、敵 AI | `tests/cases_sim.gd`（T3–T8）|
 | app | `game/app/*.gd`、`game/main.tscn` | 固定步長時鐘、主場景組裝、2D／3D 切換、冒煙、開關切換 | T6、T1、冒煙 |
-| view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端、共用下令（`commands.gd`）| T2、快照 |
+| view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端、共用下令與速度切換（`commands.gd`）| T2、快照 |
 | view3d | `game/view3d/*.gd` | 3D 鏡頭點選、網格、場景對帳、輸入 | T9–T12、冒煙 |
 | tests | `game/tests/*.gd` | headless 執行器與案例（含 `view3d` scope）| — |
 | tools | `game/tools/*.gd` | 2D 快照；3D 截圖骨架；基準軌跡 | `dev/snapshot*.ps1` |

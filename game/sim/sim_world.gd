@@ -32,6 +32,10 @@ var point_hold_team: int = -1
 var point_hold_ticks: int = 0
 
 
+static func _ticks(seconds: float, tick_hz: int) -> int:
+	return maxi(1, roundi(seconds * tick_hz))
+
+
 static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary):
 	var world = new()
 	world.cfg = defs.duplicate(true)
@@ -49,15 +53,15 @@ static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary)
 	world.cfg.z_min = z_min
 	world.cfg.z_max = z_max
 	world.cfg.layer_alts = Layers.valid_alts(scenario.get("layer_alts"), max_layers, z_min, z_max)
-	world.cfg.layers.shift_ticks = maxi(1, roundi(world.cfg.layers.shift_s * world.cfg.tick_hz))
+	world.cfg.layers.shift_ticks = _ticks(world.cfg.layers.shift_s, world.cfg.tick_hz)
 	# 保留秒制原值，另外提供規則直接使用的整數 tick 欄位。
 	for weapon in world.cfg.weapons.values():
-		weapon.cooldown_ticks = maxi(1, roundi(weapon.cooldown * world.cfg.tick_hz))
-	world.cfg.move.stuck_ticks = maxi(1, roundi(world.cfg.move.stuck_s * world.cfg.tick_hz))
-	world.cfg.move.repath_ticks = maxi(1, roundi(world.cfg.move.repath_s * world.cfg.tick_hz))
-	world.cfg.ai.think_ticks = maxi(1, roundi(world.cfg.ai.think_s * world.cfg.tick_hz))
-	world.cfg.points.capture_ticks = maxi(1, roundi(world.cfg.points.capture_s * world.cfg.tick_hz))
-	world.cfg.points.hold_win_ticks = maxi(1, roundi(world.cfg.points.hold_win_s * world.cfg.tick_hz))
+		weapon.cooldown_ticks = _ticks(weapon.cooldown, world.cfg.tick_hz)
+	world.cfg.move.stuck_ticks = _ticks(world.cfg.move.stuck_s, world.cfg.tick_hz)
+	world.cfg.move.repath_ticks = _ticks(world.cfg.move.repath_s, world.cfg.tick_hz)
+	world.cfg.ai.think_ticks = _ticks(world.cfg.ai.think_s, world.cfg.tick_hz)
+	world.cfg.points.capture_ticks = _ticks(world.cfg.points.capture_s, world.cfg.tick_hz)
+	world.cfg.points.hold_win_ticks = _ticks(world.cfg.points.hold_win_s, world.cfg.tick_hz)
 	for k in range(Layers.count(world.cfg)):
 		world.grids.append(Grid.new(world.cfg))
 		world.pathfinders.append(Pathfinder.new(world.grids[k]))

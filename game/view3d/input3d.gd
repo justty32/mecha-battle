@@ -85,8 +85,8 @@ func _key(code: int) -> void:
 		"step":
 			clock.paused = true
 			clock.step_requests += 1
-		"slower": _speed(-1)
-		"faster": _speed(1)
+		"slower": Cmds.step_speed(world, clock, -1)
+		"faster": Cmds.step_speed(world, clock, 1)
 		"debug": world_view.show_debug = not world_view.show_debug
 		"occluded": world_view.show_occluded = not world_view.show_occluded
 		"preset": world_view.proj.cycle_preset()
@@ -111,12 +111,6 @@ func _key(code: int) -> void:
 		"view_toggle":
 			# F4 由 Main 接手。
 			pass
-
-
-func _speed(direction: int) -> void:
-	var speeds: Array = world.cfg.speeds
-	var index: int = speeds.find(clock.speed)
-	clock.speed = speeds[clampi(index + direction, 0, speeds.size() - 1)]
 
 
 func _viewport_size() -> Vector2:

@@ -71,7 +71,7 @@ func sync_points(world: Variant, d3: Dictionary) -> void:
 		ring.mesh = Mats.mesh({"type": "torus", "inner_radius": 1.0 - width, "outer_radius": 1.0})
 		ring.scale = Vector3(radius, 1.0, radius)
 		ring.position.y = width * 0.5
-		ring.material_override = Mats.material(_team_color(int(point.get("owner")), d3), {"unshaded": true})
+		ring.material_override = Mats.material(Mats.team_color(int(point.get("owner")), d3), {"unshaded": true})
 		var disk: MeshInstance3D = root.get_node("Progress") as MeshInstance3D
 		var progress: float = clampf(float(point.get("progress")), 0.0, 1.0)
 		disk.visible = progress > 0.0
@@ -80,14 +80,8 @@ func sync_points(world: Variant, d3: Dictionary) -> void:
 		disk.mesh = Mats.mesh({"type": "cyl", "radius": 1.0, "length": 1.0})
 		disk.scale = Vector3(radius * progress, width, radius * progress)
 		disk.position.y = width * 0.5
-		disk.material_override = Mats.material(_team_color(_capturing_team(point, world), d3),
+		disk.material_override = Mats.material(Mats.team_color(_capturing_team(point, world), d3),
 			{"unshaded": true, "alpha": 0.5})
-
-
-static func _team_color(team: int, d3: Dictionary) -> Color:
-	var colors: Dictionary = d3["colors"]
-	var teams: Array = colors["team"]
-	return teams[team] if team >= 0 and team < teams.size() else colors["neutral"]
 
 
 static func _capturing_team(point: Variant, world: Variant) -> int:
