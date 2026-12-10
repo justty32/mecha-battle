@@ -2,6 +2,7 @@ extends CanvasLayer
 ## lines() 不依賴節點狀態，供遊戲 Label 與 headless 快照共同使用。
 
 const Switches = preload("res://data/switches.gd")
+const SquadsView = preload("res://view/squads_view.gd")
 
 var world
 var clock
@@ -21,8 +22,19 @@ static func lines(current_world, current_clock, proj, selection) -> PackedString
 		if not info.hotkey.is_empty():
 			out.append("%s %s %s" % [info.hotkey, key, _value(current_world.cfg[key])])
 	out.append("SELECTED %d" % selection.ids.size())
+	var group_of: Dictionary = {}
+	for group in SquadsView.groups(current_world, selection.ids):
+		for id in group.ids:
+			group_of[id] = group
+	var printed: Dictionary = {}
 	for id in selection.ids:
 		if not current_world.units_by_id.has(id):
+			continue
+		var group: Variant = group_of.get(id)
+		if group != null and group.ids.size() >= 2:
+			if not printed.has(group.squad):
+				printed[group.squad] = true
+				out.append(_squad_line(current_world, group))
 			continue
 		var u = current_world.units_by_id[id]
 		var weapons: PackedStringArray = []
@@ -53,6 +65,30 @@ static func lines(current_world, current_clock, proj, selection) -> PackedString
 	if multilayer:
 		out.append("PGUP/PGDN LAYER")
 	return out
+
+
+## 小隊摘要行：成員數、HP 合計、機種計數（依首次出現順序）。
+static func _squad_line(current_world, group: Dictionary) -> String:
+	var hp_sum: int = 0
+	var max_sum: int = 0
+	var count: int = 0
+	var kinds: Array = []
+	var kind_count: Dictionary = {}
+	for id in group.ids:
+		if not current_world.units_by_id.has(id):
+			continue
+		var u = current_world.units_by_id[id]
+		hp_sum += int(u.hp)
+		max_sum += int(u.max_hp)
+		count += 1
+		if not kind_count.has(u.kind):
+			kind_count[u.kind] = 0
+			kinds.append(u.kind)
+		kind_count[u.kind] += 1
+	var parts: PackedStringArray = []
+	for kind in kinds:
+		parts.append("%s%d" % [kind, kind_count[kind]])
+	return "SQ%d x%d HP%d/%d %s" % [group.squad, count, hp_sum, max_sum, " ".join(parts)]
 
 
 static func _value(value) -> String:

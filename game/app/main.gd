@@ -3,12 +3,13 @@ extends Node
 ## 每幀推進時鐘與世界、轉送事件。F4 釋放目前那套、建另一套（世界與時鐘不動，帶過已選 id）。
 ## 實驗開關值存在 _switches，切換時同步寫進 world.cfg；重開沿用目前開關值。
 ## 冒煙：--smoke-frames=N 跑 N 幀後印 SMOKE 行並結束；--smoke-toggle 在第 N/3、2N/3 幀各切一次 F4。
-## --scenario=space|sea 使用分層場景，重開沿用；有效時冒煙行尾附上場景與層數。
+## --scenario=space|sea 使用分層場景、--scenario=squads 使用小隊場景（單層），重開沿用；有效時冒煙行尾附上場景與層數。
 
 const Defs = preload("res://data/defs.gd")
 const Switches = preload("res://data/switches.gd")
 const Scenario = preload("res://data/scenario.gd")
 const ScenarioLayers = preload("res://data/scenario_layers.gd")
+const ScenarioSquads = preload("res://data/scenario_squads.gd")
 const SimWorld = preload("res://sim/sim_world.gd")
 const SimClock = preload("res://app/sim_clock.gd")
 const WorldView = preload("res://view/world_view.gd")
@@ -42,7 +43,7 @@ func _ready() -> void:
 			view_mode = "2d"
 		elif a.begins_with("--scenario="):
 			_scenario = a.trim_prefix("--scenario=")
-			if _scenario != "space" and _scenario != "sea":
+			if not _scenario in ["space", "sea", "squads"]:
 				if not scenario_warned:
 					push_warning("未知的 --scenario 值「%s」，使用預設場景。" % _scenario)
 					scenario_warned = true
@@ -62,6 +63,8 @@ func restart() -> void:
 	var defs: Dictionary = Defs.data()
 	if _scenario.is_empty():
 		world = SimWorld.create(defs, _switches, Scenario.data())
+	elif _scenario == "squads":
+		world = SimWorld.create(defs, _switches, ScenarioSquads.data())
 	else:
 		world = SimWorld.create(defs, _switches, ScenarioLayers.data(_scenario))
 	clock = SimClock.create(defs)

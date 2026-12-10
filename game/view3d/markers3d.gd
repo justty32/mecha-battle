@@ -3,6 +3,7 @@ extends Node3D
 
 const Mats = preload("res://view3d/materials3d.gd")
 const Coords3 = preload("res://view3d/coords3d.gd")
+const SquadsView = preload("res://view/squads_view.gd")
 
 var _pool: Array[MeshInstance3D] = []
 var _used: int = 0
@@ -48,6 +49,9 @@ func sync_now(world: Variant, selection: Variant, placement: Dictionary,
 		_segment(tracer["start3"], tracer["end3"], colors["tracer"], false)
 	if not placement.is_empty():
 		_preview(world, placement)
+	for group in SquadsView.groups(world, selection.ids):
+		if group["ids"].size() >= 2:
+			_squad_ring(world, group["ids"], alpha, colors["squad"])
 	for index in range(_used, _pool.size()):
 		_pool[index].visible = false
 
@@ -74,6 +78,27 @@ func _ring(point: Vector2, radius: float, color: Color) -> void:
 	var mesh: Mesh = Mats.mesh({"type": "torus", "inner_radius": 1.0 - width, "outer_radius": 1.0})
 	_instance(mesh, color, Transform3D(Basis.from_scale(Vector3(radius, 1.0, radius)),
 		Coords3.to_world(point, _lift + width * 0.5)))
+
+
+## 隊環：圓心＝存活成員平均位置，半徑＝涵蓋最外成員選取環再外擴 squad_pad。
+func _squad_ring(world: Variant, ids: Array, alpha: float, color: Color) -> void:
+	var members: Array = []
+	for id in ids:
+		var u: Variant = world.units_by_id.get(id)
+		if u != null and u.get("alive"):
+			members.append(u)
+	if members.size() < 2:
+		return
+	var center: Vector2 = Vector2.ZERO
+	for u in members:
+		center += Coords3.unit_pos(u, alpha)
+	center /= float(members.size())
+	var radius: float = 0.0
+	for u in members:
+		var reach: float = center.distance_to(Coords3.unit_pos(u, alpha)) \
+			+ float(u.get("radius")) * float(_d3["pick"]["fallback_k"])
+		radius = maxf(radius, reach)
+	_ring(center, radius + float(_d3["squad_pad"]), color)
 
 
 func _disk(point: Vector2, radius: float, color: Color) -> void:

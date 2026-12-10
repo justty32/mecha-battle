@@ -7,6 +7,7 @@ const Hud = preload("res://view/hud.gd")
 const Cmds = preload("res://view/commands.gd")
 const Pick3 = preload("res://view3d/pick3d.gd")
 const D3 = preload("res://data/defs3d.gd")
+const SquadsView = preload("res://view/squads_view.gd")
 
 var main: Variant
 var clock: Variant
@@ -180,7 +181,7 @@ func _finish_selection(additive: bool) -> void:
 		var id: int = Pick3.unit_at(_ray(), world.units, alpha, _d3)
 		if id >= 0:
 			hits.append(id)
-	world_view.selection.choose(Cmds.controllable_ids(world, main, hits), additive)
+	world_view.selection.choose(Cmds.controllable_ids(world, main, SquadsView.expand(world, hits)), additive)
 
 
 func _order() -> void:

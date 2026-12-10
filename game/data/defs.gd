@@ -40,6 +40,7 @@ static func data() -> Dictionary:
 			"repath_s": 0.5,
 			"repath_target_move": 1.0,
 			"formation_spacing": 1.0,
+			"squad_gap": 1.0,  # 小隊方塊之間額外空隙（格）
 			"segment_sample": 0.25,
 			"max_radius": 0.45,
 		},

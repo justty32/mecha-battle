@@ -5,6 +5,7 @@ const Selection = preload("res://view/selection.gd")
 const DrawList = preload("res://view/draw_list.gd")
 const Hud = preload("res://view/hud.gd")
 const Cmds = preload("res://view/commands.gd")
+const SquadsView = preload("res://view/squads_view.gd")
 
 var clock
 var main
@@ -140,6 +141,7 @@ func _finish_selection(additive: bool) -> void:
 		var id: int = Selection.hit(world.units, _mouse, world_view.proj, alpha)
 		if id != -1:
 			hits.append(id)
+	hits = SquadsView.expand(world, hits)
 	hits = hits.filter(func(id): return Cmds.is_controllable(world, main, world.units_by_id[id]))
 	world_view.selection.choose(hits, additive)
 	world_view.box_rect = Rect2()

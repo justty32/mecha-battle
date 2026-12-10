@@ -31,6 +31,8 @@ var path_epoch: int = -1
 var goal: Vector2
 var last_target_pos: Vector2
 var last_repath_tick: int = -1
+## 所屬小隊 id：SimWorld.create 建完單位後填寫；0＝未編隊。
+var squad_id: int = 0
 
 
 func _init(number: int, spawn: Dictionary, cfg: Dictionary) -> void:

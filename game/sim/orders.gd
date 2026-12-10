@@ -3,6 +3,7 @@ extends RefCounted
 
 const Movement = preload("res://sim/movement.gd")
 const Layers = preload("res://sim/layers.gd")
+const Squads = preload("res://sim/squads.gd")
 const MOVE: String = "MOVE"
 const ATTACK: String = "ATTACK"
 const STOP: String = "STOP"
@@ -64,7 +65,7 @@ static func _units_order(world, order: Dictionary) -> bool:
 		var slot_layer: int = selected[0].layer_to
 		for unit in selected:
 			slot_layer = mini(slot_layer, unit.layer_to)
-		slots = Movement.assign_slots(world, selected, order.pos, order.get("layer", slot_layer))
+		slots = Squads.assign(world, selected, order.pos, order.get("layer", slot_layer))
 		if slots.size() != selected.size():
 			return false
 	elif order.type == LAYER:

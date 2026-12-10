@@ -34,10 +34,12 @@ static func data() -> Dictionary:
 			"hp_bg": Color(0.0, 0.0, 0.0, 0.6),
 			"hp_fg": Color(0.3, 0.95, 0.3),
 			"box": Color(1.0, 1.0, 1.0, 0.8),
+			"squad": Color(1.0, 1.0, 1.0, 0.35),
 		},
 		"pick": {"drag_px": 6.0, "fallback_k": 1.5},
 		"facing_rate": 10.0,  # lerp_angle 每秒係數
 		"hp_bar": {"w": 28.0, "h": 4.0, "dy": 6.0},
 		"tracer_w": 0.05,
 		"alt_tick": 1.0,  # 垂線刻度間距（格）
+		"squad_pad": 0.3,  # 隊環比最外成員選取環再外擴（格）
 	}

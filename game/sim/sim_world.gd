@@ -10,6 +10,7 @@ const Combat = preload("res://sim/combat.gd")
 const Objectives = preload("res://sim/objectives.gd")
 const EnemyAI = preload("res://sim/enemy_ai.gd")
 const Layers = preload("res://sim/layers.gd")
+const Squads = preload("res://sim/squads.gd")
 
 var cfg: Dictionary = {}
 var tick: int = 0
@@ -30,6 +31,9 @@ var next_building_id: int = 1
 var contacted_enemies: Dictionary = {}
 var point_hold_team: int = -1
 var point_hold_ticks: int = 0
+## 小隊查表：squad_id → 存活成員 id（升序）；只查表，不拿來決定迭代順序。
+var squads: Dictionary = {}
+var next_squad_id: int = 1
 
 
 static func _ticks(seconds: float, tick_hz: int) -> int:
@@ -67,10 +71,12 @@ static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary)
 		world.pathfinders.append(Pathfinder.new(world.grids[k]))
 	world.grid = world.grids[0]
 	world.pathfinder = world.pathfinders[0]
+	var squad_keys: Dictionary = {}
 	for spawn in scenario.get("units", []):
 		var unit = Unit.new(world.units.size() + 1, spawn, world.cfg)
 		world.units.append(unit)
 		world.units_by_id[unit.id] = unit
+		Squads.enroll(world, unit, spawn.get("squad"), squad_keys)
 	for building in scenario.get("buildings", []):
 		world.add_building(building.kind, building.cell, building.team)
 	for point in scenario.get("points", []):
@@ -98,6 +104,7 @@ func step() -> void:
 			survivors.append(unit)
 		else:
 			units_by_id.erase(unit.id)
+			Squads.bury(self, unit)
 	units = survivors
 	for unit in units:
 		if unit.target_id != 0 and not units_by_id.has(unit.target_id):
@@ -148,7 +155,7 @@ func digest() -> int:
 			unit.suppression, unit.alive, unit.stuck_ticks, unit.stuck_distance,
 			unit.stuck_retries, unit.path_epoch, unit.goal, unit.last_target_pos,
 			unit.last_repath_tick, unit.layer, unit.layer_to, unit.shift_left,
-			unit.alt, unit.prev_alt])
+			unit.alt, unit.prev_alt, unit.squad_id])
 	var cells: Array = []
 	for k in range(grids.size()):
 		var layer_cells: Array = []
@@ -160,4 +167,4 @@ func digest() -> int:
 		cells.append(layer_cells)
 	return hash([cfg, tick, dt, unit_state, buildings, points, winner,
 		order_log, path_epoch, events, next_building_id, cells,
-		contacted_enemies, point_hold_team, point_hold_ticks])
+		contacted_enemies, point_hold_team, point_hold_ticks, squads, next_squad_id])
