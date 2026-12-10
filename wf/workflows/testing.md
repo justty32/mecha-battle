@@ -17,7 +17,7 @@
 | 驗證 | 指令 | 誰跑 |
 |------|------|------|
 | 快速驗證（改完必跑）| `pwsh -NoProfile -File dev/verify.ps1 -Scope sim`（或 `-Scope view`／`view3d`）| agent |
-| 完整驗證（commit 前）| `pwsh -NoProfile -File dev/verify.ps1`（T1–T15＋破壞跑，末行 `VERIFY OK`）| agent |
+| 完整驗證（commit 前）| `pwsh -NoProfile -File dev/verify.ps1`（T1–T17＋破壞跑，末行 `VERIFY OK`）| agent |
 | headless 冒煙（動 main／view3d 後）| 見表下 | agent |
 | 基準軌跡（動 sim 後）| 見表下 | agent |
 | lint / 硬規則 | `Get-ChildItem game/sim/*.gd, game/app/sim_clock.gd \| Select-String -CaseSensitive -Pattern '\b(Node\|Input\|DisplayServer\|get_tree\|randf\|randi\|class_name)\b\|Time\.\|OS\.\|res://view/'` 無輸出 | agent |
@@ -27,6 +27,8 @@
 - **headless 冒煙**：`pwsh -NoProfile -File dev/godot.ps1 --headless --path game -- --smoke-frames=120`，另各跑一次加 `--smoke-toggle`、`--view=2d`、`--scenario=space`、`--scenario=sea --view=2d`（後兩次行尾須有 `scenario=<值> layers=2`）；要印 `SMOKE OK`、log 無 `SCRIPT ERROR`／`ERROR:`。PowerShell 內呼叫要自己加逾時（卡住被殺會留 `.local/locks/godot.lock`）。
 - **基準軌跡**（單層行為不變）：`pwsh -NoProfile -File dev/godot.ps1 --headless --path game --script res://tools/trace.gd -- --out <repo 絕對路徑>/.local/tmp/<線>/trace.txt`，末行 `TRACE OK ticks=1800`；與 `.local/tmp/Z0/trace-before.txt` 用 `(Get-FileHash A).Hash -eq (Get-FileHash B).Hash` 比須 `True`；基準不得重錄。
 - **3D 截圖**：`dev/snapshot3d.ps1 -Method window|movie|wsl` 需使用者授權開視窗，授權前印 `NOT AUTHORIZED` exit 2；`-Method wire` 未做（exit 3）。T9–T12＝3D 座標鏡頭、點選、機體網格、場景對帳。
+
+小隊場景冒煙：上面冒煙另加 `--scenario=squads` 與 `--scenario=squads --view=2d` 各一次，須 `units=18`、行尾 `scenario=squads layers=1`。
 
 「誰跑」只有兩種值：**agent**（本機跑得動）、**使用者 → WAIT_USER**（要實機、外部服務、帳號、付費、目視）。判不準就當後者。
 

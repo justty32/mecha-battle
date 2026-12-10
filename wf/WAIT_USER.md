@@ -12,8 +12,8 @@
 
 | 類別 | open | 清單 |
 |------|------|------|
-| 畫面與手感驗收 | 3 | [wait-user/visual](wait-user/visual.md) |
-| 玩法設計決定 | 0 | [wait-user/planning](wait-user/planning.md) |
+| 畫面與手感驗收 | 4 | [wait-user/visual](wait-user/visual.md) |
+| 玩法設計決定 | 4 | [wait-user/planning](wait-user/planning.md) |
 
 - [dev-env] 請確認工作假設（Godot 4.7.2、GDScript、分支 main、commit 身分 justty32、codex 代別）——文件已照預設填 → 有異議我改 dev-env／user
 - [planning] 請確認 3D 畫面驗收方式：是否允許 agent 開視窗截圖（你的傾向，尚未正式授權）與時機（例如只在你不在電腦前時）；是否要試「不搶畫面的出圖方式」——選項與代價見 [view3d verify spec](workflows/planning/specs/2026-12-08-view3d-verify.md) → 選定後細化段據此寫 3D 驗收

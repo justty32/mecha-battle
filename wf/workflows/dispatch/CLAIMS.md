@@ -18,7 +18,7 @@
 
 ## 歷史（收線後移來，附完成證據）
 
-已抽到 [CLAIMS-history.json](CLAIMS-history.json)（16 列，依收線先後；收線時追加一列）。
+已抽到 [CLAIMS-history.json](CLAIMS-history.json)（17 列，依收線先後；收線時追加一列）。
 
 欄位說明：
 

@@ -134,6 +134,12 @@
    "decision": "codex 暫停、回 Claude 派線：寫碼由 Claude opus 帶 sonnet；原嫁接 codex（luna）的位置改由 sonnet 擔任，opus 位置由 Claude opus 擔任；luna 用法說明保留供恢復參考，使用者說恢復前不啟用",
    "source": "使用者 2026-12-10（GPT 訂閱已取消，「乖乖用我們自己的 sonnet 等」）",
    "premise": "GPT 訂閱取消；使用者說恢復 codex 就重看（取代同日「接受 luna」一列的現行效力）"
+  },
+  {
+   "date": "2026-12-10",
+   "decision": "小隊單位第一版：小隊＝Unit.squad_id 標籤＋SimWorld.squads 查表，scenario 選填 units[].squad（缺省自成一隊）；選取存機甲 id、點一台由 view 展開成整隊，sim 不加指令型別；Squads.assign 只在多隊且有多台隊時走方塊陣形，否則等同 assign_slots；戰鬥、敵 AI、勝負不改；預設場景不改、trace 基準不重錄，多台小隊另開 --scenario=squads；暫停中下令維持現行開關。U1–U4 照保守預設、待使用者定（wait-user/planning）",
+   "source": "SQ 派線：fable 設計、opus 細化（非使用者原話）；使用者 2026-12-10 交辦「單位做成小隊、可只有一台；暫停可下令保持」",
+   "premise": "預設場景每台一隊；trace.gd 不呼叫 digest()；使用者答 U1–U4 後重看"
   }
  ]
 }

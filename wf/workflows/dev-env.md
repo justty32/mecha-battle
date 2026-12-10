@@ -26,7 +26,7 @@
 | 安裝依賴 | 無 | 只需專案根的 Godot 4.7.2 執行檔與 `pwsh` |
 | build / 匯出 | 未設（原型不匯出）| |
 | 跑起來（使用者）| 雙擊 `dev\play.cmd` | 開遊戲視窗；agent 不得執行 |
-| 分層場景（使用者）| 雙擊 `dev\play-space.cmd`（宇宙）／`dev\play-sea.cmd`（海底）| 即 `play.cmd` 加 `-- --scenario=space\|sea`（`main.gd` 認此旗標，R 重開沿用；不帶＝預設場景）；agent 不得執行 |
+| 分層／小隊場景（使用者）| 雙擊 `dev\play-space.cmd`（宇宙）／`play-sea.cmd`（海底）／`play-squads.cmd`（小隊）| 即 `play.cmd` 加 `-- --scenario=space\|sea\|squads`（R 重開沿用；不帶＝預設場景）；agent 不得執行 |
 | 編輯器（使用者）| 雙擊 `dev\editor.cmd` | agent 不得執行 |
 | agent 跑 Godot | `pwsh -NoProfile -File dev/godot.ps1 <Godot 引數>` | 一律經此包裝（行程鎖＋環境重導向），只准 headless；PowerShell 內用 `pwsh -File` 呼叫，勿用 `&`（會吃掉 `--`）|
 | 快照 | `pwsh -NoProfile -File dev/snapshot.ps1 -Source sim` | 輸出 `.local/snapshots/` |

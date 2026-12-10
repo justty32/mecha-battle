@@ -87,6 +87,11 @@
    "lane": "biglist 條列走資料檔（12-09 11:23，opus 領導）",
    "evidence": "24 個超標區塊抽成 21 個 wf-table/1 資料檔、逐字還原核對全 OK；`bash dev/wf-lint.sh --strict` 六項 0、VERIFY OK",
    "closed": "2026-12-09 11:28"
+  },
+  {
+   "lane": "SQ 小隊單位（12-10 10:47，opus 帶隊；sonnet 研究／實作 S1、S2b、S2a、S3 依序，fable 設計）",
+   "evidence": "VERIFY OK（T1–T17）、trace-S3 與 Z0 基準 hash 相同、預設冒煙 5/5 與 squads 冒煙 OK、雙向驗證 T16／T17 會變紅；證據 .local/tmp/SQ/",
+   "closed": "2026-12-10"
   }
  ]
 }

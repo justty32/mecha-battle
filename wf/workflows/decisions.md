@@ -13,7 +13,7 @@
 
 ## 記錄
 
-已抽到 [decisions.json](decisions.json)（21 列，依日期由舊到新；新決定用資料檔工具追加在最後）。
+已抽到 [decisions.json](decisions.json)（22 列，依日期由舊到新；新決定用資料檔工具追加在最後）。
 
 欄位說明：
 

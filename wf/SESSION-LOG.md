@@ -11,7 +11,7 @@
 
 ## 最新進度
 
-- [續行點] 2026-12-09 完成三件：WAIT_USER 玩法題結案與派線流程記錄（612a33b）、z 軸上下限接口（0e6c586）、code base 重複碼收斂（a5a0a2f，VERIFY OK、基準軌跡逐位元相同）；下一步＝小隊單位走正規派線；codex 暫停（訂閱取消，使用者 2026-12-10），寫碼走 Claude opus 帶 sonnet；wf 文件檢查一律 `bash dev/wf-lint.sh --strict`
+- [續行點] 2026-12-10 小隊單位第一版完成（正規派線 sonnet 研究→opus 簡報→fable 設計→opus 工作單→sonnet 實作 S1→S2b→S2a→S3；產物與驗收證據在 `.local/tmp/SQ/`，log.md 有各階段模型）；VERIFY OK、基準軌跡逐位元相同、冒煙 5/5；下一步＝等使用者目視（[visual](wait-user/visual.md)）與 U1–U4（[wait-user/planning](wait-user/planning.md)），選做就排 S4；codex 暫停，寫碼走 Claude opus 帶 sonnet；wf 文件檢查一律 `bash dev/wf-lint.sh --strict`
 - [planning] 未做小項：space／sea 配色與參考平面仍是佔位值（使用者目視回報 OK，未另定值）；`mech_parts` 的 `voxel_sample` 無消費者（選配 `view3d/voxel_mesh.gd` 未做）；`dev/snapshot3d.ps1 -Method wire`（D4 線框快照）未做 → 使用者要做再排線
 
 ## 各工作流 session-log
