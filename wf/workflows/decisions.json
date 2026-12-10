@@ -122,6 +122,12 @@
    "decision": "z 軸上下限按地圖預留接口：scenario（或環境經 scenario_layers 帶入）可選填 z_min、z_max、max_layers，sim_world.create 讀入 cfg.z_min／cfg.z_max 並傳給 Layers.valid_alts；不帶＝現行（底層 0.0、無上限、層數上限 defs.layers.max_count）",
    "source": "使用者 2026-12-09 交辦（另一條線做接口）",
    "premise": "現行環境都不帶這三鍵；max_layers 只能收緊、不能超過 defs.layers.max_count"
+  },
+  {
+   "date": "2026-12-10",
+   "decision": "codex 寫碼主力接受 gpt-6-luna：一律 -m gpt-6-luna，仍要設 goal、少寫少跑測試；派線流程中原本嫁接 astra／sol 的位置改由 luna 擔任，需要 Opus 等級判斷的仍由 Claude Opus 負責",
+   "source": "使用者 2026-12-10 決定（「接受 luna」）",
+   "premise": "此 ChatGPT 帳號仍不支援 gpt-6-astra／sol／gpt-6.2-astra／sol（實測報 not supported when using Codex with a ChatGPT account）；帳號方案變了就重看"
   }
  ]
 }

@@ -17,4 +17,3 @@
 
 - [dev-env] 請確認工作假設（Godot 4.7.2、GDScript、分支 main、commit 身分 justty32、codex 代別）——文件已照預設填 → 有異議我改 dev-env／user
 - [planning] 請確認 3D 畫面驗收方式：是否允許 agent 開視窗截圖（你的傾向，尚未正式授權）與時機（例如只在你不在電腦前時）；是否要試「不搶畫面的出圖方式」——選項與代價見 [view3d verify spec](workflows/planning/specs/2026-12-08-view3d-verify.md) → 選定後細化段據此寫 3D 驗收
-- [dev-env] codex 在此 ChatGPT 帳號只能用 gpt-6-luna（astra／sol 報不支援），要換方案或接受 luna 當寫碼主力？→ 定了我改 team-model／plans
