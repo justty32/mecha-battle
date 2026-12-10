@@ -128,6 +128,12 @@
    "decision": "codex 寫碼主力接受 gpt-6-luna：一律 -m gpt-6-luna，仍要設 goal、少寫少跑測試；派線流程中原本嫁接 astra／sol 的位置改由 luna 擔任，需要 Opus 等級判斷的仍由 Claude Opus 負責",
    "source": "使用者 2026-12-10 決定（「接受 luna」）",
    "premise": "此 ChatGPT 帳號仍不支援 gpt-6-astra／sol／gpt-6.2-astra／sol（實測報 not supported when using Codex with a ChatGPT account）；帳號方案變了就重看"
+  },
+  {
+   "date": "2026-12-10",
+   "decision": "codex 暫停、回 Claude 派線：寫碼由 Claude opus 帶 sonnet；原嫁接 codex（luna）的位置改由 sonnet 擔任，opus 位置由 Claude opus 擔任；luna 用法說明保留供恢復參考，使用者說恢復前不啟用",
+   "source": "使用者 2026-12-10（GPT 訂閱已取消，「乖乖用我們自己的 sonnet 等」）",
+   "premise": "GPT 訂閱取消；使用者說恢復 codex 就重看（取代同日「接受 luna」一列的現行效力）"
   }
  ]
 }

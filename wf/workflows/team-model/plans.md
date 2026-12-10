@@ -23,4 +23,6 @@
 
 **codex CLI**：盡量用 PowerShell 呼叫；gpt-6-astra ≈ Opus、gpt-6-sol ≈ Sonnet，可嫁接替換對應層（程式碼盡量由 astra 寫）。**實測（2026-12-09）：astra／sol 在此 ChatGPT 帳號不可用（報 not supported when using Codex with a ChatGPT account），使用者 2026-12-10 確認：codex 一律用 `-m gpt-6-luna` 當寫碼主力，原本嫁接 astra／sol 的位置都由 luna 擔任；需要 Opus 等級判斷的仍由 Claude Opus 負責。**呼叫 astra／sol **一定要設 goal**（容易做到一半就停）；gpt 系愛寫、愛跑測試（可佔八成時間），交接書寫明**只寫／只跑必要的測試**。
 
+**暫停（2026-12-10）**：使用者的 GPT 訂閱已取消，codex 自 2026-12-10 起暫停，上段 luna 用法僅留供日後恢復參考；嫁接 codex 的位置改由 Claude sonnet 擔任、opus 改由 Claude opus 擔任（寫碼走 Claude opus 帶 sonnet），使用者說恢復前不啟用。
+
 環境邊界與 commit 規矩見 [user](../common/user.md)。

@@ -11,7 +11,7 @@
 
 ## 最新進度
 
-- [續行點] 2026-12-09 完成三件：WAIT_USER 玩法題結案與派線流程記錄（612a33b）、z 軸上下限接口（0e6c586）、code base 重複碼收斂（a5a0a2f，VERIFY OK、基準軌跡逐位元相同）；下一步＝小隊單位走正規派線；codex 寫碼一律用 gpt-6-luna（使用者 2026-12-10 確認，仍要設 goal、少測試）；wf 文件檢查一律 `bash dev/wf-lint.sh --strict`
+- [續行點] 2026-12-09 完成三件：WAIT_USER 玩法題結案與派線流程記錄（612a33b）、z 軸上下限接口（0e6c586）、code base 重複碼收斂（a5a0a2f，VERIFY OK、基準軌跡逐位元相同）；下一步＝小隊單位走正規派線；codex 暫停（訂閱取消，使用者 2026-12-10），寫碼走 Claude opus 帶 sonnet；wf 文件檢查一律 `bash dev/wf-lint.sh --strict`
 - [planning] 未做小項：space／sea 配色與參考平面仍是佔位值（使用者目視回報 OK，未另定值）；`mech_parts` 的 `voxel_sample` 無消費者（選配 `view3d/voxel_mesh.gd` 未做）；`dev/snapshot3d.ps1 -Method wire`（D4 線框快照）未做 → 使用者要做再排線
 
 ## 各工作流 session-log

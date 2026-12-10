@@ -51,6 +51,8 @@
 | C | Sonnet | 待細分 |
 | D | gpt-6-luna | 待細分；2026-12-09 實測寫碼首跑全綠 |
 
+> 註：gpt 系（astra／sol／luna）目前暫停（2026-12-10 訂閱取消），現行派線只用 Claude Fable／Opus／Sonnet，見 [plans](team-model/plans.md)。
+
 上表是預填的默認值（2026/09/25 的個人判斷，非實測基準）。
 
 ## 三、token 消耗速度
