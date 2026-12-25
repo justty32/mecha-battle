@@ -62,16 +62,5 @@ static func data() -> Dictionary:
 		"hp_bar": {"w": 28.0, "h": 4.0, "dy": 6.0},
 		"tracer_w": 0.05,
 		"alt_tick": 1.0,  # 垂線刻度間距（格）
-		# 靈能、狀態、區域、放招（2D、3D 共用，見 view/draw_powers.gd）；長度是格，招與狀態的顏色不在這裡。
-		"powers": {
-			"energy_h": 0.6, "energy_bg": Color(0.0, 0.0, 0.0, 0.6), "energy_fg": Color("35d0ff"),  # 高度＝血條的幾倍
-			"status_r": 1.75, "status_gap": 0.22, "status_w": 0.12,  # 第一圈＝機體半徑的幾倍（要在選取環外）
-			"ice": Color("e8fbff"), "ice_fill": 0.4, "ice_k": 1.2, "ice_w": 0.07,
-			"zone_fill": 0.3, "aim_fill": 0.18, "edge_w": 0.1, "label_px": 26, "aim_bad": Color("ff4a3a"),
-			"life_s": 0.35, "fade_steps": 6.0, "body_h": 0.5,
-			"beam_w": 0.3, "bolt_w": 0.15, "burst_r": 1.0, "wave_w": 0.3,
-			"jag": 0.3, "jag_per_cell": 2.0,
-			"puff": 0.3, "fizzle": Color("9a9a9a"),
-		},
 		"squad_pad": 0.3,  # 隊環比最外成員選取環再外擴（格）
 	}

@@ -6,6 +6,8 @@ const D3 = preload("res://data/defs3d.gd")
 const DrawList = preload("res://view/draw_list.gd")
 const Hud = preload("res://view/hud.gd")
 const Powers = preload("res://view/draw_powers.gd")
+const Feed = preload("res://view/power_feed.gd")
+const ZONE_LABEL_PX := 26
 
 var main: Variant
 var clock: Variant
@@ -58,10 +60,11 @@ func _draw_overlay() -> void:
 			_canvas.draw_rect(area, colors["hp_fg"])
 		for part in energy:
 			_canvas.draw_rect(part.area, part.color)
-	for zone in world.zones:
-		var spot: Dictionary = world_view.proj.project(Powers.zone_center(world.cfg, zone), viewport)
-		if spot["visible"]:
-			_zone_label(spot["pos"], Powers.zone_seconds(world.cfg, zone))
+	for item in Feed.ground(world, world_view.selection, main, alpha):
+		if item.kind == "zone":
+			var spot: Dictionary = world_view.proj.project(item.at, viewport)
+			if spot["visible"]:
+				_zone_label(spot["pos"], str(ceili(item.left)))
 	var box: Rect2 = world_view.box_rect
 	if box.has_area():
 		_canvas.draw_rect(box.abs(), colors["box"], false)
@@ -76,7 +79,7 @@ func _draw_overlay() -> void:
 
 func _zone_label(center: Vector2, label: String) -> void:
 	var font: Font = ThemeDB.fallback_font
-	var size: int = int(_d3["powers"]["label_px"])
+	var size: int = ZONE_LABEL_PX
 	var at: Vector2 = center + Vector2(-0.5 * font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x, 0.35 * size)
 	_canvas.draw_string_outline(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, int(size * 0.3), Color.BLACK)
 	_canvas.draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size)

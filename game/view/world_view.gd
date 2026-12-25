@@ -5,6 +5,7 @@ const Selection = preload("res://view/selection.gd")
 const DrawList = preload("res://view/draw_list.gd")
 const Shapes = preload("res://view/shapes.gd")
 const Hud = preload("res://view/hud.gd")
+const Feed = preload("res://view/power_feed.gd")
 const Powers = preload("res://view/draw_powers.gd")
 
 var clock
@@ -16,14 +17,14 @@ var show_occluded: bool = true
 var box_rect: Rect2 = Rect2()
 var placement: Dictionary = {}
 var tracers: Array = []
-var effects: Array = []
+var spells: Array = []
 var world:
 	set(value):
 		world = value
 		selection.ids.clear()
 		selection.aim = {}
 		tracers.clear()
-		effects.clear()
+		spells.clear()
 		placement.clear()
 		box_rect = Rect2()
 		if world != null:
@@ -41,7 +42,7 @@ func _process(delta: float) -> void:
 	for tracer in tracers:
 		tracer["left"] -= delta
 	tracers = tracers.filter(func(event): return event.left > 0.0)
-	effects = Powers.age(effects, delta)
+	spells = Feed.age(spells, delta, Powers.LIFE_S)
 	queue_redraw()
 
 
@@ -54,14 +55,14 @@ func push_events(events: Array) -> void:
 			tracer["left"] = world.cfg.view.tracer_s
 			tracers.append(tracer)
 		else:
-			effects.append_array(Powers.effects_of(world, event))
+			spells.append_array(Feed.spells_of(world, event))
 
 
 func _draw() -> void:
 	if world == null or clock == null or proj == null:
 		return
 	var ui: Dictionary = {"show_debug": show_debug, "show_occluded": show_occluded,
-		"box_rect": box_rect, "placement": placement, "tracers": tracers, "effects": effects,
+		"box_rect": box_rect, "placement": placement, "tracers": tracers, "spells": spells, "main": main,
 		"canvas_size": get_viewport().get_visible_rect().size,
 		"hud_lines": Hud.lines(world, clock, proj, selection)}
 	for primitive in DrawList.build(world, clock, proj, selection, ui):
