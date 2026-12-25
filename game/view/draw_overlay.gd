@@ -5,6 +5,7 @@ const Proj = preload("res://view/projection.gd")
 const Selection = preload("res://view/selection.gd")
 const DrawOrder = preload("res://view/draw_order.gd")
 const Commands = preload("res://view/commands.gd")
+const Powers = preload("res://view/draw_powers.gd")
 
 
 static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) -> Array:
@@ -26,10 +27,20 @@ static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) ->
 		var thickness: float = maxf(1.0, radius * 0.5 * 0.5)
 		var area: Rect2 = Rect2(top - Vector2(radius, radius * proj.ky + thickness + thickness),
 			Vector2(radius + radius, thickness))
+		var energy: Array = Powers.energy_bar(u, area)
 		out.append(Shapes.rect(area, Color.BLACK))
 		area.size.x *= clampf(float(u.hp) / float(u.max_hp), 0.0, 1.0)
 		if area.size.x > 0.0:
 			out.append(Shapes.rect(area, Color.LIME_GREEN))
+		for bar in energy:
+			out.append(Shapes.rect(bar.area, bar.color))
+	out.append_array(Powers.flat(Powers.top(world, ui.get("effects", []), alpha), proj))
+	var zones: Variant = world.get("zones")
+	for zone in zones if zones != null else []:
+		var size: int = maxi(16, int(proj.cfg.cell_px * proj.zoom * 0.5))
+		var at: Vector3 = Powers.zone_center(world.cfg, zone)
+		var label: String = Powers.zone_seconds(world.cfg, zone)
+		out.append(Shapes.text_at(proj.project(Vector2(at.x, at.z), at.y) + Vector2(-0.3 * label.length(), 0.35) * size, label, size))
 	for tracer in ui.get("tracers", []):
 		out.append(Shapes.line(proj.project(tracer.from), proj.project(tracer.to), Color.WHITE, 1.0 + 1.0))
 	var box_rect: Rect2 = ui.get("box_rect", Rect2())
