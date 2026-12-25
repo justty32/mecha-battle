@@ -18,7 +18,7 @@
 | 驗證 | 指令 | 誰跑 |
 |------|------|------|
 | 快速驗證（改完必跑）| `pwsh -NoProfile -File dev/verify.ps1 -Scope sim`（或 `-Scope view`／`view3d`）| agent |
-| 完整驗證（commit 前）| `pwsh -NoProfile -File dev/verify.ps1`（T1–T21＋破壞跑，末行 `VERIFY OK`）| agent |
+| 完整驗證（commit 前）| `pwsh -NoProfile -File dev/verify.ps1`（T1–T29＋破壞跑，末行 `VERIFY OK`）| agent |
 | headless 冒煙（動 main／view3d 後）| 見表下 | agent |
 | 基準軌跡（動 sim 後）| 見表下 | agent |
 | lint / 硬規則 | `Get-ChildItem game/sim/*.gd, game/app/sim_clock.gd \| Select-String -CaseSensitive -Pattern '\b(Node\w*\|Input\w*\|DisplayServer\|Engine\|get_tree\|get_node\|rand\w*\|shuffle\|pick_random\|class_name)\b\|Time\.\|OS\.\|res://(view\|view3d\|app\|tests\|tools)/'` 無輸出 | agent |
@@ -30,7 +30,7 @@
 - **基準軌跡**（單層行為不變）：`pwsh -NoProfile -File dev/godot.ps1 --headless --path game --script res://tools/trace.gd -- --out <repo 絕對路徑>/.local/tmp/<線>/trace.txt`，末行 `TRACE OK ticks=1800`；與 `.local/tmp/Z0/trace-before.txt` 用 `(Get-FileHash A).Hash -eq (Get-FileHash B).Hash` 比須 `True`；基準不得重錄。
 - **3D 截圖**：`dev/snapshot3d.ps1 -Method window|movie|wsl` 需使用者授權開視窗，授權前印 `NOT AUTHORIZED` exit 2；`-Method wire` 未做（exit 3）。T9–T12＝3D 座標鏡頭、點選、機體網格、場景對帳。
 
-小隊場景冒煙：上面冒煙另加 `--scenario=squads` 與 `--scenario=squads --view=2d` 各一次，須 `units=18`、行尾 `scenario=squads layers=1`。
+小隊場景冒煙：上面冒煙另加 `--scenario=squads` 與 `--scenario=squads --view=2d` 各一次，須 `units=18`、行尾 `scenario=squads layers=1`。村莊（靈能與技能）同樣用 `--scenario=village` 兩次，須 `units=30`。
 
 沒有 `trace-before.txt` 的機器改比 SHA256：`13d127dcafcd48bc5a85bdac6e5356ff8ebe7a3b19d67fbf1adbd45e906f2203`（Windows 4.7.2 與 Linux 4.8 跑出來相同）。
 
