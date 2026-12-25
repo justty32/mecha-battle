@@ -1,16 +1,19 @@
 extends RefCounted
-## 靈能、狀態、區域、放招長什麼樣，2D、3D 共用：這裡只算「圖塊」，兩個視圖各自畫出來。
-## 圖塊的長度都是格，座標是 Vector3(x, 高度, y)：
-##   seg {a, b, w}、ring {c, r, w}、disc {c, r}、box {c, size, yaw}；都帶 color，top＝疊在上層的次序。
+## 靈能、狀態、區域、放招長什麼樣，2D、3D 共用：這裡只算「圖塊」，draw_ground.gd 與 powers3d.gd 各自畫出來。
+## 圖塊＝{c, top, layers, r, h, main, yaw}：c 是 Vector3(x, 高度, y)，top＝疊放次序，layers 寫法見 data/power_looks.gd，
+##   用 polys() 展開成 [多邊形, 顏色] 清單，由下往上疊；一閃而過的效果直接帶 polys。長度都是格。
 ## 顏色只從 data/elements.gd 查：招看道途的第一個元素，狀態看第一個標籤（標籤與元素同名）；查不到是白色。
 
 const Elements = preload("res://data/elements.gd")
 const D3 = preload("res://data/defs3d.gd")
+const Looks = preload("res://data/power_looks.gd")
 const Proj = preload("res://view/projection.gd")
-const Shapes = preload("res://view/shapes.gd")
 
 static var _tables: Dictionary = Elements.data()
 static var _look: Dictionary = D3.data()["powers"]
+static var _shapes: Dictionary = Looks.data()
+
+const CARD_UP := Vector3(0.0, 0.9, -0.43)  # 身上的薄片朝遊戲鏡頭斜立
 
 
 static func element_color(element: String) -> Color:
@@ -68,26 +71,52 @@ static func energy_bar(unit, hp_area: Rect2) -> Array:
 	return out
 
 
-## 貼著地面、畫在機體下面的：區域、狀態環、選招時的射程與範圍。
+## 貼著地面、畫在機體下面的：區域、狀態記號、選招時的射程與範圍。
 static func ground(world, aim: Dictionary, alpha: float) -> Array:
 	var out: Array = []
 	var zones: Variant = world.get("zones")
 	for zone in zones if zones != null else []:
-		var color: Color = zone_color(world.cfg, zone)
-		var center: Vector3 = zone_center(world.cfg, zone)
-		out.append(_disc(center, zone.r, Color(color, _look.zone_fill)))
-		out.append(_ring(center, zone.r, _look.edge_w, color))
+		out.append(_circle(zone_center(world.cfg, zone), zone.r, zone_color(world.cfg, zone), _look.zone_fill, 0))
 	for unit in world.units:
-		var statuses: Variant = unit.get("statuses")
-		if statuses == null or not unit.alive:
-			continue
-		var r: float = unit.radius * _look.status_r
-		for id in statuses:
-			out.append(_ring(_at(Proj.unit_pos(unit, alpha), Proj.unit_alt(unit, alpha)), r, _look.status_w, status_color(world.cfg, id)))
-			r += _look.status_gap
+		var newest: String = newest_status(world.cfg, unit)
+		if newest != "" and unit.alive:
+			out.append(_mark(world, unit, newest, "ground", alpha, 1))
 	if not aim.is_empty():
 		_aim(out, world, aim, alpha)
 	return out
+
+
+## 地面只畫一個記號：不能動的優先（最要緊），再來剩最久的；同分取先列出的。
+static func newest_status(cfg: Dictionary, unit) -> String:
+	var best: String = ""
+	var most: float = -1.0
+	var statuses: Variant = unit.get("statuses")
+	for id in statuses if statuses != null else {}:
+		var act: Array = _row(cfg, "statuses", id).get("mods", {}).get("act", [0.0, 1.0])
+		var left: float = float(statuses[id].left) + (1.0e9 if act[1] == 0.0 else 0.0)
+		if left > most:
+			most = left
+			best = id
+	return best
+
+
+static func _mark(world, unit, id: String, part: String, alpha: float, top: int) -> Dictionary:
+	var row: Dictionary = _shapes.marks.get(id, _shapes.mark_default)
+	if not row.has(part):
+		return {}
+	var yaw: float = 0.0
+	if part == "ground" and row.has("turn_s"):
+		yaw = deg_to_rad(row.turn) * floorf(world.tick / (row.turn_s * world.cfg.tick_hz))
+	return {"c": _at(Proj.unit_pos(unit, alpha), Proj.unit_alt(unit, alpha)), "top": top, "layers": row[part],
+		"r": unit.radius, "h": unit.height, "main": status_color(world.cfg, id), "yaw": yaw}
+
+
+static func _circle(center: Vector3, r: float, color: Color, fill: float, top: int) -> Dictionary:
+	var sides: int = clampi(roundi(r * 12.0), 24, 72)
+	var layers: Array = [{"arcs": sides, "sweep": 1.0, "r": 1.0, "w": _look.edge_w, "color": "main", "ink": 0.03}]
+	if fill > 0.0:
+		layers.push_front({"sides": sides, "r": 1.0, "color": "main", "alpha": fill})
+	return {"c": center, "top": top, "layers": layers, "r": r, "h": 0.0, "main": color, "yaw": 0.0}
 
 
 static func _aim(out: Array, world, aim: Dictionary, alpha: float) -> void:
@@ -98,11 +127,10 @@ static func _aim(out: Array, world, aim: Dictionary, alpha: float) -> void:
 	if caster != null:
 		alt = Proj.unit_alt(caster, alpha)
 		if skill.get("range", 0.0) > 0.0:
-			out.append(_ring(_at(Proj.unit_pos(caster, alpha), alt), skill.range, _look.edge_w, color))
+			out.append(_circle(_at(Proj.unit_pos(caster, alpha), alt), skill.range, color, 0.0, 2))
 	var r: float = area_radius(skill)
 	if r > 0.0 and aim.get("pos") is Vector2:
-		out.append(_disc(_at(aim.pos, alt), r, Color(color, _look.aim_fill)))
-		out.append(_ring(_at(aim.pos, alt), r, _look.edge_w, color))
+		out.append(_circle(_at(aim.pos, alt), r, color, _look.aim_fill, 2))
 
 
 ## 瞄的地方周圍多大一圈會受影響：圓形、每跳距離或區域半徑取最大；以自己為準的段落不算。
@@ -121,31 +149,32 @@ static func area_radius(skill: Dictionary) -> float:
 static func effects_of(world, event: Dictionary) -> Array:
 	if not event.type in ["skill", "fizzle"]:
 		return []
-	var base: Dictionary = {"left": _look.life_s, "color": skill_color(world.cfg, event.skill)}
 	var caster = world.units_by_id.get(event.id)
+	var base: Dictionary = {"color": skill_color(world.cfg, event.skill), "r": 0.5, "status": "", "seed": hash(event)}
 	if event.type == "fizzle":
-		return [] if caster == null else [base.merged({"kind": "puff", "points": [_body(caster)], "color": _look.fizzle}, true)]
-	var from: Vector3 = _at(event.from, _look.body_h) if caster == null else _at(event.from, _body(caster).y)
+		return [] if caster == null else [_effect("puff", [_at(caster.pos, Proj.unit_alt(caster, 1.0))], base)]
 	var target = world.units_by_id.get(event.get("target_id", 0))
-	var to: Vector3 = _at(event.to, from.y if target == null else _body(target).y)
+	var alt: float = 0.0 if caster == null else Proj.unit_alt(caster, 1.0)
+	var from: Vector3 = _at(event.from, alt)
+	var to: Vector3 = _at(event.to, alt if target == null else Proj.unit_alt(target, 1.0))
+	if target != null:
+		base.r = target.radius
 	var out: Array = []
-	for part in _row(world.cfg, "skills", event.skill).get("parts", [{"shape": {"target": 1}}]):
+	for part in _row(world.cfg, "skills", event.skill).get("parts", [{"shape": {"target": 1}, "do": []}]):
 		if part.shape.has("circle"):
-			var center: Vector3 = from if part.get("at", "aim") == "self" else to
-			center.y = 0.0 if caster == null else Proj.unit_alt(caster, 1.0)
-			out.append(base.merged({"kind": "ring", "points": [center], "r": part.shape.circle}))
+			out.append(_effect("wave", [from if part.get("at", "aim") == "self" else to], base.merged({"r": part.shape.circle}, true)))
 		elif part.shape.has("chain"):
-			var points: Array = [from]
-			for id in event.get("hits", []):
-				if world.units_by_id.has(id):
-					points.append(_body(world.units_by_id[id]))
-			# 打到的全死了：至少還看得到打向哪裡。
-			if points.size() == 1:
-				points.append(to)
-			out.append(base.merged({"kind": "chain", "points": points}))
+			# 打死的已不在 world.units，位置只看事件的 points。
+			var hits: Array = event.get("points", []).map(func(p: Vector2) -> Vector3: return _at(p, to.y))
+			out.append(_effect("chain", [from] + (hits if not hits.is_empty() else [to]), base))
 		else:
-			out.append(base.merged({"kind": "beam", "points": [from, to]}))
+			var given: Array = part.do.filter(func(op: Dictionary) -> bool: return op.op == "status")
+			out.append(_effect("needle", [from, to], base.merged({"status": "" if given.is_empty() else given[0].id}, true)))
 	return out
+
+
+static func _effect(kind: String, points: Array, base: Dictionary) -> Dictionary:
+	return base.merged({"kind": kind, "points": points, "left": _shapes[kind].life_s})
 
 
 static func age(effects: Array, delta: float) -> Array:
@@ -154,109 +183,20 @@ static func age(effects: Array, delta: float) -> Array:
 	return effects.filter(func(effect: Dictionary) -> bool: return effect.left > 0.0)
 
 
-## 畫在機體上面的：凍結的冰殼、放招效果。
+## 畫在機體上面的：狀態在身上的件（每種都留）、凍結的冰殼、放招效果。
 static func top(world, effects: Array, alpha: float) -> Array:
 	var out: Array = []
 	for unit in world.units:
-		if unit.alive and is_frozen(unit):
-			var size: Vector3 = Vector3(unit.radius * 2.0, unit.height, unit.radius * 2.0) * _look.ice_k
-			var center: Vector3 = _at(Proj.unit_pos(unit, alpha), Proj.unit_alt(unit, alpha) + size.y * 0.5)
-			out.append({"t": "box", "c": center, "size": size, "yaw": -unit.facing, "w": _look.ice_w,
-				"color": Color(_look.ice, _look.ice_fill), "edge": _look.ice, "top": 1})
+		var statuses: Variant = unit.get("statuses")
+		if not unit.alive or statuses == null:
+			continue
+		for id in statuses:
+			out.append(_mark(world, unit, id, "body", alpha, 3))
+		if is_frozen(unit):
+			out.append({"c": _at(Proj.unit_pos(unit, alpha), Proj.unit_alt(unit, alpha)), "top": 3, "layers": [{"shell": _look.ice_k, "w": _look.ice_w, "alpha": _look.ice_fill}],
+				"r": unit.radius, "h": unit.height, "main": _look.ice, "yaw": 0.0})
 	for effect in effects:
-		_effect(out, effect)
-	return out
-
-
-static func _effect(out: Array, effect: Dictionary) -> void:
-	var t: float = 1.0 - effect.left / _look.life_s
-	# 淡出分幾階：3D 材質按顏色快取，連續變化會無限長大。
-	var fade: float = ceilf((1.0 - t * t) * _look.fade_steps) / _look.fade_steps
-	var color: Color = Color(effect.color, fade)
-	var points: Array = effect.points
-	match effect.kind:
-		"beam":
-			_glow(out, points[0], points[1], _look.beam_w, color)
-			_burst(out, points[1], _look.burst_r * (0.5 + 0.5 * t), 8, color)
-		"chain":
-			for i in range(1, points.size()):
-				var bolt: Array = _jagged(points[i - 1], points[i])
-				for k in range(1, bolt.size()):
-					_glow(out, bolt[k - 1], bolt[k], _look.bolt_w, color)
-				_burst(out, points[i], _look.burst_r * 0.5, 5, color)
-		"ring":
-			var r: float = effect.r * lerpf(0.3, 1.0, sqrt(t))
-			out.append(_disc(points[0], r, Color(color, fade * _look.zone_fill)).merged({"top": 1}, true))
-			out.append(_ring(points[0], r, _look.wave_w, color).merged({"top": 2}, true))
-			out.append(_ring(points[0], r, _look.wave_w * 0.35, Color(1.0, 1.0, 1.0, fade)).merged({"top": 3}, true))
-		"puff":
-			for i in range(6):
-				var way: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 6.0)
-				var side: float = _look.puff * (1.0 - 0.5 * t)
-				out.append({"t": "box", "c": points[0] + way * _look.puff * (0.7 + t) + Vector3.UP * t * 0.5,
-					"size": Vector3.ONE * side, "yaw": i * 0.7, "color": color, "top": 1})
-
-
-## 亮色外層加白芯，任何底色上都看得到。
-static func _glow(out: Array, a: Vector3, b: Vector3, w: float, color: Color) -> void:
-	out.append({"t": "seg", "a": a, "b": b, "w": w, "color": color, "top": 2})
-	out.append({"t": "seg", "a": a, "b": b, "w": w * 0.35, "color": Color(1.0, 1.0, 1.0, color.a), "top": 3})
-
-
-static func _burst(out: Array, center: Vector3, r: float, spikes: int, color: Color) -> void:
-	for i in range(spikes):
-		var way: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 0.25) / spikes)
-		_glow(out, center + way * r * 0.2, center + way * r, _look.bolt_w, color)
-
-
-## 水平方向左右折，俯視才看得出是鋸齒；頭尾準準落在兩點上。
-static func _jagged(a: Vector3, b: Vector3) -> Array:
-	var steps: int = maxi(4, roundi(a.distance_to(b) * _look.jag_per_cell))
-	var side: Vector3 = (b - a).cross(Vector3.UP).normalized() * _look.jag
-	var out: Array = [a]
-	for i in range(1, steps):
-		out.append(a.lerp(b, float(i) / steps) + side * (1.0 if i % 2 == 0 else -1.0) * (1.0 if i % 3 == 0 else 0.6))
-	out.append(b)
-	return out
-
-
-static func _at(point: Vector2, height: float) -> Vector3:
-	return Vector3(point.x, height, point.y)
-
-
-static func _body(unit) -> Vector3:
-	return _at(unit.pos, Proj.unit_alt(unit, 1.0) + unit.height * 0.6)
-
-
-static func _disc(center: Vector3, r: float, color: Color) -> Dictionary:
-	return {"t": "disc", "c": center, "r": r, "color": color, "top": 0}
-
-
-static func _ring(center: Vector3, r: float, w: float, color: Color) -> Dictionary:
-	return {"t": "ring", "c": center, "r": r, "w": w, "color": color, "top": 0}
-
-
-## 圖塊 → 2D 圖元（shapes.gd 的寫法）。
-static func flat(pieces: Array, proj) -> Array:
-	var out: Array = []
-	var px: float = proj.cfg.cell_px * proj.zoom
-	for piece in pieces:
-		var width: float = maxf(1.0, piece.get("w", 0.0) * px)
-		match piece.t:
-			"seg":
-				out.append(Shapes.line(_flat(proj, piece.a), _flat(proj, piece.b), piece.color, width))
-			"ring", "disc":
-				var points: PackedVector2Array = Shapes.ellipse(_flat(proj, piece.c), Vector2(1.0, proj.ky) * piece.r * px, proj.cfg.ellipse_points)
-				out.append(Shapes.poly(points, piece.color) if piece.t == "disc" else Shapes.poly(points, Color.TRANSPARENT, piece.color, width))
-			"box":
-				var half: Vector3 = piece.size * 0.5
-				var from: Vector2 = _flat(proj, piece.c + Vector3(-half.x, half.y, -half.z))
-				var area: Rect2 = Rect2(from, _flat(proj, piece.c + Vector3(half.x, -half.y, half.z)) - from)
-				var outline: Dictionary = Shapes.rect(area, piece.color, piece.get("edge", Color.TRANSPARENT))
-				outline["width"] = width
-				out.append(outline)
-	return out
-
-
-static func _flat(proj, point: Vector3) -> Vector2:
-	return proj.project(Vector2(point.x, point.z), point.y)
+		var polys: Array = []
+		Casts.draw(polys, effect, _shapes, status_color)
+		out.append({"c": Vector3.ZERO, "top": 4, "polys": polys, "yaw": 0.0})
+	return out.filter(func(piece: Dictionary) -> bool: return not piece.is_empty())
