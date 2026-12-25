@@ -1,6 +1,6 @@
 extends RefCounted
 ## 村莊級野戰：每方 1 主力＋4 普通＋10 民兵，建築與據點沿用 scenario.gd。
-## 中央一塊場景自帶的霜地：減速，站滿 stay_s 就凍住；team −1＝無主，who＝all 不分敵我。
+## 中路偏南一塊場景自帶的霜地：減速，站滿 stay_s 就凍住，繞得開；team −1＝無主，who＝all 不分敵我。
 ## 數字是佔位，可調。敵方的位置是玩家的 x 鏡射。
 
 const Scenario = preload("res://data/scenario.gd")
@@ -15,7 +15,7 @@ const MILITIA := {"A": [8.5, 9.5, 10.5, 11.5, 12.5], "B": [19.5, 20.5, 21.5, 22.
 static func data() -> Dictionary:
 	var result: Dictionary = Scenario.data()
 	result.units = _side(0, PLAYER) + _side(1, ENEMY)
-	result["zones"] = [{"pos": Vector2(24.0, 16.0), "r": 3.0, "dur_s": 600.0, "every_s": 0.5, "team": -1, "who": "all", "do": [
+	result["zones"] = [{"pos": Vector2(24.0, 20.0), "r": 2.5, "dur_s": 600.0, "every_s": 0.5, "team": -1, "who": "all", "do": [
 		{"op": "status", "id": "slow", "dur_s": 0.5},
 		{"op": "status", "id": "frozen", "dur_s": 2.0, "if": {"stay_s": 3.0}}]}]
 	return result

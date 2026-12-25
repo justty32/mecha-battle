@@ -12,7 +12,7 @@
 
 **小隊場景**：雙擊 `dev\play-squads.cmd`（18 台，含多台小隊與單台小隊）。
 
-**村莊場景（靈能與技能）**：雙擊 `dev\play-village.cmd`，Linux 用 `bash dev/play.sh village`。框選自己的機體，點下方圖示或按 1、2 選招，左鍵點敵機放；Shift＋左鍵＝選中的全放；Esc 或右鍵取消。中央霜地站滿 3 秒會被凍住，再累計受 40 傷破冰。
+**村莊場景（靈能與技能）**：雙擊 `dev\play-village.cmd`，Linux 用 `bash dev/play.sh village`。框選自己的機體，點下方圖示或按 1、2 選招，左鍵點敵機放；Shift＋左鍵＝選中的全放；Esc 或右鍵取消。中路偏南的霜地站滿 3 秒會被凍住，再累計受 40 傷破冰。
 
 ## 技能 1 項
 
