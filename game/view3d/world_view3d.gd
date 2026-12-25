@@ -14,6 +14,7 @@ const Selection = preload("res://view/selection.gd")
 const DrawList = preload("res://view/draw_list.gd")
 const Feed = preload("res://view/power_feed.gd")
 const Powers3 = preload("res://view3d/powers3d.gd")
+const ShotFinder = preload("res://view3d/shot_finder.gd")
 
 var main: Variant
 var clock: Variant
@@ -207,31 +208,28 @@ func _apply_camera() -> void:
 func push_events(events: Array) -> void:
 	if world == null:
 		return
+	var finder: ShotFinder = null
 	for event in events:
 		if event.get("type") != "shot":
 			spells.append_array(Feed.spells_of(world, event))
 			continue
+		if finder == null:
+			finder = ShotFinder.new(world.units)
 		var tracer: Dictionary = event.duplicate(true)
 		tracer["left"] = float(world.cfg.view.tracer_s)
-		tracer["start3"] = _shot_point(event["from"], true, event["from_alt"]) if event.has("from_alt") \
-			else _shot_point(event["from"], true)
-		tracer["end3"] = _shot_point(event["to"], false, event["to_alt"]) if event.has("to_alt") \
-			else _shot_point(event["to"], false)
+		tracer["start3"] = _shot_point(finder, event["from"], true, event["from_alt"]) if event.has("from_alt") \
+			else _shot_point(finder, event["from"], true)
+		tracer["end3"] = _shot_point(finder, event["to"], false, event["to_alt"]) if event.has("to_alt") \
+			else _shot_point(finder, event["to"], false)
 		tracers.append(tracer)
 
 
-func _shot_point(point: Vector2, weapon_height: bool, event_alt: Variant = null) -> Vector3:
+func _shot_point(finder: ShotFinder, point: Vector2, weapon_height: bool, event_alt: Variant = null) -> Vector3:
 	# 優先採事件層高；缺鍵才還原機體高度，機身比例與舊事件路徑相同。
 	var altitude: float = 0.0 if event_alt == null else float(event_alt)
 	var height: float = altitude + float(world.cfg.frames["medium"]["height"]) * 0.5
-	var nearest: float = INF
-	for unit in world.units:
-		var position: Vector2 = unit.get("pos")
-		var separation: float = position.distance_squared_to(point)
-		var radius: float = float(unit.get("radius"))
-		if separation >= nearest or separation > radius * radius:
-			continue
-		nearest = separation
+	var unit: Variant = finder.at_point(point)
+	if unit != null:
 		var fraction: float = 0.5
 		if weapon_height:
 			var frame: Dictionary = _parts["frames"][str(unit.get("kind"))]
