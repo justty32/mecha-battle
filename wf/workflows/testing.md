@@ -18,7 +18,7 @@
 | 驗證 | 指令 | 誰跑 |
 |------|------|------|
 | 快速驗證（改完必跑）| `pwsh -NoProfile -File dev/verify.ps1 -Scope sim`（或 `-Scope view`／`view3d`）| agent |
-| 完整驗證（commit 前）| `pwsh -NoProfile -File dev/verify.ps1`（T1–T29＋破壞跑，末行 `VERIFY OK`）| agent |
+| 完整驗證（commit 前）| `pwsh -NoProfile -File dev/verify.ps1`（T1–T30＋破壞跑，末行 `VERIFY OK`）| agent |
 | headless 冒煙（動 main／view3d 後）| 見表下 | agent |
 | 基準軌跡（動 sim 後）| 見表下 | agent |
 | lint / 硬規則 | `Get-ChildItem game/sim/*.gd, game/app/sim_clock.gd \| Select-String -CaseSensitive -Pattern '\b(Node\w*\|Input\w*\|DisplayServer\|Engine\|get_tree\|get_node\|rand\w*\|shuffle\|pick_random\|class_name)\b\|Time\.\|OS\.\|res://(view\|view3d\|app\|tests\|tools)/'` 無輸出 | agent |
