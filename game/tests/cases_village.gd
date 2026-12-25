@@ -7,6 +7,7 @@ const Mechs = preload("res://data/mechs.gd")
 const SkillTable = preload("res://data/skills.gd")
 const Icons = preload("res://data/skill_icons.gd")
 const Parts = preload("res://data/mech_parts.gd")
+const D3 = preload("res://data/defs3d.gd")
 const Builder = preload("res://view3d/mech_builder.gd")
 
 
@@ -59,10 +60,13 @@ func _shapes_case(_ctx: Dictionary) -> String:
 		var shape: Dictionary = Builder.summary(kind, frame.weapons, parts, 1.0, 1.0)
 		if shape.weapons.size() != frame.weapons.size():
 			return "機體 %s 有武器沒外型或沒地方掛" % kind
+		for row in parts.frames[kind].parts:
+			if not Builder.paint(Color.RED, parts.frames[kind].trim, D3.data()).has(row.get("tint", "team")):
+				return "機體 %s 的 %s 用了沒有的色名 %s" % [kind, row.name, row.tint]
 		var body: AABB = shape.body_aabb
 		if absf(body.position.y) > 0.001 or absf(body.end.y - 1.0) > 0.001:
 			return "機體 %s 的高度要剛好 0 到 1，現在 %s" % [kind, body]
-		if maxf(maxf(-body.position.x, body.end.x), maxf(-body.position.z, body.end.z)) > 1.001:
+		if maxf(maxf(-body.position.x, body.end.x), maxf(-body.position.z, body.end.z)) > Parts.OVERHANG + 0.001:
 			return "機體 %s 超出半徑：%s" % [kind, body]
 	return ""
 

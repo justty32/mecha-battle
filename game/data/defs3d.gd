@@ -42,20 +42,24 @@ static func data() -> Dictionary:
 			},
 			"near": 0.1, "far": 400.0,
 		},
+		# 機體的漆：國色以外都是安靜的中性色；alpha＝自發光量（只有核心與眼）。trim＝每台自己的副色，見 mech_parts.gd。
+		"paint": {
+			"ink": Color("#17161F"), "pale": Color("#DDE0E8", 0.0), "bone": Color("#DDD2BA", 0.0), "gold": Color("#D6A64C", 0.0),
+			"warn": Color("#D9A83E", 0.0), "worn": Color("#A08A70", 0.0), "iron": Color("#747A8A", 0.0), "dark": Color("#2F313E", 0.0),
+			"core": Color("#D4F6FF", 1.0),
+		},
+		"team_k": {"s": 0.88, "v": 0.94, "dark_v": 0.62, "dark_hue": 0.72},  # 國色上機體時收一點；暗部往藍紫偏，不加黑
+		"shadow": {"reach": 1.7, "blur": 0.7, "bias": 0.03, "normal_bias": 1.0},  # reach：影子畫到鏡頭距離的幾倍
 		"colors": {
-			"dark_k": 0.55, "light_k": 1.35,
-			"block": Color(0.45, 0.45, 0.5),
-			"cover": Color(0.55, 0.5, 0.35),
-			"wall": Color(0.6, 0.6, 0.65),
 			"select": Color.WHITE,
-			"dest": Color(1.0, 1.0, 1.0, 0.6),
+			"dest": Color(1.0, 1.0, 1.0, 0.8),
 			"tracer": Color(1.0, 0.9, 0.4),
 			"place_ok": Color(0.2, 0.9, 0.3, 0.5),
 			"place_bad": Color(0.95, 0.2, 0.2, 0.5),
 			"hp_bg": Color(0.0, 0.0, 0.0, 0.6),
 			"hp_fg": Color(0.3, 0.95, 0.3),
 			"box": Color(1.0, 1.0, 1.0, 0.8),
-			"squad": Color(1.0, 1.0, 1.0, 0.35),
+			"squad": Color(1.0, 1.0, 1.0, 0.5),
 		},
 		"pick": {"drag_px": 6.0, "fallback_k": 1.5},
 		"facing_rate": 10.0,  # lerp_angle 每秒係數

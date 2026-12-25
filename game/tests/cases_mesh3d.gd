@@ -35,9 +35,9 @@ func run(name: String, ctx: Dictionary) -> String:
 				return "%s base y: got %s, expected %s" % [kind, box.position.y, EXPECTED_BASE_Y]
 			if absf(box.size.y - height * EXPECTED_HEIGHT_SCALE) > epsilon:
 				return "%s height: got %s, expected %s" % [kind, box.size.y, height * EXPECTED_HEIGHT_SCALE]
-		# 武器可伸出半徑；只有不含武器的 body_aabb 受半寬限制。
-		if maxf(absf(body.position.x), absf(body.end.x)) > radius + epsilon:
-			return "%s body x exceeds radius %s: %s" % [kind, radius, body]
-		if maxf(absf(body.position.z), absf(body.end.z)) > radius + epsilon:
-			return "%s body z exceeds radius %s: %s" % [kind, radius, body]
+		# 武器可伸出半徑；不含武器的 body_aabb 也只准肩與手伸到 OVERHANG 倍。
+		if maxf(absf(body.position.x), absf(body.end.x)) > radius * Parts.OVERHANG + epsilon:
+			return "%s body x exceeds radius %s × OVERHANG: %s" % [kind, radius, body]
+		if maxf(absf(body.position.z), absf(body.end.z)) > radius * Parts.OVERHANG + epsilon:
+			return "%s body z exceeds radius %s × OVERHANG: %s" % [kind, radius, body]
 	return ""
