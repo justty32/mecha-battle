@@ -64,7 +64,7 @@ func _draw_overlay() -> void:
 		if item.kind == "zone":
 			var spot: Dictionary = world_view.proj.project(item.at, viewport)
 			if spot["visible"]:
-				_zone_label(spot["pos"], str(ceili(item.left)))
+				_zone_label(spot["pos"], item.label)
 	var box: Rect2 = world_view.box_rect
 	if box.has_area():
 		_canvas.draw_rect(box.abs(), colors["box"], false)

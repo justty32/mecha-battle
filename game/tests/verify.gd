@@ -105,6 +105,7 @@ const SCRIPTS_VIEW := [
 	"res://view/skill_bar.gd",
 	"res://view/skill_icon.gd",
 	"res://view/draw_powers.gd",
+	"res://view/power_feed.gd",
 ]
 # T1 view3d 清單：尚未存在的計為「未建」不算失敗；OPTIONAL 存在才載入。
 const SCRIPTS_VIEW3D := [

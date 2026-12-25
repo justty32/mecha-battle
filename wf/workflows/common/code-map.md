@@ -24,7 +24,7 @@
 
 **小隊單位**散在各領域：sim `squads.gd`（`enroll`／`bury` 小隊查表、`assign` 多隊多台時的方塊陣形，否則等同 `Movement.assign_slots`）與 `unit.gd` 的 `squad_id`、`sim_world.gd` 的 `squads`／`next_squad_id`；view `squads_view.gd`（`expand` 點一台選整隊、`groups`）、`hud.gd` 的 `SQ` 摘要行、view3d `markers3d.gd` 的隊環；data `scenario_squads.gd`（`--scenario=squads`）；tests `cases_squads.gd`（T16）、`cases_squads_view.gd`（T17）；dev `play-squads.cmd`。契約見 [小隊契約](../planning/plans/2026-12-10-squads-plan-contracts.md)。
 
-**靈能與技能**散在各領域（契約見 [開放資料契約](../planning/plans/2026-12-25-open-data-contracts.md)）：sim `loadouts.gd`（配裝展開、負載與輸出檢查）、`effects.gd`（效果動詞、形狀打到誰、`WORDS`）、`skills.gd`（下令、靈能、冷卻、結算）、`skill_ai.gd`、`statuses.gd`、`zones.gd`；view `skill_aim.gd`（選招與瞄準）、`skill_bar.gd`（圖示列）、`skill_icon.gd`、`draw_powers.gd`，view3d `powers3d.gd`；data `skill_icons.gd`、`scenario_village.gd`（`--scenario=village`）；tests T22–T29；dev `play-village.cmd`。
+**靈能與技能**散在各領域（契約見 [開放資料契約](../planning/plans/2026-12-25-open-data-contracts.md)）：sim `loadouts.gd`（配裝展開、負載與輸出檢查）、`effects.gd`（效果動詞、形狀打到誰、`WORDS`）、`skills.gd`（下令、靈能、冷卻、結算）、`skill_ai.gd`、`statuses.gd`、`zones.gd`；view `skill_aim.gd`（選招與瞄準）、`skill_bar.gd`（圖示列）、`skill_icon.gd`、`power_feed.gd`（把世界整理成畫面要的純資料）；長相只在 `draw_powers.gd`（2D）與 view3d `powers3d.gd`（3D），要換外觀就換這兩支；data `skill_icons.gd`、`scenario_village.gd`（`--scenario=village`）；tests T22–T29；dev `play-village.cmd`。
 
 一列一個**領域**、不是一列一個檔；檔案欄可用 glob。表大到難讀就按領域拆成 `common/code-map/` 資料夾＋一個 index（照 [STRUCTURE](../../STRUCTURE.md) 四級成長軌跡）。
 

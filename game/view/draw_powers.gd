@@ -3,7 +3,7 @@ extends RefCounted
 ## 入口：draw(items, proj) 回 2D 圖元；energy_bar() 是血條下那條。不記任何狀態，每幀從資料重畫。
 ## item（view/power_feed.gd 給的，長度是格，座標 Vector3(x, 高度, y)）都有 kind、id、r、color：
 ##   spell {shape: target chain circle cone fizzle, points, t＝放出後幾秒}；status {at, h, yaw, index, frozen, left}；
-##   zone {at, left}；range、area {at, ok}（選招時的射程與範圍）。left 是剩餘秒數。
+##   zone {at, left, label＝要寫在中間的秒數，空的就不寫}；range、area {at, ok}（選招時的射程與範圍）。left 是剩餘秒數。
 ## 某招、某狀態要自己的樣子：在 _spell、_status 的 match 加一條 id；沒寫的走預設。
 
 const Shapes = preload("res://view/shapes.gd")
@@ -21,7 +21,7 @@ static func draw(items: Array, proj) -> Array:
 			"status": _status(out, item, proj)
 			"zone":
 				out.append(_ring(proj, item.at, item.r, item.color, 3.0, 0.28))
-				var label: String = str(ceili(item.left))
+				var label: String = item.label
 				out.append(Shapes.text_at(_flat(proj, item.at) + Vector2(-5.0 * label.length(), 6.0), label, 18))
 			"range": out.append(_ring(proj, item.at, item.r, item.color if item.ok else BAD, 2.0 if item.ok else 1.0))
 			"area": out.append(_ring(proj, item.at, item.r, item.color if item.ok else BAD, 2.0, 0.15))

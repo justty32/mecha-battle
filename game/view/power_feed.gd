@@ -7,6 +7,8 @@ const Elements = preload("res://data/elements.gd")
 const Proj = preload("res://view/projection.gd")
 const SkillAim = preload("res://view/skill_aim.gd")
 
+const LABEL_MAX_S := 99.0
+
 static var _tables: Dictionary = Elements.data()
 
 
@@ -44,8 +46,10 @@ static func ground(world, selection, main, alpha: float) -> Array:
 	var alts: Array = world.cfg.get("layer_alts", [0.0])
 	for zone in zones if zones != null else []:
 		var alt: float = float(alts[clampi(int(zone.get("layer", 0)), 0, alts.size() - 1)])
+		# 場景自帶的區域等於一直在，倒數沒有意義，不寫秒數。
+		var left: float = float(zone.left) / world.cfg.tick_hz
 		out.append({"kind": "zone", "id": zone.get("skill", ""), "at": _at(zone.pos, alt), "r": zone.r,
-			"color": zone_color(world.cfg, zone), "left": float(zone.left) / world.cfg.tick_hz})
+			"color": zone_color(world.cfg, zone), "left": left, "label": str(ceili(left)) if left <= LABEL_MAX_S else ""})
 	if not selection.aim.is_empty():
 		_aim(out, world, selection, main, alpha)
 	return out
