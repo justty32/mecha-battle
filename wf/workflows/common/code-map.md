@@ -6,10 +6,11 @@
 
 ## 領域表
 
+<!-- wf-nav -->
 | 領域 | 檔案 | 職責 | 測試在哪 |
 |------|------|------|---------|
-| data | `game/data/*.gd` | 數值 defs、開關、場景；3D 的鏡頭色彩、機體外型、環境 | T3–T17 |
-| sim | `game/sim/*.gd` | 純資料世界：格、尋路、移動避讓、戰鬥、命令、勝負、敵 AI | `tests/cases_sim.gd`（T3–T8）|
+| data | `game/data/*.gd` | 數值 defs、開關、場景；3D 的鏡頭色彩、機體外型、環境；開放資料表（[契約](../planning/plans/2026-12-25-open-data-contracts.md)）| T3–T21 |
+| sim | `game/sim/*.gd` | 純資料世界：格、尋路、移動避讓、推擠（`separation.gd`）、戰鬥、命令、勝負、敵 AI | `tests/cases_sim.gd`（T3–T8）|
 | app | `game/app/*.gd`、`game/main.tscn` | 固定步長時鐘、主場景組裝、2D／3D 切換、冒煙、開關切換 | T6、T1、冒煙 |
 | view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端、共用下令與速度切換（`commands.gd`）| T2、快照 |
 | view3d | `game/view3d/*.gd` | 3D 鏡頭點選、網格、場景對帳、輸入 | T9–T12、冒煙 |

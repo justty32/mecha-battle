@@ -48,7 +48,7 @@ class ManySideWorld extends TwoSideWorld:
 
 
 func run(name: String, _ctx: Dictionary) -> String:
-	if name != "T20":
+	if name != "T21":
 		return "未知案例：" + name
 	var result: String = ""
 	for check in [_default_colors, _side_colors, _many_sides, _two_sides, _scenario_table]:
