@@ -18,7 +18,7 @@
 
 - 命令 `{type:"SKILL", unit_ids:[一台], skill, target_id 或 pos}`：不清掉現有命令。當下扣靈能、掛冷卻，下一個 tick 生效。不合法回 false、什麼都不改。
 - 能不能放只問 `world.can_cast(unit_id, skill_id, target_id, pos)`：`""`＝可以，否則是原因碼 `no_skill unplayable cooldown energy blocked aim target range sight`（照這個順序查）。
-- 事件：`{type:"skill", id, skill, from, to, target_id, hits}`（`hits`＝打到的 id，連鎖照跳的順序）、`{type:"fizzle", id, skill}`（目標已死，靈能不退）。
+- 事件：`{type:"skill", id, skill, from, to, target_id, hits, points}`（打到的 id 與當時位置，連鎖照跳的順序）、`{type:"fizzle", id, skill}`（目標已死，靈能不退）。
 - 扣血一律走 `Combat.hurt`。沒有單位帶核心、場景也沒有 `zones` 時，技能、狀態、區域整段不跑，舊場景逐位元不變。
 - 數字鍵 1–9 選招（第十招起用滑鼠點圖示）；實驗開關改 Ctrl+1–9，`switches.gd` 的 `hotkey` 字串不變。
 

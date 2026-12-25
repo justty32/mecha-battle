@@ -1,7 +1,8 @@
 extends RefCounted
 ## 靈能與技能：下令當下驗證、扣靈能、掛冷卻；下一次 step 才生效。
 ## 指令 {type:"SKILL", unit_ids:[一台], skill, target_id 或 pos}；只接受剛好一台，多台同放由呼叫端各送一筆。
-## 事件：{type:"skill", id, skill, from, to, target_id, hits}，hits＝打到的單位 id，連鎖照跳的順序；
+## 事件：{type:"skill", id, skill, from, to, target_id, hits, points}，hits＝打到的單位 id，連鎖照跳的順序，
+##   points＝它們當時的位置（打死的已不在 world.units，畫面靠這個）；
 ##   {type:"fizzle", id, skill}＝目標已死，靈能不退。
 
 const Combat = preload("res://sim/combat.gd")
@@ -108,8 +109,9 @@ static func _resolve(world, unit, cast: Dictionary) -> void:
 		to = target.pos
 	# 事件先放，死亡事件才會排在後面；hits 隨著各 part 補上。
 	var hits: Array = []
+	var points: Array = []
 	world.events.append({"type": "skill", "id": unit.id, "skill": cast.skill, "from": unit.pos, "to": to,
-		"target_id": cast.target_id, "hits": hits})
+		"target_id": cast.target_id, "hits": hits, "points": points})
 	for part in skill.parts:
 		var at_self: bool = part.get("at", "aim") == "self"
 		var source: Dictionary = {"team": unit.team, "unit_id": unit.id, "skill": cast.skill,
@@ -119,6 +121,7 @@ static func _resolve(world, unit, cast: Dictionary) -> void:
 			for hit in Effects.pick(world, part.shape, part.who, source, unit.pos if at_self else to, target):
 				if not hits.has(hit.id):
 					hits.append(hit.id)
+					points.append(hit.pos)
 		Effects.run_part(world, part, source, to, target)
 
 
