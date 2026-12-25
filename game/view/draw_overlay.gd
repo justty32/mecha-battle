@@ -5,6 +5,8 @@ const Proj = preload("res://view/projection.gd")
 const Selection = preload("res://view/selection.gd")
 const DrawOrder = preload("res://view/draw_order.gd")
 const Commands = preload("res://view/commands.gd")
+const Feed = preload("res://view/power_feed.gd")
+const Powers = preload("res://view/draw_powers.gd")
 
 
 static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) -> Array:
@@ -26,10 +28,14 @@ static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) ->
 		var thickness: float = maxf(1.0, radius * 0.5 * 0.5)
 		var area: Rect2 = Rect2(top - Vector2(radius, radius * proj.ky + thickness + thickness),
 			Vector2(radius + radius, thickness))
+		var energy: Array = Powers.energy_bar(u, area)
 		out.append(Shapes.rect(area, Color.BLACK))
 		area.size.x *= clampf(float(u.hp) / float(u.max_hp), 0.0, 1.0)
 		if area.size.x > 0.0:
 			out.append(Shapes.rect(area, Color.LIME_GREEN))
+		for bar in energy:
+			out.append(Shapes.rect(bar.area, bar.color))
+	out.append_array(Powers.draw(Feed.statuses(world, alpha) + ui.get("spells", []), proj))
 	for tracer in ui.get("tracers", []):
 		out.append(Shapes.line(proj.project(tracer.from), proj.project(tracer.to), Color.WHITE, 1.0 + 1.0))
 	var box_rect: Rect2 = ui.get("box_rect", Rect2())

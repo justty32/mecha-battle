@@ -12,6 +12,8 @@ const Ground = preload("res://view3d/ground3d.gd")
 const Markers = preload("res://view3d/markers3d.gd")
 const Selection = preload("res://view/selection.gd")
 const DrawList = preload("res://view/draw_list.gd")
+const Feed = preload("res://view/power_feed.gd")
+const Powers3 = preload("res://view3d/powers3d.gd")
 
 var main: Variant
 var clock: Variant
@@ -22,10 +24,12 @@ var show_occluded: bool = false
 var box_rect: Rect2 = Rect2()
 var placement: Dictionary = {}
 var tracers: Array = []
+var spells: Array = []
 var world: Variant:
 	set(value):
 		world = value
 		selection.choose([])
+		selection.aim = {}
 		tracers.clear()
 		placement.clear()
 		box_rect = Rect2()
@@ -47,6 +51,7 @@ var _light: DirectionalLight3D
 var _environment: WorldEnvironment
 var _ground: Ground
 var _markers: Markers
+var _powers: Node3D
 var _unit_root: Node3D
 var _building_root: Node3D
 
@@ -66,6 +71,7 @@ func _process(delta: float) -> void:
 	for tracer in tracers:
 		tracer["left"] -= delta
 	tracers = tracers.filter(func(event: Dictionary) -> bool: return event["left"] > 0.0)
+	spells = Feed.age(spells, delta, Powers3.LIFE_S)
 	_facing_weight = clampf(delta * float(_d3["facing_rate"]), 0.0, 1.0)
 	sync_now(DrawList.interpolation(world, clock))
 
@@ -83,7 +89,9 @@ func reset_world() -> void:
 		_ground.reset_world()
 	if _markers != null:
 		_markers.reset_world()
+	_powers = Powers3.clear(_powers)
 	tracers.clear()
+	spells.clear()
 	_epoch = -1
 	_ground_ready = false
 	_facing_weight = 1.0
@@ -103,6 +111,7 @@ func sync_now(alpha: float) -> void:
 	_sync_units(clampf(alpha, 0.0, 1.0))
 	_sync_buildings()
 	_markers.sync_now(world, selection, placement, tracers, show_debug, alpha, _d3)
+	_powers = Powers3.sync(self, _powers, Feed.ground(world, selection, main, alpha) + Feed.statuses(world, alpha) + spells)
 	_apply_camera()
 
 
@@ -200,6 +209,7 @@ func push_events(events: Array) -> void:
 		return
 	for event in events:
 		if event.get("type") != "shot":
+			spells.append_array(Feed.spells_of(world, event))
 			continue
 		var tracer: Dictionary = event.duplicate(true)
 		tracer["left"] = float(world.cfg.view.tracer_s)
