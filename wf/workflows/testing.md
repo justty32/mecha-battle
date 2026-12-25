@@ -14,13 +14,15 @@
 
 ## 驗證表
 
+<!-- wf-nav -->
 | 驗證 | 指令 | 誰跑 |
 |------|------|------|
 | 快速驗證（改完必跑）| `pwsh -NoProfile -File dev/verify.ps1 -Scope sim`（或 `-Scope view`／`view3d`）| agent |
 | 完整驗證（commit 前）| `pwsh -NoProfile -File dev/verify.ps1`（T1–T17＋破壞跑，末行 `VERIFY OK`）| agent |
 | headless 冒煙（動 main／view3d 後）| 見表下 | agent |
 | 基準軌跡（動 sim 後）| 見表下 | agent |
-| lint / 硬規則 | `Get-ChildItem game/sim/*.gd, game/app/sim_clock.gd \| Select-String -CaseSensitive -Pattern '\b(Node\|Input\|DisplayServer\|get_tree\|randf\|randi\|class_name)\b\|Time\.\|OS\.\|res://view/'` 無輸出 | agent |
+| lint / 硬規則 | `Get-ChildItem game/sim/*.gd, game/app/sim_clock.gd \| Select-String -CaseSensitive -Pattern '\b(Node\w*\|Input\w*\|DisplayServer\|Engine\|get_tree\|get_node\|rand\w*\|shuffle\|pick_random\|class_name)\b\|Time\.\|OS\.\|res://(view\|view3d\|app\|tests\|tools)/'` 無輸出 | agent |
+| 硬規則（Linux，改完必跑）| `bash dev/check.sh static`（不需 Godot、不到 1 秒；`dev/verify.sh` 已含）| agent |
 | 呈現快照 | `pwsh -NoProfile -File dev/snapshot.ps1 -Source sim`，產出 `.local/snapshots/` 7 張 PNG，agent 看圖 | agent |
 | 畫面／手感目視驗收（開遊戲視窗看）| 雙擊 `dev\play.cmd`（3D）／`dev\play2d.cmd`（2D），清單見 [wait-user/visual](../wait-user/visual.md) | 使用者 → [WAIT_USER](../WAIT_USER.md) |
 
@@ -31,6 +33,8 @@
 小隊場景冒煙：上面冒煙另加 `--scenario=squads` 與 `--scenario=squads --view=2d` 各一次，須 `units=18`、行尾 `scenario=squads layers=1`。
 
 沒有 `trace-before.txt` 的機器改比 SHA256：`13d127dcafcd48bc5a85bdac6e5356ff8ebe7a3b19d67fbf1adbd45e906f2203`（Windows 4.7.2 與 Linux 4.8 跑出來相同）。
+
+Linux 自動把關：`bash dev/check.sh static` 查行數、sim 純度、只用 `preload`、InputMap、sim 不碰 autoload／addons、`game/` 無素材；`bash dev/check.sh trace` 跑基準軌跡並比 SHA256，加 `--perturb` 必須變紅。每個失敗一行 `CHECK FAIL <規則> <檔>:<行> <怎麼辦>`。`bash dev/verify.sh` 每次都含 static，`all`／`sim` 另含 trace。純度樣式與 SHA256 以本檔為準，腳本直接讀這裡，兩者各只能出現一次。`game/tests/`、`game/tools/` 可用 `load()`。Windows 的 `dev/verify.ps1` 還沒有這些檢查，照上表手動跑。
 
 Linux 這台：上面的 `dev/verify.ps1`、`dev/snapshot.ps1`、`dev/godot.ps1` 換成 `bash dev/verify.sh [sim|view|view3d]`、`bash dev/snapshot.sh sim`、`bash dev/godot.sh`，其餘引數與判準相同；硬規則指令用 `grep -nE`。對照表見 [dev-env](dev-env.md)。
 
