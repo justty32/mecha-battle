@@ -1,5 +1,5 @@
 extends SceneTree
-## headless 測試執行器：依序跑 T1–T21，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
+## headless 測試執行器：依序跑 T1–T29，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
 ## 用法：--headless --path game --script res://tests/verify.gd -- [--sabotage] [--scope=sim|view|view3d|all]
 ## 案例檔契約：extends RefCounted；func run(name: String, ctx: Dictionary) -> String
 ##   回 "" ＝ PASS；"SKIP:" 開頭＝略過；其他字串＝FAIL 原因。
@@ -22,6 +22,14 @@ const CASES_DATA := "res://tests/cases_data.gd"
 const CASES_SIDES := "res://tests/cases_sides.gd"
 const CASES_ANCHOR := "res://tests/cases_anchor.gd"
 const CASES_COLORS := "res://tests/cases_colors.gd"
+const CASES_TIERS := "res://tests/cases_tiers.gd"
+const CASES_VILLAGE := "res://tests/cases_village.gd"
+const CASES_SKILLS := "res://tests/cases_skills.gd"
+const CASES_STATUSES := "res://tests/cases_statuses.gd"
+const CASES_ZONES := "res://tests/cases_zones.gd"
+const CASES_SKILL_VIEW := "res://tests/cases_skill_view.gd"
+const CASES_POWERS_VIEW := "res://tests/cases_powers_view.gd"
+const CASES_VILLAGE_RUN := "res://tests/cases_village_run.gd"
 
 # T1 清單：files.json 的 27 支 .gd ＋ 快照附錄追加 3 支，共 30 支；z 軸再加 4 支（sim/layers.gd、
 # tests/cases_layers.gd 由 Z1 建，未建前計「缺」）；小隊再加 5 支（view/squads_view.gd、tests/cases_squads_view.gd 由 S2a 建，未建前計「缺」）。
@@ -41,6 +49,8 @@ const SCRIPTS_COMMON := [
 	"res://data/mechs.gd",
 	"res://data/scales.gd",
 	"res://data/bodies.gd",
+	"res://data/scenario_village.gd",
+	"res://data/skill_icons.gd",
 	"res://tests/verify.gd",
 ]
 const SCRIPTS_SIM := [
@@ -66,6 +76,12 @@ const SCRIPTS_SIM := [
 	"res://tests/cases_sides.gd",
 	"res://sim/separation.gd",
 	"res://tests/cases_anchor.gd",
+	"res://sim/loadouts.gd",
+	"res://sim/effects.gd",
+	"res://sim/skills.gd",
+	"res://sim/skill_ai.gd",
+	"res://sim/statuses.gd",
+	"res://sim/zones.gd",
 ]
 const SCRIPTS_VIEW := [
 	"res://view/projection.gd",
@@ -85,6 +101,10 @@ const SCRIPTS_VIEW := [
 	"res://tools/snapshot.gd",
 	"res://view/squads_view.gd",
 	"res://tests/cases_squads_view.gd",
+	"res://view/skill_aim.gd",
+	"res://view/skill_bar.gd",
+	"res://view/skill_icon.gd",
+	"res://view/draw_powers.gd",
 ]
 # T1 view3d 清單：尚未存在的計為「未建」不算失敗；OPTIONAL 存在才載入。
 const SCRIPTS_VIEW3D := [
@@ -103,6 +123,7 @@ const SCRIPTS_VIEW3D := [
 	"res://view3d/markers3d.gd",
 	"res://view3d/overlay3d.gd",
 	"res://view3d/input3d.gd",
+	"res://view3d/powers3d.gd",
 ]
 const SCRIPTS_VIEW3D_OPTIONAL := [
 	"res://view3d/voxel_mesh.gd",
@@ -133,6 +154,14 @@ const TESTS := [
 	["T19", "多方陣營", CASES_SIDES, "sim"],
 	["T20", "不動單位", CASES_ANCHOR, "sim"],
 	["T21", "陣營色與場景表", CASES_COLORS, "view"],
+	["T22", "分級與配裝", CASES_TIERS, "sim"],
+	["T23", "村莊場景", CASES_VILLAGE, "sim"],
+	["T24", "靈能與技能", CASES_SKILLS, "sim"],
+	["T25", "狀態", CASES_STATUSES, "sim"],
+	["T26", "地面區域", CASES_ZONES, "sim"],
+	["T27", "選招與圖示列", CASES_SKILL_VIEW, "view"],
+	["T28", "靈能與狀態畫面", CASES_POWERS_VIEW, "view3d"],
+	["T29", "村莊整場", CASES_VILLAGE_RUN, "sim"],
 ]
 
 var _fails: int = 0

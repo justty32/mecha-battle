@@ -63,6 +63,12 @@ func restart() -> void:
 	var scenario: Dictionary = Scenarios.make(_scenario)
 	D3.set_sides(scenario.get("sides", []))
 	world = SimWorld.create(defs, _switches, scenario)
+	if world == null:
+		# 場景寫錯：create 已報錯，這裡只負責收掉冒煙，不留空畫面一直跑。
+		if _smoke_frames > 0:
+			print("SMOKE FAIL 場景不合法 scenario=%s" % _scenario)
+		get_tree().quit(1)
+		return
 	clock = SimClock.create(defs)
 	_wire()
 

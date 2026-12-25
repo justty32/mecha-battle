@@ -4,12 +4,14 @@ extends RefCounted
 const Movement = preload("res://sim/movement.gd")
 const Layers = preload("res://sim/layers.gd")
 const Squads = preload("res://sim/squads.gd")
+const Skills = preload("res://sim/skills.gd")
 const MOVE: String = "MOVE"
 const ATTACK: String = "ATTACK"
 const STOP: String = "STOP"
 const LAYER: String = "LAYER"
 const PLACE: String = "PLACE"
 const REMOVE: String = "REMOVE"
+const SKILL: String = "SKILL"
 
 
 static func apply(world, order: Dictionary) -> bool:
@@ -33,6 +35,9 @@ static func apply(world, order: Dictionary) -> bool:
 			return false
 		MOVE, ATTACK, STOP, LAYER:
 			return _units_order(world, order)
+		SKILL:
+			# 不走上面那支：放招不清掉現有命令，所以能邊走邊放。
+			return Skills.order(world, order)
 	return false
 
 

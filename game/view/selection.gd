@@ -4,6 +4,8 @@ const Proj = preload("res://view/projection.gd")
 const DrawOrder = preload("res://view/draw_order.gd")
 
 var ids: Array = []
+## 正在選招：{skill, caster, target_id, pos, why}；空的＝沒在選。規則見 skill_aim.gd。
+var aim: Dictionary = {}
 
 
 func choose(hits: Array, additive: bool = false) -> void:
