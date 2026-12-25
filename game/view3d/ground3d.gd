@@ -3,6 +3,7 @@ extends Node3D
 
 const Mats = preload("res://view3d/materials3d.gd")
 const Coords3 = preload("res://view3d/coords3d.gd")
+const Commands = preload("res://view/commands.gd")
 
 var _points: Array[Node3D] = []
 
@@ -85,7 +86,7 @@ func sync_points(world: Variant, d3: Dictionary) -> void:
 
 
 static func _capturing_team(point: Variant, world: Variant) -> int:
-	# 以圈內唯一陣營顯示佔領色，不依賴模擬私有的佔領計時欄位。
+	# 圈內沒有互相為敵的才算佔領中（盟友同站取編號小的一方），不依賴模擬私有的佔領計時欄位。
 	var team: int = -1
 	for unit in world.units:
 		if not unit.get("alive"):
@@ -94,7 +95,7 @@ static func _capturing_team(point: Variant, world: Variant) -> int:
 		if position.distance_to(point.get("pos")) > float(point.get("radius")):
 			continue
 		var candidate: int = int(unit.get("team"))
-		if team >= 0 and team != candidate:
+		if team >= 0 and Commands.is_hostile(world, team, candidate):
 			return -1
-		team = candidate
+		team = candidate if team < 0 else mini(team, candidate)
 	return team

@@ -40,7 +40,7 @@ static func _advance(world, unit) -> void:
 	var enemy = _nearest_enemy(world, unit, INF)
 	var best: float = unit.pos.distance_squared_to(enemy.pos) if enemy != null else INF
 	var objective: Dictionary = {}
-	for point in world.points:
+	for point in world.points if not unit.anchored else []:
 		# 自己與盟友的點都不用去搶。
 		if point.owner != -1 and not world.hostile(unit.team, point.owner):
 			continue

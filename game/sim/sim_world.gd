@@ -182,7 +182,7 @@ func digest() -> int:
 			unit.suppression, unit.alive, unit.stuck_ticks, unit.stuck_distance,
 			unit.stuck_retries, unit.path_epoch, unit.goal, unit.last_target_pos,
 			unit.last_repath_tick, unit.layer, unit.layer_to, unit.shift_left,
-			unit.alt, unit.prev_alt, unit.squad_id])
+			unit.alt, unit.prev_alt, unit.squad_id, unit.anchored, unit.host_id])
 	var cells: Array = []
 	for k in range(grids.size()):
 		var layer_cells: Array = []
@@ -194,4 +194,5 @@ func digest() -> int:
 		cells.append(layer_cells)
 	return hash([cfg, tick, dt, unit_state, buildings, points, winner,
 		order_log, path_epoch, events, next_building_id, cells,
-		contacted_enemies, point_hold_team, point_hold_ticks, squads, next_squad_id])
+		contacted_enemies, point_hold_team, point_hold_ticks, squads, next_squad_id,
+		sides, hostility, winners])

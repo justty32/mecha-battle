@@ -7,7 +7,7 @@ const HOME := Vector2(10.5, 6.5)
 
 
 func run(_name: String, ctx: Dictionary) -> String:
-	for check in [_spawn_case, _orders_case, _attack_case, _pass_case, _overlap_case, _solid_case, _arrive_case, _repeat_case]:
+	for check in [_spawn_case, _orders_case, _attack_case, _pass_case, _overlap_case, _solid_case, _arrive_case, _repeat_case, _refuse_case]:
 		var reason: String = check.call(ctx)
 		if reason != "":
 			return reason
@@ -180,3 +180,25 @@ func _repeat_case(ctx: Dictionary) -> String:
 			world.step()
 		digests.append(world.digest())
 	return "" if digests[0] == digests[1] else "有不動單位時兩次跑 digest 不同"
+
+
+## 不動單位不收 MOVE／LAYER：單獨下回 false 且不進命令紀錄；混選時略過它、它的 ATTACK 留著；AI 不叫它去佔點。
+func _refuse_case(ctx: Dictionary) -> String:
+	var world = _world(ctx, [_anchor(), _spawn(HOME + Vector2(4.0, 0.0)), _spawn(Vector2(20.5, 6.5), 1)])
+	for order in [{"type": "MOVE", "unit_ids": [1], "pos": Vector2(18.5, 6.5)}, {"type": "LAYER", "unit_ids": [1], "layer": 1}]:
+		if world.submit(order) or not world.order_log.is_empty():
+			return "只有不動單位的 %s 應拒收" % order.type
+	if not world.submit({"type": "ATTACK", "unit_ids": [1], "target_id": 3}) or not world.submit({"type": "MOVE", "unit_ids": [1, 2], "pos": Vector2(16.5, 6.5)}):
+		return "混選的 MOVE 應收下"
+	if world.units_by_id[1].order.get("type", "") != "ATTACK" or world.units_by_id[2].order.get("type", "") != "MOVE":
+		return "混選 MOVE 應略過不動單位並保留它的 ATTACK"
+	var defs: Dictionary = ctx.defs.duplicate(true)
+	var switches: Dictionary = ctx.switches.duplicate(true)
+	switches.enemy_mode = "advance"
+	var ai = SimWorld.create(defs, switches, {"units": [_anchor(Vector2(40.5, 16.5), 1), _spawn(Vector2(4.5, 28.5))], "points": [{"pos": Vector2(24.0, 16.0), "radius": 2.0}]})
+	for i in range(60):
+		ai.step()
+	for entry in ai.order_log:
+		if str(entry).contains("MOVE"):
+			return "AI 對不動單位下了 MOVE"
+	return ""

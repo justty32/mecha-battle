@@ -50,7 +50,12 @@ static func _units_order(world, order: Dictionary) -> bool:
 	ids.sort()
 	var selected: Array = []
 	for id in ids:
+		# 不動單位不收移動與升降：混選時略過，全是不動單位就拒收。
+		if world.units_by_id[id].anchored and order.type in [MOVE, LAYER]:
+			continue
 		selected.append(world.units_by_id[id])
+	if selected.is_empty():
+		return false
 	var slots: Dictionary = {}
 	if order.type == LAYER or (order.type == MOVE and order.has("layer")):
 		if typeof(order.get("layer")) != TYPE_INT:

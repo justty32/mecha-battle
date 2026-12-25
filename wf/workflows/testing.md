@@ -34,7 +34,7 @@
 
 沒有 `trace-before.txt` 的機器改比 SHA256：`13d127dcafcd48bc5a85bdac6e5356ff8ebe7a3b19d67fbf1adbd45e906f2203`（Windows 4.7.2 與 Linux 4.8 跑出來相同）。
 
-Linux 自動把關：`bash dev/check.sh static` 查行數、sim 純度、只用 `preload`、InputMap、sim 不碰 autoload／addons、`game/` 無素材；`bash dev/check.sh trace` 跑基準軌跡並比 SHA256，加 `--perturb` 必須變紅。每個失敗一行 `CHECK FAIL <規則> <檔>:<行> <怎麼辦>`。`bash dev/verify.sh` 每次都含 static，`all`／`sim` 另含 trace。純度樣式與 SHA256 以本檔為準，腳本直接讀這裡，兩者各只能出現一次。`game/tests/`、`game/tools/` 可用 `load()`。Windows 的 `dev/verify.ps1` 還沒有這些檢查，照上表手動跑。
+Linux 自動把關：`bash dev/check.sh static` 查行數、sim 純度、只用 `preload`、InputMap、sim 不碰 autoload／addons、`game/` 無素材；`bash dev/check.sh trace` 跑基準軌跡並比 SHA256，加 `--perturb` 必須變紅。每個失敗一行 `CHECK FAIL <規則> <檔>:<行> <怎麼辦>`。`bash dev/verify.sh` 每次都含 static，`all`／`sim` 另含 trace；正常跑、破壞跑、軌跡三段同時跑，約 10 秒。要和別人同時跑 Godot 就設 `GODOT_LANE=<名>`（自己的鎖與使用者資料）。純度樣式與 SHA256 以本檔為準，腳本直接讀這裡，兩者各只能出現一次。`game/tests/`、`game/tools/` 可用 `load()`。Windows 的 `dev/verify.ps1` 還沒有這些檢查，照上表手動跑。
 
 Linux 這台：上面的 `dev/verify.ps1`、`dev/snapshot.ps1`、`dev/godot.ps1` 換成 `bash dev/verify.sh [sim|view|view3d]`、`bash dev/snapshot.sh sim`、`bash dev/godot.sh`，其餘引數與判準相同；硬規則指令用 `grep -nE`。對照表見 [dev-env](dev-env.md)。
 
