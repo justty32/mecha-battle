@@ -2,6 +2,9 @@ extends RefCounted
 ## 網格與材質共用快取；取出的資源由呼叫端視為唯讀。
 
 const D3 = preload("res://data/defs3d.gd")
+const Solid = preload("res://view3d/solid3d.gd")
+const OPAQUE = preload("res://view3d/solid.gdshader")
+const FADING = preload("res://view3d/solid_fade.gdshader")
 
 static var _meshes: Dictionary = {}
 static var _materials: Dictionary = {}
@@ -80,6 +83,32 @@ static func material(color: Color, opts: Dictionary = {}) -> StandardMaterial3D:
 	result.render_priority = priority
 	_materials[key] = result
 	return result
+
+
+## 不透明物共用的一份材質；fade < 1 是另一份半透明的（看穿建築用）。
+static func solid(fade: float = 1.0) -> ShaderMaterial:
+	var key: String = "solid %.2f" % fade
+	if not _materials.has(key):
+		var created: ShaderMaterial = ShaderMaterial.new()
+		created.shader = OPAQUE if fade >= 1.0 else FADING
+		if fade < 1.0:
+			created.set_shader_parameter("fade", fade)
+		_materials[key] = created
+	return _materials[key]
+
+
+## 陰影裡剩多少光，換環境時設一次。
+static func set_shade(up: Vector3, down: Vector3, fades: Array) -> void:
+	for fade in fades:
+		solid(fade).set_shader_parameter("shade_up", up)
+		solid(fade).set_shader_parameter("shade_down", down)
+
+
+## 很多列塊合成一張網格；key 相同就重用。
+static func solids(key: String, rows: Array, scale: Vector3, paint: Dictionary) -> Mesh:
+	if not _meshes.has(key):
+		_meshes[key] = Solid.build(rows, scale, paint)
+	return _meshes[key]
 
 
 static func clear_cache() -> void:

@@ -7,6 +7,7 @@ const Coords3 = preload("res://view3d/coords3d.gd")
 const Rig = preload("res://view3d/cam_rig.gd")
 const Mats = preload("res://view3d/materials3d.gd")
 const Builder = preload("res://view3d/mech_builder.gd")
+const Props = preload("res://view3d/props3d.gd")
 const Envs = preload("res://view3d/env3d.gd")
 const Ground = preload("res://view3d/ground3d.gd")
 const Markers = preload("res://view3d/markers3d.gd")
@@ -103,7 +104,7 @@ func sync_now(alpha: float) -> void:
 	_ensure_nodes()
 	if not _ground_ready:
 		var definition: Dictionary = Envs.definition(world.cfg)
-		Envs.apply(_light, _environment, definition)
+		Envs.apply(_light, _environment, definition, _d3)
 		_ground.setup(world, definition, _d3)
 		_ground_ready = true
 	else:
@@ -177,20 +178,21 @@ func _sync_buildings() -> void:
 		for child in _building_root.get_children():
 			_building_root.remove_child(child)
 			child.free()
+		var colors: Dictionary = Envs.definition(world.cfg)["props"]
 		for building in world.buildings:
 			var node: MeshInstance3D = MeshInstance3D.new()
 			var id: int = int(building.get("id"))
 			node.name = "Building_%d" % id
-			node.mesh = Mats.mesh({"type": "box", "size": Vector3.ONE})
+			var kind: String = str(building.get("kind"))
 			var box: AABB = Coords3.building_box(building, world.cfg)
-			node.transform = Transform3D(Basis.from_scale(box.size), box.get_center())
+			node.mesh = Props.mesh(kind, box.size, colors, _d3["paint"]["ink"], bool(world.cfg.buildings[kind]["blocks_fire"]))
+			node.position = box.get_center() - Vector3(0.0, box.size.y * 0.5, 0.0)
 			_building_root.add_child(node)
 			_buildings[id] = node
 		_epoch = int(world.path_epoch)
 	for building in world.buildings:
 		var node: MeshInstance3D = _buildings[int(building.get("id"))]
-		var color: Color = _d3["colors"][str(building.get("kind"))]
-		node.material_override = Mats.material(color, {"alpha": 0.5 if show_occluded else 1.0})
+		node.material_override = Mats.solid(0.5 if show_occluded else 1.0)
 
 
 func _apply_camera() -> void:
@@ -202,6 +204,7 @@ func _apply_camera() -> void:
 	_camera.size = proj.ortho_size()
 	_camera.near = float(_d3["camera"]["near"])
 	_camera.far = float(_d3["camera"]["far"])
+	_light.directional_shadow_max_distance = proj.distance * float(_d3["shadow"]["reach"])
 
 
 func push_events(events: Array) -> void:

@@ -57,8 +57,9 @@ func _run() -> void:
 				view.proj.focus = box.get_center()
 				view.proj.distance = maxf(28.0, maxf(box.size.x * 0.9, box.size.y * 1.6))
 			view.sync_now(1.0)
+			# 要走真的幀：引擎在幀與幀之間才把「先頂著用」的通用著色器換成編好的，只 force_draw 會量到換之前的（慢好幾倍）。
 			for frame in range(WARM):
-				RenderingServer.force_draw(false)
+				await process_frame
 			var frame_ms: Array = []
 			var sync_ms: Array = []
 			var gpu_ms: Array = []

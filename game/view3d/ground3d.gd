@@ -4,8 +4,10 @@ extends Node3D
 const Mats = preload("res://view3d/materials3d.gd")
 const Coords3 = preload("res://view3d/coords3d.gd")
 const Commands = preload("res://view/commands.gd")
+const Terrain = preload("res://view3d/terrain3d.gd")
 
 var _points: Array[Node3D] = []
+var _neutral: Color = Color.SLATE_GRAY
 
 
 func reset_world() -> void:
@@ -19,12 +21,9 @@ func setup(world: Variant, environment: Dictionary, d3: Dictionary) -> void:
 	reset_world()
 	var extent: Vector2 = Vector2(world.grid.w, world.grid.h)
 	if bool(environment["has_ground"]):
-		var floor_node: MeshInstance3D = MeshInstance3D.new()
-		floor_node.name = "Floor"
-		floor_node.mesh = Mats.mesh({"type": "plane", "size": extent})
-		floor_node.material_override = Mats.material(environment["ground_color"])
-		floor_node.position = Coords3.to_world(extent * 0.5)
-		add_child(floor_node)
+		_add_solid("Floor", Terrain.floor_mesh(extent, environment["ground"]))
+	elif environment.has("stars"):
+		_add_solid("Stars", Terrain.stars_mesh(extent, int(environment["stars"])))
 	var vertices: PackedVector3Array = []
 	var lift: float = float(world.cfg.view.sort_bias)
 	for x in range(world.grid.w + 1):
@@ -44,7 +43,17 @@ func setup(world: Variant, environment: Dictionary, d3: Dictionary) -> void:
 	grid_node.material_override = Mats.material(environment["grid_color"], {"unshaded": true})
 	grid_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(grid_node)
+	_neutral = environment["neutral"]
 	sync_points(world, d3)
+
+
+func _add_solid(label: String, mesh: Mesh) -> void:
+	var node: MeshInstance3D = MeshInstance3D.new()
+	node.name = label
+	node.mesh = mesh
+	node.material_override = Mats.solid()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
 
 
 func sync_points(world: Variant, d3: Dictionary) -> void:
@@ -72,7 +81,8 @@ func sync_points(world: Variant, d3: Dictionary) -> void:
 		ring.mesh = Mats.mesh({"type": "torus", "inner_radius": 1.0 - width, "outer_radius": 1.0})
 		ring.scale = Vector3(radius, 1.0, radius)
 		ring.position.y = width * 0.5
-		ring.material_override = Mats.material(Mats.team_color(int(point.get("owner")), d3), {"unshaded": true})
+		var owner: int = int(point.get("owner"))
+		ring.material_override = Mats.material(Mats.team_color(owner, d3) if owner >= 0 else _neutral, {"unshaded": true})
 		var disk: MeshInstance3D = root.get_node("Progress") as MeshInstance3D
 		var progress: float = clampf(float(point.get("progress")), 0.0, 1.0)
 		disk.visible = progress > 0.0
