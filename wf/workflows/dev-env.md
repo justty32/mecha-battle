@@ -22,6 +22,7 @@
 | 驗證 | `bash dev/verify.sh`（或加 `sim`／`view`／`view3d`），末行 `VERIFY OK` |
 | agent 跑 Godot | `bash dev/godot.sh --headless --path game …`（引數與 `godot.ps1` 相同）|
 | 快照 | `bash dev/snapshot.sh sim` |
+| 3D 出圖（不開視窗）| `bash dev/snapshot3d.sh game [--scenario=…]`；看外部模型 `… style <夾>` |
 | 開遊戲（使用者）| `bash dev/play.sh [2d] [space\|sea\|squads]`；agent 不得執行 |
 
 - 換執行檔：設 `GODOT_BIN`，或把 4.7.2 的 Linux 版 `Godot_v4.7.2-stable_linux.x86_64` 放專案根（優先於系統的）。
