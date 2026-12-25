@@ -69,7 +69,7 @@ func _pay_case(ctx: Dictionary) -> String:
 	world.step()
 	if foe.hp != 40.0 or not lord.casts.is_empty():
 		return "下一個 step 該掉 20 血，剩 %s" % foe.hp
-	var want: Dictionary = {"type": "skill", "id": 1, "skill": "arc", "from": HOME, "to": Vector2(9.5, 5.5), "target_id": 2, "hits": [2]}
+	var want: Dictionary = {"type": "skill", "id": 1, "skill": "arc", "from": HOME, "to": Vector2(9.5, 5.5), "target_id": 2, "hits": [2], "points": [Vector2(9.5, 5.5)]}
 	var seen: Array = _events(world, "skill")
 	if seen.size() != 2 or seen[0] != want or seen[1].skill != "frost_nail" or seen[1].hits != [2]:
 		return "事件不對：%s" % str(seen)
