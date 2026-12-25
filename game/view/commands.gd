@@ -3,8 +3,34 @@ extends RefCounted
 ## 供 2D、3D 共用下令與速度切換；main 參數保留給呼叫端一致，目前未用。
 
 
+## 這一方是不是玩家的；世界沒有 controls() 時退回「team 0＝玩家」。
+static func is_player(world, team: int) -> bool:
+	if world is Object and world.has_method("controls"):
+		return world.controls(team) == "player"
+	return team == 0
+
+
+## 兩方能否互打；世界沒有 hostile() 時退回「team 不同」。
+static func is_hostile(world, a: int, b: int) -> bool:
+	if world is Object and world.has_method("hostile"):
+		return world.hostile(a, b)
+	return a != b
+
+
+## 玩家蓋建築掛在哪一方：有單位的玩家方中編號最小者；找不到用 0。
+static func player_team(world) -> int:
+	var teams: Array = [0]
+	for unit in world.units:
+		teams.append(unit.team)
+	teams.sort()
+	for team in teams:
+		if is_player(world, team):
+			return team
+	return 0
+
+
 static func is_controllable(world, _main, unit) -> bool:
-	return unit.alive and (unit.team == 0 or world.cfg.enemy_mode == "player")
+	return unit.alive and (is_player(world, unit.team) or world.cfg.enemy_mode == "player")
 
 
 static func controllable_ids(world, main, ids: Array) -> Array:
@@ -30,7 +56,7 @@ static func order_right(world, main, clock, ids: Array, target_id: int, ground: 
 	var movers: Array = []
 	var attackers: Array = []
 	for id in controlled:
-		if target_id != -1 and world.units_by_id[target_id].team != world.units_by_id[id].team:
+		if target_id != -1 and is_hostile(world, world.units_by_id[id].team, world.units_by_id[target_id].team):
 			attackers.append(id)
 		else:
 			movers.append(id)
@@ -65,7 +91,7 @@ static func next_build_kind(cfg, kind: String) -> String:
 
 
 static func place(world, _main, clock, kind: String, cell: Vector2i) -> void:
-	submit(world, clock, {"type": "PLACE", "kind": kind, "cell": cell, "team": 0})
+	submit(world, clock, {"type": "PLACE", "kind": kind, "cell": cell, "team": player_team(world)})
 
 
 static func remove_at_cell(world, _main, clock, cell: Vector2i) -> void:

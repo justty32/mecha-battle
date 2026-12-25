@@ -2,14 +2,11 @@ extends RefCounted
 ## 所有長度由投影、機體與建築 defs 推導；顏色是可替換的佔位色。
 
 const Proj = preload("res://view/projection.gd")
+const D3 = preload("res://data/defs3d.gd")
 
 
 static func team_color(team: int) -> Color:
-	if team == 0:
-		return Color.DEEP_SKY_BLUE
-	if team == 1:
-		return Color.CORAL
-	return Color.SLATE_GRAY
+	return D3.team_color(team)
 
 
 static func poly(points: PackedVector2Array, fill: Color, stroke: Color = Color.TRANSPARENT, width: float = 1.0) -> Dictionary:
