@@ -10,8 +10,8 @@ const FILES := [
 	preload("res://data/skills.gd"), preload("res://data/mechs.gd"), preload("res://data/scales.gd"),
 	preload("res://data/bodies.gd"),
 ]
-## sim 已經會做的效果字；做好一個就加一個，NOTE 行就會少一個。
-const SUPPORTED := {"動詞": [], "形狀": [], "數值": [], "條件": []}
+## sim 已經會做的效果字，只有 effects.gd 那一份。
+const SUPPORTED: Dictionary = preload("res://sim/effects.gd").WORDS
 const WORDS := {
 	"stack": ["refresh", "add"], "aim": ["unit", "point", "dir", "self"], "who": ["enemy", "ally", "all", "self"],
 	"at": ["aim", "self"], "breaks": ["never", "lord_down"], "draw": ["full", "instanced"],

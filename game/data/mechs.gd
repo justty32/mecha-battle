@@ -55,6 +55,12 @@ static func data() -> Dictionary:
 		},
 		"loadouts": {
 			"militia_dig": {"name": "民兵", "frame": "digger", "skills": []},
+			"militia_mule": {"name": "民兵炮騾", "frame": "gun_mule", "skills": []},
+			"squire_frost": {"name": "侍從（霜）", "frame": "squire", "core": "minor_clean", "skills": ["frost_nail"]},
+			"squire_storm": {"name": "侍從（霆）", "frame": "squire", "core": "minor_clean", "skills": ["arc"]},
+			"trooper_volt": {"name": "鐵律制式（霜霆）", "frame": "trooper", "core": "minor_clean", "skills": ["arc", "frost_nail"]},
+			"crest_rime": {"name": "紋章機（霜釘）", "frame": "crest_a", "core": "relic_frost", "skills": ["frost_nail"]},
+			"lord_volt": {"name": "律七（霜霆）", "frame": "standard_lord", "core": "major_clean", "skills": ["arc", "frost_nail"]},
 			"trooper_ember": {"name": "鐵律制式（燼）", "frame": "trooper", "core": "minor_clean", "skills": ["ember_trail"]},
 			"hound_storm": {"name": "雪原獸機（霆）", "frame": "hound", "core": "minor_bio", "skills": ["arc"]},
 			"squire_sand": {"name": "侍從（砂）", "frame": "squire", "core": "minor_clean", "skills": ["dust"]},

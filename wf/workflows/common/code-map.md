@@ -9,7 +9,7 @@
 <!-- wf-nav -->
 | 領域 | 檔案 | 職責 | 測試在哪 |
 |------|------|------|---------|
-| data | `game/data/*.gd` | 數值 defs、開關、場景；3D 的鏡頭色彩、機體外型、環境；開放資料表（[契約](../planning/plans/2026-12-25-open-data-contracts.md)）| T3–T21 |
+| data | `game/data/*.gd` | 數值 defs、開關、場景；3D 的鏡頭色彩、機體外型、環境；開放資料表（[契約](../planning/plans/2026-12-25-open-data-contracts.md)）| T3–T29 |
 | sim | `game/sim/*.gd` | 純資料世界：格、尋路、移動避讓、推擠（`separation.gd`）、多方敵我（`sides.gd`）、戰鬥、命令、勝負、敵 AI | `tests/cases_sim.gd`（T3–T8）|
 | app | `game/app/*.gd`、`game/main.tscn` | 固定步長時鐘、主場景組裝、2D／3D 切換、冒煙、開關切換 | T6、T1、冒煙 |
 | view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端、共用下令與速度切換（`commands.gd`）| T2、快照 |
@@ -23,6 +23,8 @@
 **z 軸分層**散在各領域：sim `layers.gd`（層數、同層、升降、跨層距離、高度上下限驗證）與 `sim_world.gd`（讀場景選填 `z_min`／`z_max`／`max_layers`）、data `scenario_layers.gd`（分層場景）與 `environments.gd` 的 `layer_alts`、app `main.gd` 的 `--scenario=space|sea`、tools `trace.gd`（基準軌跡）、tests `cases_layers.gd`（T13–T15）、dev `play-space.cmd`／`play-sea.cmd`。
 
 **小隊單位**散在各領域：sim `squads.gd`（`enroll`／`bury` 小隊查表、`assign` 多隊多台時的方塊陣形，否則等同 `Movement.assign_slots`）與 `unit.gd` 的 `squad_id`、`sim_world.gd` 的 `squads`／`next_squad_id`；view `squads_view.gd`（`expand` 點一台選整隊、`groups`）、`hud.gd` 的 `SQ` 摘要行、view3d `markers3d.gd` 的隊環；data `scenario_squads.gd`（`--scenario=squads`）；tests `cases_squads.gd`（T16）、`cases_squads_view.gd`（T17）；dev `play-squads.cmd`。契約見 [小隊契約](../planning/plans/2026-12-10-squads-plan-contracts.md)。
+
+**靈能與技能**散在各領域（契約見 [開放資料契約](../planning/plans/2026-12-25-open-data-contracts.md)）：sim `loadouts.gd`（配裝展開、負載與輸出檢查）、`effects.gd`（效果動詞、形狀打到誰、`WORDS`）、`skills.gd`（下令、靈能、冷卻、結算）、`skill_ai.gd`、`statuses.gd`、`zones.gd`；view `skill_aim.gd`（選招與瞄準）、`skill_bar.gd`（圖示列）、`skill_icon.gd`、`power_feed.gd`（把世界整理成畫面要的純資料）；長相只在 `draw_powers.gd`（2D）與 view3d `powers3d.gd`（3D），要換外觀就換這兩支；data `skill_icons.gd`、`scenario_village.gd`（`--scenario=village`）；tests T22–T29；dev `play-village.cmd`。
 
 一列一個**領域**、不是一列一個檔；檔案欄可用 glob。表大到難讀就按領域拆成 `common/code-map/` 資料夾＋一個 index（照 [STRUCTURE](../../STRUCTURE.md) 四級成長軌跡）。
 

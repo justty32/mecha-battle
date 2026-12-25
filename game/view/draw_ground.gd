@@ -2,6 +2,8 @@ extends RefCounted
 
 const Shapes = preload("res://view/shapes.gd")
 const Proj = preload("res://view/projection.gd")
+const Feed = preload("res://view/power_feed.gd")
+const Powers = preload("res://view/draw_powers.gd")
 
 
 static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) -> Array:
@@ -18,6 +20,7 @@ static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) ->
 		var radii: Vector2 = Vector2(1.0, proj.ky) * point.radius * proj.cfg.cell_px * proj.zoom
 		out.append(Shapes.ring(center, radii, proj, Shapes.team_color(point.owner)))
 		out.append_array(Shapes.arc(center, radii, point.progress, proj, Color.GOLD))
+	out.append_array(Powers.draw(Feed.ground(world, selection, ui.get("main"), alpha), proj))
 	for u in world.units:
 		if not u.alive:
 			continue

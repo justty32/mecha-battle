@@ -2,6 +2,7 @@ extends RefCounted
 ## 冷卻、索敵與命中依 id 順序結算；死亡立即停火，移除留給 tick 尾端。
 
 const Layers = preload("res://sim/layers.gd")
+const Statuses = preload("res://sim/statuses.gd")
 
 
 static func step(world) -> void:
@@ -14,6 +15,8 @@ static func step(world) -> void:
 	_detect_contact(world)
 	for unit in world.units:
 		if not unit.alive:
+			continue
+		if not unit.statuses.is_empty() and Statuses.blocked(unit):
 			continue
 		var target = _select_target(world, unit)
 		# 指定攻擊的追擊目標由指令保留，不能被臨時索敵覆寫。
@@ -37,18 +40,29 @@ static func step(world) -> void:
 			var cooldown: float = rule.cooldown_ticks
 			if world.cfg.suppression_enabled and unit.suppression > world.cfg.suppression.threshold:
 				cooldown *= world.cfg.suppression.cd_mult
+			if not unit.statuses.is_empty():
+				cooldown = Statuses.mod(unit, "cooldown", cooldown)
 			weapon.cd_left = maxi(1, roundi(cooldown))
 			var shot: Dictionary = {"type": "shot", "from": unit.pos, "to": target.pos, "weapon": weapon.kind}
 			if Layers.count(world.cfg) > 1:
 				shot["from_alt"] = unit.alt
 				shot["to_alt"] = target.alt
 			world.events.append(shot)
-			target.hp = maxf(0.0, target.hp - rule.damage * multiplier)
+			hurt(world, target, rule.damage * multiplier)
 			if world.cfg.suppression_enabled:
 				target.suppression = minf(1.0, target.suppression + world.cfg.suppression.per_hit)
-			if target.hp <= 0.0:
-				target.alive = false
-				world.events.append({"type": "death", "id": target.id})
+
+
+## 扣血的唯一入口（武器、技能、狀態、區域）：扣血、破冰、死亡事件；移除留給 tick 尾端。
+static func hurt(world, target, amount: float) -> void:
+	if not target.alive:
+		return
+	target.hp = maxf(0.0, target.hp - amount)
+	if target.hp <= 0.0:
+		target.alive = false
+		world.events.append({"type": "death", "id": target.id})
+	elif not target.statuses.is_empty():
+		Statuses.on_damage(world, target, amount)
 
 
 static func visible_enemies(world, unit) -> Array:

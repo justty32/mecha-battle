@@ -12,6 +12,11 @@ const EnemyAI = preload("res://sim/enemy_ai.gd")
 const Layers = preload("res://sim/layers.gd")
 const Squads = preload("res://sim/squads.gd")
 const Sides = preload("res://sim/sides.gd")
+const Loadouts = preload("res://sim/loadouts.gd")
+const Skills = preload("res://sim/skills.gd")
+const SkillAI = preload("res://sim/skill_ai.gd")
+const Statuses = preload("res://sim/statuses.gd")
+const Zones = preload("res://sim/zones.gd")
 
 var cfg: Dictionary = {}
 var tick: int = 0
@@ -40,6 +45,11 @@ var point_hold_ticks: int = 0
 ## 小隊查表：squad_id → 存活成員 id（升序）；只查表，不拿來決定迭代順序。
 var squads: Dictionary = {}
 var next_squad_id: int = 1
+## 有核心或場景自帶區域才為真；假的時候技能、狀態、區域整段不跑。
+var powered: bool = false
+## 地上的區域，寫法見 zones.gd。
+var zones: Array = []
+var next_zone_id: int = 1
 
 
 static func _ticks(seconds: float, tick_hz: int) -> int:
@@ -72,6 +82,10 @@ static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary)
 	world.cfg.z_max = z_max
 	world.cfg.layer_alts = Layers.valid_alts(scenario.get("layer_alts"), max_layers, z_min, z_max)
 	world.cfg.layers.shift_ticks = _ticks(world.cfg.layers.shift_s, world.cfg.tick_hz)
+	wrong = Loadouts.install(world, scenario)
+	if wrong != "":
+		push_error("場景不合法：" + wrong)
+		return null
 	# 保留秒制原值，另外提供規則直接使用的整數 tick 欄位。
 	for weapon in world.cfg.weapons.values():
 		weapon.cooldown_ticks = _ticks(weapon.cooldown, world.cfg.tick_hz)
@@ -97,6 +111,9 @@ static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary)
 		world.points.append({"id": world.points.size() + 1, "pos": point.pos,
 			"radius": point.radius, "owner": -1, "progress": 0.0,
 			"capture_team": -1, "capture_ticks": 0})
+	# 場景自帶的區域：{pos, r, dur_s, every_s, do}，選填 team（預設 −1 無主）、layer、who（預設 all）。
+	for zone in scenario.get("zones", []):
+		Zones.add(world, zone, zone.get("who", "all"), {"team": zone.get("team", -1), "unit_id": 0, "skill": "", "layer": zone.get("layer", 0)}, zone.pos)
 	return world
 
 
@@ -113,6 +130,13 @@ func controls(team: int) -> String:
 	return "player" if control == "ai" and cfg.enemy_mode == "player" else control
 
 
+## 這台現在能不能放這招；""＝可以，否則回原因碼（見 skills.gd）。畫面層由此問，不直接用 sim 的檔。
+func can_cast(unit_id: int, skill_id: String, target_id: int, pos: Vector2) -> String:
+	if not units_by_id.has(unit_id):
+		return "no_skill"
+	return Skills.can_cast(self, units_by_id[unit_id], skill_id, target_id, pos)
+
+
 func submit(order: Dictionary) -> bool:
 	if not Orders.apply(self, order):
 		return false
@@ -122,6 +146,11 @@ func submit(order: Dictionary) -> bool:
 
 func step() -> void:
 	EnemyAI.step(self)
+	if powered:
+		SkillAI.step(self)
+		Statuses.step(self)
+		Skills.step(self)
+		Zones.step(self)
 	Movement.step(self)
 	Combat.step(self)
 	Objectives.step(self)
@@ -182,7 +211,7 @@ func digest() -> int:
 			unit.suppression, unit.alive, unit.stuck_ticks, unit.stuck_distance,
 			unit.stuck_retries, unit.path_epoch, unit.goal, unit.last_target_pos,
 			unit.last_repath_tick, unit.layer, unit.layer_to, unit.shift_left,
-			unit.alt, unit.prev_alt, unit.squad_id, unit.anchored, unit.host_id])
+			unit.alt, unit.prev_alt, unit.squad_id, unit.anchored, unit.host_id, unit.power_state()])
 	var cells: Array = []
 	for k in range(grids.size()):
 		var layer_cells: Array = []
@@ -195,4 +224,4 @@ func digest() -> int:
 	return hash([cfg, tick, dt, unit_state, buildings, points, winner,
 		order_log, path_epoch, events, next_building_id, cells,
 		contacted_enemies, point_hold_team, point_hold_ticks, squads, next_squad_id,
-		sides, hostility, winners])
+		sides, hostility, winners, powered, zones, next_zone_id])

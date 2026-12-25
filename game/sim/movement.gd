@@ -3,6 +3,7 @@ extends RefCounted
 
 const Layers = preload("res://sim/layers.gd")
 const Separation = preload("res://sim/separation.gd")
+const Statuses = preload("res://sim/statuses.gd")
 
 
 static func formation_slots(world, center: Vector2, count: int, spacing: float, radius: float, layer: int = 0) -> Array:
@@ -97,6 +98,8 @@ static func step(world) -> void:
 static func _velocity(world, unit) -> Vector2:
 	if unit.order.is_empty():
 		return Vector2.ZERO
+	if not unit.statuses.is_empty() and Statuses.blocked(unit):
+		return Vector2.ZERO
 	if unit.anchored:
 		_hold(world, unit)
 		return Vector2.ZERO
@@ -137,6 +140,8 @@ static func _velocity(world, unit) -> Vector2:
 	var speed: float = unit.speed
 	if world.cfg.suppression_enabled and unit.suppression > world.cfg.suppression.threshold:
 		speed *= world.cfg.suppression.speed_mult
+	if not unit.statuses.is_empty():
+		speed = Statuses.mod(unit, "speed", speed)
 	var direction: Vector2 = offset.normalized()
 	var velocity: Vector2 = direction * minf(speed, offset.length() / world.dt)
 	if unit.path_i == unit.path.size() - 1:
@@ -199,6 +204,9 @@ static func _can_attack(world, unit, target) -> bool:
 
 static func _finish(world, unit) -> void:
 	if unit.anchored or unit.order.is_empty() or Layers.shifting(unit):
+		return
+	# 被凍住不算卡住，命令留著解凍後接著做。
+	if not unit.statuses.is_empty() and Statuses.blocked(unit):
 		return
 	if unit.order.type == "LAYER":
 		if unit.layer == unit.order.layer:

@@ -5,6 +5,9 @@ const Coords3 = preload("res://view3d/coords3d.gd")
 const D3 = preload("res://data/defs3d.gd")
 const DrawList = preload("res://view/draw_list.gd")
 const Hud = preload("res://view/hud.gd")
+const Powers = preload("res://view/draw_powers.gd")
+const Feed = preload("res://view/power_feed.gd")
+const ZONE_LABEL_PX := 26
 
 var main: Variant
 var clock: Variant
@@ -40,7 +43,8 @@ func _draw_overlay() -> void:
 			continue
 		var hp: float = float(unit.get("hp"))
 		var maximum: float = float(unit.get("max_hp"))
-		if hp >= maximum and not world_view.selection.ids.has(unit.get("id")):
+		var drained: bool = float(unit.get("energy")) < float(unit.get("energy_max"))
+		if hp >= maximum and not drained and not world_view.selection.ids.has(unit.get("id")):
 			continue
 		var head: Vector3 = Coords3.to_world(Coords3.unit_pos(unit, alpha),
 			Coords3.unit_alt_at(unit, alpha) + float(unit.get("height")))
@@ -49,10 +53,18 @@ func _draw_overlay() -> void:
 			continue
 		var origin: Vector2 = projected["pos"] - Vector2(bar_size.x * 0.5, bar_size.y + float(bar["dy"]))
 		var area: Rect2 = Rect2(origin, bar_size)
+		var energy: Array = Powers.energy_bar(unit, area)
 		_canvas.draw_rect(area, colors["hp_bg"])
 		area.size.x *= clampf(hp / maximum, 0.0, 1.0) if maximum > 0.0 else 0.0
 		if area.has_area():
 			_canvas.draw_rect(area, colors["hp_fg"])
+		for part in energy:
+			_canvas.draw_rect(part.area, part.color)
+	for item in Feed.ground(world, world_view.selection, main, alpha):
+		if item.kind == "zone":
+			var spot: Dictionary = world_view.proj.project(item.at, viewport)
+			if spot["visible"]:
+				_zone_label(spot["pos"], item.label)
 	var box: Rect2 = world_view.box_rect
 	if box.has_area():
 		_canvas.draw_rect(box.abs(), colors["box"], false)
@@ -63,3 +75,11 @@ func _draw_overlay() -> void:
 		_canvas.draw_string(ThemeDB.fallback_font, Vector2.ONE * float(style["font_size"]),
 			"RAY %.6f deg ORIGIN %.6f" % [error["angle"], error["origin"]], HORIZONTAL_ALIGNMENT_LEFT, -1.0,
 			int(style["font_size"]), colors["select"])
+
+
+func _zone_label(center: Vector2, label: String) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var size: int = ZONE_LABEL_PX
+	var at: Vector2 = center + Vector2(-0.5 * font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x, 0.35 * size)
+	_canvas.draw_string_outline(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, int(size * 0.3), Color.BLACK)
+	_canvas.draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size)

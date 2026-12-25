@@ -1,6 +1,8 @@
 extends RefCounted
 ## 現行指令與移動記憶均屬於單位；武器 cd_left 的單位是 tick。
 
+const Loadouts = preload("res://sim/loadouts.gd")
+
 var id: int
 var team: int
 var kind: String
@@ -37,9 +39,23 @@ var squad_id: int = 0
 var anchored: bool = false
 ## 所屬巨體 id；0＝獨立單位。目前只記錄，規則還沒有用到。
 var host_id: int = 0
+## 分級、體系、核心（沒有就是空字串）與靈能；energy_regen 是每 tick。舊機體全空。
+var tier: String = ""
+var system: String = ""
+var core: String = ""
+var energy: float = 0.0
+var energy_max: float = 0.0
+var energy_regen: float = 0.0
+## 會的招 [{id, cd_left}]，長度不限；casts＝已付靈能、等生效的 [{skill, target_id, pos, left}]。
+var skills: Array = []
+var casts: Array = []
+## 身上的狀態與算好的數值修正，寫法見 statuses.gd。
+var statuses: Dictionary = {}
+var mods: Dictionary = {}
 
 
-func _init(number: int, spawn: Dictionary, cfg: Dictionary) -> void:
+func _init(number: int, raw: Dictionary, cfg: Dictionary) -> void:
+	var spawn: Dictionary = Loadouts.resolve(cfg, raw)
 	id = number
 	team = spawn.team
 	kind = spawn.kind
@@ -60,8 +76,22 @@ func _init(number: int, spawn: Dictionary, cfg: Dictionary) -> void:
 	max_hp = frame.hp
 	hp = max_hp
 	speed = frame.speed
-	for weapon_kind in frame.weapons:
+	for weapon_kind in spawn.get("weapons", frame.weapons):
 		weapons.append({"kind": weapon_kind, "cd_left": 0})
+	tier = frame.get("tier", "")
+	system = frame.get("system", "")
+	core = spawn.get("core", "")
+	if core != "":
+		energy_max = cfg.cores[core].pool
+		energy = energy_max
+		energy_regen = cfg.cores[core].regen / float(cfg.tick_hz)
+	for skill_id in spawn.get("skills", []):
+		skills.append({"id": skill_id, "cd_left": 0})
+
+
+## 給 digest 用：新欄全在這裡，加欄只改這行。
+func power_state() -> Array:
+	return [tier, system, core, energy, energy_max, energy_regen, skills, casts, statuses, mods]
 
 
 func stop() -> void:
