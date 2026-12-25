@@ -1,15 +1,15 @@
 extends RefCounted
 ## 網格與材質共用快取；取出的資源由呼叫端視為唯讀。
 
+const D3 = preload("res://data/defs3d.gd")
+
 static var _meshes: Dictionary = {}
 static var _materials: Dictionary = {}
 static var _warned: Dictionary = {}
 
 
-static func team_color(team: int, d3: Dictionary) -> Color:
-	var colors: Dictionary = d3["colors"]
-	var teams: Array = colors["team"]
-	return teams[team] if team >= 0 and team < teams.size() else colors.get("neutral", Color.WHITE)
+static func team_color(team: int, _d3: Dictionary) -> Color:
+	return D3.team_color(team)
 
 
 static func mesh(def: Dictionary) -> Mesh:

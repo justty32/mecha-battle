@@ -4,6 +4,7 @@ const Shapes = preload("res://view/shapes.gd")
 const Proj = preload("res://view/projection.gd")
 const Selection = preload("res://view/selection.gd")
 const DrawOrder = preload("res://view/draw_order.gd")
+const Commands = preload("res://view/commands.gd")
 
 
 static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) -> Array:
@@ -14,7 +15,7 @@ static func build(world, proj, selection, ui: Dictionary, alpha: float = 1.0) ->
 		if entry.kind != "unit":
 			continue
 		var u = entry.item
-		if ui.get("show_occluded", true) and (u.team == 0 or selection.ids.has(u.id)):
+		if ui.get("show_occluded", true) and (Commands.is_player(world, u.team) or selection.ids.has(u.id)):
 			if _occluded(u, ordered.slice(i + 1), world.cfg, proj, alpha):
 				out.append_array(Shapes.unit(u, proj, alpha, true))
 		var top: Vector2 = proj.project(Proj.unit_pos(u, alpha), u.height)

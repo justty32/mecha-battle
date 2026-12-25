@@ -1,6 +1,29 @@
 extends RefCounted
 ## 3D 呈現層的數值（鏡頭、顏色、點選、HUD）；所有 3D 檔的數值都從這裡取。
-## 陣營色複製自 2D shapes.gd 的 team_color（2D 不改讀法）。
+## 陣營色的唯一來源（2D、3D 共用）：第 N 方用預設色序第 N 個，場景可逐方覆蓋。
+
+## 預設色序；前兩個是原本的兩色。
+const TEAM_COLORS: Array = [Color.DEEP_SKY_BLUE, Color.CORAL, Color("a45cff"), Color("3cb44b"),
+	Color("ffd21f"), Color("f032a0"), Color("9a6324"), Color("2f55d4")]
+
+## 目前場景各方的指定色；索引＝team，null＝用預設。
+static var _side_colors: Array = []
+
+
+## sides：場景的 sides 列（可省的 color 鍵為 Color 或 "#rrggbb"）；每次開局都要叫，空陣列＝清掉上一局。
+static func set_sides(sides: Array) -> void:
+	_side_colors = sides.map(func(side): return Color(side.color) if side.has("color") else null)
+
+
+## team < 0（中立、無主）回 neutral；超過色序時從第三色起循環，不與前兩方撞色。
+static func team_color(team: int) -> Color:
+	if team < 0:
+		return Color.SLATE_GRAY
+	if team < _side_colors.size() and _side_colors[team] != null:
+		return _side_colors[team]
+	if team < TEAM_COLORS.size():
+		return TEAM_COLORS[team]
+	return TEAM_COLORS[2 + (team - 2) % (TEAM_COLORS.size() - 2)]
 
 
 static func data() -> Dictionary:
@@ -20,8 +43,6 @@ static func data() -> Dictionary:
 			"near": 0.1, "far": 400.0,
 		},
 		"colors": {
-			"team": [Color.DEEP_SKY_BLUE, Color.CORAL],
-			"neutral": Color.SLATE_GRAY,
 			"dark_k": 0.55, "light_k": 1.35,
 			"block": Color(0.45, 0.45, 0.5),
 			"cover": Color(0.55, 0.5, 0.35),
