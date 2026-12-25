@@ -29,6 +29,7 @@
 
 ## roadmap（會做，何時）
 
+<!-- wf-nav -->
 | 事項 | 何時 / 順序 | 前提 |
 |------|------------|---------|
 | 佔位符原型（L0 →（L1 ∥ L2）→ L3）| 已完成（2026-12-08）| spec／plan 已封存；現行契約見 [原型契約](planning/plans/2026-12-08-prototype-plan-contracts.md)；交接書在 `dispatch/handoffs/done/` |
