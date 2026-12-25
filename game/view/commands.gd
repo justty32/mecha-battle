@@ -41,12 +41,27 @@ static func controllable_ids(world, main, ids: Array) -> Array:
 	return out
 
 
-static func submit(world, clock, order: Dictionary) -> void:
-	if clock.paused and not world.cfg.orders_while_paused and order.type in ["MOVE", "ATTACK", "STOP", "LAYER"]:
-		return
+## 現在收不收這種命令：暫停中看開關 orders_while_paused。
+static func accepts(world, clock, type: String) -> bool:
+	return not clock.paused or world.cfg.orders_while_paused or not type in ["MOVE", "ATTACK", "STOP", "LAYER", "SKILL"]
+
+
+static func submit(world, clock, order: Dictionary) -> bool:
+	if not accepts(world, clock, order.type):
+		return false
 	if order.has("unit_ids") and order.unit_ids.is_empty():
-		return
-	world.submit(order)
+		return false
+	return world.submit(order)
+
+
+## 叫一台放招；spot＝{target_id, pos}，照這招瞄什麼只送用得到的那個。
+static func cast(world, clock, id: int, skill_id: String, spot: Dictionary) -> bool:
+	var order: Dictionary = {"type": "SKILL", "unit_ids": [id], "skill": skill_id}
+	match world.cfg.skills[skill_id].aim:
+		"unit": order["target_id"] = spot.target_id
+		"self": order["pos"] = world.units_by_id[id].pos
+		_: order["pos"] = spot.pos
+	return submit(world, clock, order)
 
 
 static func order_right(world, main, clock, ids: Array, target_id: int, ground: Vector2) -> void:

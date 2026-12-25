@@ -17,7 +17,7 @@ static func step(world) -> void:
 static func _think(world, unit) -> void:
 	for entry in unit.skills:
 		var target = _nearest(world, unit, entry.id)
-		if target == null or _carries(world.cfg.skills[entry.id], target):
+		if target == null:
 			continue
 		var request: Dictionary = {"type": "SKILL", "unit_ids": [unit.id], "skill": entry.id}
 		match world.cfg.skills[entry.id].aim:
@@ -27,7 +27,7 @@ static func _think(world, unit) -> void:
 			return
 
 
-## 這招現在放得到的最近敵人；同距取 id 小。
+## 這招現在放得到、身上還沒有這招狀態的最近敵人；同距取 id 小。
 static func _nearest(world, unit, skill_id: String):
 	var skill: Dictionary = world.cfg.skills[skill_id]
 	if not skill.parts.any(func(part) -> bool: return part.who in ["enemy", "all"]):
@@ -36,7 +36,7 @@ static func _nearest(world, unit, skill_id: String):
 	var best: float = INF
 	for enemy in Combat.visible_enemies(world, unit):
 		var distance: float = Layers.dist(unit, enemy)
-		if distance < best and _covers(world, unit, skill, enemy) and Skills.can_cast(world, unit, skill_id, enemy.id, enemy.pos) == "":
+		if distance < best and not _carries(skill, enemy) and _covers(world, unit, skill, enemy) and Skills.can_cast(world, unit, skill_id, enemy.id, enemy.pos) == "":
 			nearest = enemy
 			best = distance
 	return nearest

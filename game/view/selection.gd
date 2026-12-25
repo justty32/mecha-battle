@@ -2,6 +2,7 @@ extends RefCounted
 
 const Proj = preload("res://view/projection.gd")
 const DrawOrder = preload("res://view/draw_order.gd")
+const SkillAim = preload("res://view/skill_aim.gd")
 
 var ids: Array = []
 ## 正在選招：{skill, caster, target_id, pos, why}；空的＝沒在選。規則見 skill_aim.gd。
@@ -19,6 +20,7 @@ func choose(hits: Array, additive: bool = false) -> void:
 
 func prune(world) -> void:
 	ids = ids.filter(func(id): return world.units_by_id.has(id) and world.units_by_id[id].alive)
+	aim = SkillAim.prune(world, ids, aim)
 
 
 static func body_rect(unit, proj, alpha: float = 1.0) -> Rect2:
