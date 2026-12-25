@@ -74,12 +74,14 @@ func _icons_case(_ctx: Dictionary) -> String:
 			return "技能 %s 沒有圖示" % id
 	for id in icons:
 		for stroke in icons[id]:
+			if not stroke[1] in ["main", "light"] and not Color.html_is_valid(stroke[1]):
+				return "圖示 %s 的顏色 %s 不對" % [id, stroke[1]]
 			if stroke[0] == "fill":
 				var points: PackedVector2Array = []
-				for i in range(1, stroke.size()):
+				for i in range(2, stroke.size()):
 					points.append(Vector2(stroke[i][0], stroke[i][1]))
 				if Geometry2D.triangulate_polygon(points).is_empty():
 					return "圖示 %s 有填不滿的多邊形" % id
-			elif not stroke[0] in ["line", "ring", "disc"]:
+			elif stroke[0] != "line" or not stroke[2] is int and not stroke[2] is float:
 				return "圖示 %s 用了不認得的畫法 %s" % [id, stroke[0]]
 	return ""
