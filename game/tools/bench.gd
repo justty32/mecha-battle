@@ -128,11 +128,18 @@ func _run_tick() -> void:
 		_report(layout, SYSTEMS, false, REPS)
 
 
-func _run_sub() -> bool:
+## 拆步計時要呼叫 movement 的私有函式；少一支就整個跳過。
+func _can_split() -> bool:
 	for name in ["_velocity", "_resolve_pair", "_finish"]:
 		if not _movement.get_script_method_list().any(func(m): return m.name == name):
-			_say("SKIP sub：movement.gd 已沒有 %s" % name)
-			return true
+			_say("SKIP 拆步：movement.gd 已沒有 %s" % name)
+			return false
+	return true
+
+
+func _run_sub() -> bool:
+	if not _can_split():
+		return true
 	for layout in ["contact", "march"]:
 		_report(layout, Step.SUBS, true, 1)
 	return true
@@ -140,8 +147,9 @@ func _run_sub() -> bool:
 
 func _run_verify() -> bool:
 	var all_ok: bool = true
+	var splits: Array = [false, true] if _can_split() else [false]
 	for layout in ["contact", "march"]:
-		for split in [false, true]:
+		for split in splits:
 			var normal = Fixture.battle(_n, _map, layout)
 			var outside = Fixture.battle(_n, _map, layout)
 			var began: int = Time.get_ticks_usec()
