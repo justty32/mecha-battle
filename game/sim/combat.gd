@@ -54,7 +54,7 @@ static func step(world) -> void:
 static func visible_enemies(world, unit) -> Array:
 	var enemies: Array = []
 	for other in world.units:
-		if other.alive and other.team != unit.team:
+		if other.alive and world.hostile(unit.team, other.team):
 			enemies.append(other)
 	return enemies
 
@@ -104,12 +104,12 @@ static func _cover_multiplier(world, from: Vector2, to: Vector2, layer: int = 0)
 
 
 static func _detect_contact(world) -> void:
-	# 每個敵人首次進入玩家的任一武器射程時只通知一次。
+	# 每個敵人首次進入玩家的任一武器射程時只通知一次。玩家方照場景的 sides，不受 enemy_mode 影響。
 	for enemy in world.units:
-		if not enemy.alive or enemy.team != 1 or world.contacted_enemies.has(enemy.id):
+		if not enemy.alive or world.contacted_enemies.has(enemy.id):
 			continue
 		for player in world.units:
-			if player.alive and player.team == 0 and in_range(world, player, enemy):
+			if player.alive and world.sides[player.team].control == "player" and world.hostile(player.team, enemy.team) and in_range(world, player, enemy):
 				world.contacted_enemies[enemy.id] = true
 				world.events.append({"type": "contact", "id": enemy.id})
 				break

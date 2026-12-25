@@ -19,7 +19,7 @@ static func apply(world, order: Dictionary) -> bool:
 		PLACE:
 			if typeof(order.get("kind")) != TYPE_STRING or typeof(order.get("cell")) != TYPE_VECTOR2I or typeof(order.get("team")) != TYPE_INT:
 				return false
-			if not order.team in [-1, 0, 1] or not world.grid.can_place(order.kind, order.cell, world.units):
+			if order.team < -1 or order.team >= world.sides.size() or not world.grid.can_place(order.kind, order.cell, world.units):
 				return false
 			world.add_building(order.kind, order.cell, order.team)
 			return true
@@ -81,7 +81,7 @@ static func _units_order(world, order: Dictionary) -> bool:
 		if not target.alive:
 			return false
 		for unit in selected:
-			if unit.team == target.team:
+			if not world.hostile(unit.team, target.team):
 				return false
 	for unit in selected:
 		unit.stop()

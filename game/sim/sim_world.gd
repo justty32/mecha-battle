@@ -11,6 +11,7 @@ const Objectives = preload("res://sim/objectives.gd")
 const EnemyAI = preload("res://sim/enemy_ai.gd")
 const Layers = preload("res://sim/layers.gd")
 const Squads = preload("res://sim/squads.gd")
+const Sides = preload("res://sim/sides.gd")
 
 var cfg: Dictionary = {}
 var tick: int = 0
@@ -24,6 +25,11 @@ var units_by_id: Dictionary = {}
 var buildings: Array = []
 var points: Array = []
 var winner: int = -1
+## 一起贏的各方（升序）；winner 是其中第一個，未分勝負時是空的。
+var winners: Array = []
+## 第幾方 → 場景 sides 的那一項；敵對表見 sides.gd，外面一律問 hostile()。
+var sides: Array = []
+var hostility: Dictionary = {}
 var order_log: Array = []
 var path_epoch: int = 0
 var events: Array = []
@@ -40,11 +46,19 @@ static func _ticks(seconds: float, tick_hz: int) -> int:
 	return maxi(1, roundi(seconds * tick_hz))
 
 
+## 場景的 sides、hostile、map_size 或 team 寫錯時報錯並回 null，不建半套世界。
 static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary):
+	var wrong: String = Sides.check(scenario)
+	if wrong != "":
+		push_error("場景不合法：" + wrong)
+		return null
 	var world = new()
+	world.sides = Sides.of(scenario)
+	world.hostility = Sides.hostility(scenario, world.sides.size())
 	world.cfg = defs.duplicate(true)
 	world.cfg.merge(switches.duplicate(true), true)
 	world.dt = 1.0 / float(world.cfg.tick_hz)
+	world.cfg.map_size = scenario.get("map_size", world.cfg.map_size)
 	world.cfg.env = scenario.get("env", "ground")
 	var z_min_value: Variant = scenario.get("z_min", 0.0)
 	var z_min: float = float(z_min_value) if typeof(z_min_value) == TYPE_INT or typeof(z_min_value) == TYPE_FLOAT else 0.0
@@ -84,6 +98,19 @@ static func create(defs: Dictionary, switches: Dictionary, scenario: Dictionary)
 			"radius": point.radius, "owner": -1, "progress": 0.0,
 			"capture_team": -1, "capture_ticks": 0})
 	return world
+
+
+## 這兩方打不打；同一方、盟友、中立與不存在的方（含 -1）都是 false。
+func hostile(team_a: int, team_b: int) -> bool:
+	return hostility.has(Vector2i(team_a, team_b))
+
+
+## 誰替這一方下令："player"／"ai"／"none"。開關 enemy_mode＝player 時，AI 方改由玩家下令。
+func controls(team: int) -> String:
+	if team < 0 or team >= sides.size():
+		return "none"
+	var control: String = sides[team].control
+	return "player" if control == "ai" and cfg.enemy_mode == "player" else control
 
 
 func submit(order: Dictionary) -> bool:

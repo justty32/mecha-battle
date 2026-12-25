@@ -9,16 +9,17 @@ static func step(world) -> void:
 	for unit in world.units:
 		if not unit.alive:
 			continue
-		var hold: bool = unit.team == 1 and world.cfg.enemy_mode == "hold"
+		var control: String = world.controls(unit.team)
+		var hold: bool = control == "ai" and world.cfg.enemy_mode == "hold"
 		if hold or (unit.order.get("auto_chase", false) and not world.cfg.auto_chase):
 			if not unit.order.is_empty():
 				world.submit({"type": "STOP", "unit_ids": [unit.id]})
 			if hold:
 				continue
-		if unit.team == 1 and world.cfg.enemy_mode == "advance":
+		if control == "ai" and world.cfg.enemy_mode == "advance":
 			if world.tick % int(world.cfg.ai.think_ticks) == 0:
 				_advance(world, unit)
-		elif world.cfg.auto_chase and unit.order.is_empty():
+		elif control != "none" and world.cfg.auto_chase and unit.order.is_empty():
 			var enemy = _nearest_enemy(world, unit, world.cfg.combat.chase_range)
 			if enemy != null:
 				world.submit({"type": "ATTACK", "unit_ids": [unit.id], "target_id": enemy.id, "auto_chase": true})
@@ -40,7 +41,8 @@ static func _advance(world, unit) -> void:
 	var best: float = unit.pos.distance_squared_to(enemy.pos) if enemy != null else INF
 	var objective: Dictionary = {}
 	for point in world.points:
-		if point.owner == unit.team:
+		# 自己與盟友的點都不用去搶。
+		if point.owner != -1 and not world.hostile(unit.team, point.owner):
 			continue
 		var distance: float = unit.pos.distance_squared_to(point.pos)
 		if distance < best:
