@@ -119,6 +119,19 @@ func segment_cells(a: Vector2, b: Vector2) -> Array:
 	return cells
 
 
+## 路徑拉直會先問這個；慢版一律回不知道，照舊整條查。
+func same_blocker(_a: Vector2, _b: Vector2, _radius: float) -> bool:
+	return false
+
+
+## 原本寫在 combat.gd 的 fire_clear 裡；技能共用 sim/combat.gd，會問到這裡。
+func fire_clear(a: Vector2, b: Vector2) -> bool:
+	for cell in segment_cells(a, b):
+		if blocks_fire.get(cell, false):
+			return false
+	return true
+
+
 func segment_clear(a: Vector2, b: Vector2, radius: float) -> bool:
 	if not a.is_finite() or not b.is_finite():
 		return false

@@ -85,8 +85,9 @@ static func hurt(world, target, amount: float) -> void:
 
 static func visible_enemies(world, unit) -> Array:
 	var enemies: Array = []
+	var foes: Array = range(world.sides.size()).map(func(team: int) -> bool: return world.hostile(unit.team, team))
 	for other in world.units:
-		if other.alive and world.hostile(unit.team, other.team):
+		if foes[other.team] and other.alive:
 			enemies.append(other)
 	return enemies
 

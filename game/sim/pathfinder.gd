@@ -55,7 +55,7 @@ func find_path(from_pos: Vector2, to_pos: Vector2, radius: float) -> PackedVecto
 	while first < points.size():
 		var chosen: int = -1
 		for i in range(points.size() - 1, first - 1, -1):
-			if grid.segment_clear(current, points[i], radius):
+			if not grid.same_blocker(current, points[i], radius) and grid.segment_clear(current, points[i], radius):
 				chosen = i
 				break
 		if chosen < 0:

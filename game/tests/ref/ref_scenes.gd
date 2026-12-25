@@ -1,11 +1,12 @@
 extends RefCounted
 ## 測試專用：用自寫的整數亂數排出難纏的戰場，新舊兩個世界吃同樣的命令，逐 tick 比 digest。
-## 同一個種子永遠同一場。內容：三方混戰、不動單位、分層與升降、減速凍結的區域、疊在一起、貼著牆、打到一半蓋牆拆牆。
+## 同一個種子永遠同一場。內容：三方混戰、不動單位、分層與升降、減速凍結的區域、會放招的、疊在一起、貼著牆、打到一半蓋牆拆牆。
 
 const SimWorld = preload("res://sim/sim_world.gd")
 const RefWorld = preload("res://tests/ref/ref_world.gd")
 const Defs = preload("res://data/defs.gd")
 const Switches = preload("res://data/switches.gd")
+const LOADOUTS := ["crest_rime", "lord_volt", "squire_frost", "squire_storm", "trooper_volt", "hound_storm"]
 
 var _seed: int
 
@@ -51,12 +52,16 @@ func scene(count: int, map: Vector2i) -> Array:
 			for at in cells:
 				taken[at] = true
 	var units: Array = []
+	var skilled: bool = roll(3) == 0
 	for i in range(count):
 		var unit: Dictionary = {"team": roll(3), "kind": ["light", "medium", "heavy"][roll(3)], "pos": spot(map)}
 		match roll(8):
 			0: unit["anchored"] = true
 			1: unit.pos = units[roll(i)].pos if i > 0 else unit.pos  # 完全疊在一起
 			2: unit.pos = Vector2(buildings[roll(buildings.size())].cell) + Vector2(-0.25, 0.5) if not buildings.is_empty() else unit.pos  # 卡在牆邊
+		if skilled and roll(3) == 0:
+			unit.erase("kind")
+			unit["loadout"] = LOADOUTS[roll(LOADOUTS.size())]
 		if roll(2) == 0:
 			unit["squad"] = roll(6)
 		if layered:

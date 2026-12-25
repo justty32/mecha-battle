@@ -37,6 +37,21 @@ static func order(world, request: Dictionary) -> bool:
 ## ""＝可以放；否則回原因碼：no_skill unplayable cooldown energy blocked aim target range sight。
 ## 沒瞄東西（target_id 0、pos 不是有限值）是 aim；target_id 查不到是 target。
 static func can_cast(world, unit, skill_id: String, target_id: int, pos: Vector2) -> String:
+	var wrong: String = ready(world, unit, skill_id)
+	if wrong != "":
+		return wrong
+	var skill: Dictionary = world.cfg.skills[skill_id]
+	match skill.aim:
+		"unit": return _aim_unit(world, unit, skill, target_id)
+		"point":
+			if not pos.is_finite() or not world.grid.in_bounds(world.grid.cell_of(pos)):
+				return "aim"
+			return "" if _reaches(skill, unit.pos.distance_to(pos)) else "range"
+	return ""
+
+
+## can_cast 裡和瞄哪裡無關的那一半：不管瞄誰都放不出來的原因。
+static func ready(world, unit, skill_id: String) -> String:
 	var entry: Dictionary = _entry(unit, skill_id)
 	if entry.is_empty() or not unit.alive:
 		return "no_skill"
@@ -49,12 +64,6 @@ static func can_cast(world, unit, skill_id: String, target_id: int, pos: Vector2
 		return "energy"
 	if Layers.shifting(unit) or (not unit.statuses.is_empty() and Statuses.blocked(unit)):
 		return "blocked"
-	match skill.aim:
-		"unit": return _aim_unit(world, unit, skill, target_id)
-		"point":
-			if not pos.is_finite() or not world.grid.in_bounds(world.grid.cell_of(pos)):
-				return "aim"
-			return "" if _reaches(skill, unit.pos.distance_to(pos)) else "range"
 	return ""
 
 

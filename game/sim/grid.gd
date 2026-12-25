@@ -15,6 +15,8 @@ var cover: Dictionary = {}
 var occupant: Dictionary = {}
 ## 第一次用到才建；空的＝還沒建。
 var clear: PackedByteArray = PackedByteArray()
+## 上一條不通的線段被哪一格擋住；拉直路徑時相鄰的線段多半被同一格擋，先問它。
+var blocker: Vector2i = Vector2i(-1, -1)
 
 
 func _init(config: Dictionary) -> void:
@@ -195,11 +197,17 @@ func segment_clear(a: Vector2, b: Vector2, radius: float) -> bool:
 	return true
 
 
-## 線段 [from, till]（0–1）這一段：取樣點逐點查，附近的實心格再用連續掃掠查，避免取樣點之間擦過格角。
+## 上次擋路的那一格也擋住這一條：true 就等於 segment_clear 會是 false；false＝不知道。
+func same_blocker(a: Vector2, b: Vector2, radius: float) -> bool:
+	var reach: Vector2 = Vector2.ONE * radius
+	var lo: Vector2 = a.min(b) - reach
+	var hi: Vector2 = a.max(b) + reach
+	return blocker.x >= floori(lo.x) and blocker.y >= floori(lo.y) and blocker.x <= floori(hi.x) and blocker.y <= floori(hi.y) \
+		and _sweeps_cell(a, b, blocker, radius) and is_solid(blocker)
+
+
+## 線段 [from, till]（0–1）這一段：附近的實心格用連續掃掠查（擋住的多半在這裡就知道），取樣點再逐點查。
 func _stretch_clear(a: Vector2, b: Vector2, radius: float, samples: int, from: float, till: float) -> bool:
-	for i in range(maxi(0, floori(from * samples)), mini(samples, ceili(till * samples)) + 1):
-		if circle_hits_solid(a.lerp(b, float(i) / samples), radius):
-			return false
 	var start: Vector2 = a.lerp(b, from)
 	var end: Vector2 = a.lerp(b, till)
 	var reach: Vector2 = Vector2.ONE * (radius + SLIP)
@@ -209,7 +217,11 @@ func _stretch_clear(a: Vector2, b: Vector2, radius: float, samples: int, from: f
 		for x in range(lo.x, hi.x + 1):
 			var cell := Vector2i(x, y)
 			if is_solid(cell) and _sweeps_cell(a, b, cell, radius):
+				blocker = cell
 				return false
+	for i in range(maxi(0, floori(from * samples)), mini(samples, ceili(till * samples)) + 1):
+		if circle_hits_solid(a.lerp(b, float(i) / samples), radius):
+			return false
 	return true
 
 
@@ -233,19 +245,23 @@ func _sweeps_cell(a: Vector2, b: Vector2, cell: Vector2i, radius: float) -> bool
 func _crosses_box(a: Vector2, b: Vector2, lo: Vector2, hi: Vector2) -> bool:
 	var enter: float = 0.0
 	var leave: float = 1.0
-	for axis in range(2):
-		var distance: float = b[axis] - a[axis]
-		if is_zero_approx(distance):
-			if a[axis] <= lo[axis] or a[axis] >= hi[axis]:
-				return false
-		else:
-			var first: float = (lo[axis] - a[axis]) / distance
-			var last: float = (hi[axis] - a[axis]) / distance
-			enter = maxf(enter, minf(first, last))
-			leave = minf(leave, maxf(first, last))
-			if enter >= leave:
-				return false
-	return enter < leave
+	var wide: float = b.x - a.x
+	if is_zero_approx(wide):
+		if a.x <= lo.x or a.x >= hi.x:
+			return false
+	else:
+		var first: float = (lo.x - a.x) / wide
+		var last: float = (hi.x - a.x) / wide
+		enter = maxf(enter, minf(first, last))
+		leave = minf(leave, maxf(first, last))
+		if enter >= leave:
+			return false
+	var tall: float = b.y - a.y
+	if is_zero_approx(tall):
+		return a.y > lo.y and a.y < hi.y
+	var top: float = (lo.y - a.y) / tall
+	var bottom: float = (hi.y - a.y) / tall
+	return maxf(enter, minf(top, bottom)) < minf(leave, maxf(top, bottom))
 
 
 func push_out(pos: Vector2, radius: float) -> Vector2:

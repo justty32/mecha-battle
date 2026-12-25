@@ -8,11 +8,13 @@ const Grid = preload("res://sim/grid.gd")
 const RefGrid = preload("res://tests/ref/ref_grid.gd")
 const Movement = preload("res://sim/movement.gd")
 const RefMovement = preload("res://tests/ref/ref_movement.gd")
+const Squads = preload("res://sim/squads.gd")
+const RefSquads = preload("res://tests/ref/ref_squads.gd")
 const RefEnemyAI = preload("res://tests/ref/ref_enemy_ai.gd")
 const ShotFinder = preload("res://view3d/shot_finder.gd")
 
-## [種子, 台數, 地圖, tick 數]，每場比到底、加起來要短。種子挑過：14、2 分層（後者不能跨層打），22、24 有一步走一格多的，
-## 7、3 有大半徑的，14、2、24 有減速與凍結的區域；全部都有不動單位、疊在一起與卡在牆邊的。
+## [種子, 台數, 地圖, tick 數]，每場比到底、加起來要短。種子挑過：14、2 分層（前者不能跨層打），14、2、7 有會放招的，
+## 22、24 有一步走一格多的，7、3 有大半徑的，2、24 有減速與凍結的區域；全部都有不動單位、疊在一起與卡在牆邊的。
 const RUNS := [[14, 45, Vector2i(16, 14), 80], [2, 30, Vector2i(16, 14), 90], [22, 60, Vector2i(20, 16), 40],
 	[24, 40, Vector2i(14, 14), 60], [7, 50, Vector2i(16, 14), 50], [3, 150, Vector2i(26, 20), 6]]
 
@@ -61,6 +63,9 @@ func _grid_case() -> String:
 			var radius: float = [0.3, 0.45, 0.75, 1.3][dice.roll(4)]
 			if fast.segment_clear(a, b, radius) != slow.segment_clear(a, b, radius):
 				return "segment_clear %s→%s 半徑 %s 不同" % [a, b, radius]
+			var beside: Vector2 = b + Vector2(0.5, -0.5)
+			if fast.same_blocker(a, beside, radius) and slow.segment_clear(a, beside, radius):
+				return "same_blocker 說 %s→%s 半徑 %s 不通" % [a, beside, radius]
 			if fast.circle_hits_solid(a, radius) != slow.circle_hits_solid(a, radius) or fast.push_out(a, radius) != slow.push_out(a, radius):
 				return "%s 半徑 %s 的碰撞或推出不同" % [a, radius]
 			var blocked: bool = slow.segment_cells(a, b).any(func(cell: Vector2i) -> bool: return slow.blocks_fire.get(cell, false))
@@ -82,6 +87,8 @@ func _slots_case() -> String:
 			var slow: Dictionary = RefMovement.assign_slots(world, world.units, center)
 			if str(fast) != str(slow):
 				return "%d 台到 %s 的落點不同" % [count, center]
+			if str(Squads.assign(world, world.units, center)) != str(RefSquads.assign(world, world.units, center)):
+				return "%d 台分隊到 %s 的落點不同" % [count, center]
 	return ""
 
 
