@@ -1,5 +1,5 @@
 extends SceneTree
-## headless 測試執行器：依序跑 T1–T17，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
+## headless 測試執行器：依序跑 T1–T20，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
 ## 用法：--headless --path game --script res://tests/verify.gd -- [--sabotage] [--scope=sim|view|view3d|all]
 ## 案例檔契約：extends RefCounted；func run(name: String, ctx: Dictionary) -> String
 ##   回 "" ＝ PASS；"SKIP:" 開頭＝略過；其他字串＝FAIL 原因。
@@ -18,15 +18,27 @@ const CASES_SCENE3D := "res://tests/cases_scene3d.gd"
 const CASES_LAYERS := "res://tests/cases_layers.gd"
 const CASES_SQUADS := "res://tests/cases_squads.gd"
 const CASES_SQUADS_VIEW := "res://tests/cases_squads_view.gd"
+const CASES_DATA := "res://tests/cases_data.gd"
+const CASES_SIDES := "res://tests/cases_sides.gd"
+const CASES_ANCHOR := "res://tests/cases_anchor.gd"
 
 # T1 清單：files.json 的 27 支 .gd ＋ 快照附錄追加 3 支，共 30 支；z 軸再加 4 支（sim/layers.gd、
 # tests/cases_layers.gd 由 Z1 建，未建前計「缺」）；小隊再加 5 支（view/squads_view.gd、tests/cases_squads_view.gd 由 S2a 建，未建前計「缺」）。
+# 開放資料第一批：data/ 七支表檔與 data_check.gd、cases_data.gd；sim/sides.gd、cases_sides.gd、sim/separation.gd、cases_anchor.gd
+# 由別條線寫，檔還沒進來時 T1 計「缺」、T19／T20 印 SKIP，合併後自動開跑。
 const SCRIPTS_COMMON := [
 	"res://data/defs.gd",
 	"res://data/switches.gd",
 	"res://data/scenario.gd",
 	"res://data/scenario_layers.gd",
 	"res://data/scenario_squads.gd",
+	"res://data/factions.gd",
+	"res://data/elements.gd",
+	"res://data/statuses.gd",
+	"res://data/skills.gd",
+	"res://data/mechs.gd",
+	"res://data/scales.gd",
+	"res://data/bodies.gd",
 	"res://tests/verify.gd",
 ]
 const SCRIPTS_SIM := [
@@ -46,6 +58,12 @@ const SCRIPTS_SIM := [
 	"res://tools/trace.gd",
 	"res://sim/squads.gd",
 	"res://tests/cases_squads.gd",
+	"res://tests/data_check.gd",
+	"res://tests/cases_data.gd",
+	"res://sim/sides.gd",
+	"res://tests/cases_sides.gd",
+	"res://sim/separation.gd",
+	"res://tests/cases_anchor.gd",
 ]
 const SCRIPTS_VIEW := [
 	"res://view/projection.gd",
@@ -108,6 +126,9 @@ const TESTS := [
 	["T15", "分層決定性", CASES_LAYERS, "sim"],
 	["T16", "小隊資料與陣形", CASES_SQUADS, "sim"],
 	["T17", "小隊選取與 HUD", CASES_SQUADS_VIEW, "view"],
+	["T18", "資料表", CASES_DATA, "sim"],
+	["T19", "多方陣營", CASES_SIDES, "sim"],
+	["T20", "不動單位", CASES_ANCHOR, "sim"],
 ]
 
 var _fails: int = 0
