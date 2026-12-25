@@ -1,11 +1,12 @@
 extends RefCounted
 ## 行為只經 submit 下令；同距離保留 id 較小的候選。
 
-const Combat = preload("res://sim/combat.gd")
 const Layers = preload("res://sim/layers.gd")
 
 
 static func step(world) -> void:
+	# 索敵名冊用到才建；這一步裡沒有人動、沒有人死。
+	world.near.stars.clear()
 	for unit in world.units:
 		if not unit.alive:
 			continue
@@ -26,14 +27,10 @@ static func step(world) -> void:
 
 
 static func _nearest_enemy(world, unit, reach: float):
-	var nearest = null
-	var best: float = reach * reach
-	for enemy in Combat.visible_enemies(world, unit):
-		var distance: float = unit.pos.distance_squared_to(enemy.pos)
-		if distance <= best and (nearest == null or distance < best):
-			nearest = enemy
-			best = distance
-	return nearest
+	if world.near.stars.is_empty():
+		world.near.muster(world)
+	var enemy = world.near.nearest_foe(world, unit.team, unit.pos)
+	return enemy if enemy != null and unit.pos.distance_squared_to(enemy.pos) <= reach * reach else null
 
 
 static func _advance(world, unit) -> void:

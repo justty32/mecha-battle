@@ -17,6 +17,7 @@ const Skills = preload("res://sim/skills.gd")
 const SkillAI = preload("res://sim/skill_ai.gd")
 const Statuses = preload("res://sim/statuses.gd")
 const Zones = preload("res://sim/zones.gd")
+const Neighbors = preload("res://sim/neighbors.gd")
 
 var cfg: Dictionary = {}
 var tick: int = 0
@@ -50,6 +51,8 @@ var powered: bool = false
 ## 地上的區域，寫法見 zones.gd。
 var zones: Array = []
 var next_zone_id: int = 1
+## 分格找鄰居的暫存，每 tick 重建；不是模擬狀態，不進 digest。
+var near: Neighbors = Neighbors.new()
 
 
 static func _ticks(seconds: float, tick_hz: int) -> int:
@@ -154,6 +157,11 @@ func step() -> void:
 	Movement.step(self)
 	Combat.step(self)
 	Objectives.step(self)
+	settle()
+
+
+## 一個 tick 的收尾：移除死者、清掉指向死者的目標、推進 tick。
+func settle() -> void:
 	var survivors: Array = []
 	for unit in units:
 		if unit.alive:

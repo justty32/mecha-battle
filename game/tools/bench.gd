@@ -130,7 +130,7 @@ func _run_tick() -> void:
 
 ## 拆步計時要呼叫 movement 的私有函式；少一支就整個跳過。
 func _can_split() -> bool:
-	for name in ["_velocity", "_resolve_pair", "_finish"]:
+	for name in ["_velocity", "_finish"]:
 		if not _movement.get_script_method_list().any(func(m): return m.name == name):
 			_say("SKIP 拆步：movement.gd 已沒有 %s" % name)
 			return false
