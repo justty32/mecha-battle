@@ -13,7 +13,7 @@
 | sim | `game/sim/*.gd` | 純資料世界：格、尋路、移動避讓、推擠（`separation.gd`）、多方敵我（`sides.gd`）、戰鬥、命令、勝負、敵 AI | `tests/cases_sim.gd`（T3–T8）|
 | app | `game/app/*.gd`、`game/main.tscn` | 固定步長時鐘、主場景組裝、2D／3D 切換、冒煙、開關切換 | T6、T1、冒煙 |
 | view | `game/view/*.gd` | 投影、排序、圖元清單、繪製、輸入、HUD、SVG 後端、共用下令與速度切換（`commands.gd`）| T2、快照 |
-| view3d | `game/view3d/*.gd` | 3D 鏡頭點選、網格、場景對帳、輸入 | T9–T12、冒煙 |
+| view3d | `game/view3d/*.gd`、`solid*.gdshader*` | 3D 鏡頭點選、場景對帳、輸入；長相：`solid3d.gd`（一列資料→切角塊＋描邊合成一張網格）、共用材質 `solid.gdshaderinc`、機體 `mech_builder.gd`、建築 `props3d.gd`、地面與星點 `terrain3d.gd` | T9–T12、冒煙 |
 | tests | `game/tests/*.gd` | headless 執行器與案例（含 `view3d` scope）| — |
 | tools | `game/tools/*.gd` | 2D 快照；3D 截圖骨架；基準軌跡 | `dev/snapshot*.ps1` |
 | 規模量測 | `dev/bench.sh`（`verify\|tick\|sub\|path\|select\|spike\|3d`）、`game/tools/bench*.gd` | 量幾台撐得住；`bench_step.gd` 在外部照 `SimWorld.step` 的順序計時，改 `step` 要同步改它 | `dev/bench.sh verify`（順序錯會紅）|
