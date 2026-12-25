@@ -1,7 +1,8 @@
 extends RefCounted
-## 固定步長移動；所有配對與推擠以單位 id 的既有順序處理。
+## 固定步長移動；所有配對以單位 id 的既有順序處理，推擠在 separation.gd。
 
 const Layers = preload("res://sim/layers.gd")
+const Separation = preload("res://sim/separation.gd")
 
 
 static func formation_slots(world, center: Vector2, count: int, spacing: float, radius: float, layer: int = 0) -> Array:
@@ -48,6 +49,9 @@ static func assign_slots(world, selected: Array, center: Vector2, layer: int = 0
 
 
 static func repath(world, unit, destination: Vector2) -> void:
+	if unit.anchored:
+		unit.stop()
+		return
 	unit.path = Layers.path_of(world, unit).find_path(unit.pos, destination, unit.radius)
 	unit.path_i = 0
 	unit.path_epoch = world.path_epoch
@@ -84,14 +88,7 @@ static func step(world) -> void:
 			unit.pos = next
 		if not velocity.is_zero_approx():
 			unit.facing = velocity.angle()
-	# 兩輪圓對格、圓對圓修正；不讓推擠把單位送進牆裡。
-	for _round in range(2):
-		for unit in world.units:
-			if unit.alive and not Layers.shifting(unit):
-				unit.pos = Layers.grid_of(world, unit).push_out(unit.pos, unit.radius)
-		for i in range(world.units.size()):
-			for j in range(i + 1, world.units.size()):
-				_resolve_pair(world, world.units[i], world.units[j])
+	Separation.step(world)
 	for unit in world.units:
 		if unit.alive:
 			_finish(world, unit)
@@ -99,6 +96,9 @@ static func step(world) -> void:
 
 static func _velocity(world, unit) -> Vector2:
 	if unit.order.is_empty():
+		return Vector2.ZERO
+	if unit.anchored:
+		_hold(world, unit)
 		return Vector2.ZERO
 	if unit.order.type == "LAYER":
 		if not Layers.shifting(unit) and (unit.layer == unit.order.layer or not Layers.begin(world, unit, unit.order.layer)):
@@ -158,9 +158,18 @@ static func _velocity(world, unit) -> Vector2:
 		var forward: float = direction.dot(-away)
 		if distance < look_ahead and forward > 0.0 and forward <= offset.length() and absf(side.dot(away)) < reach:
 			var other_direction: Vector2 = (other.goal - other.pos).normalized()
-			if other.order.is_empty() or direction.dot(other_direction) < 0.0:
+			if other.anchored or other.order.is_empty() or direction.dot(other_direction) < 0.0:
 				velocity += side * speed * (1.0 - distance / look_ahead)
 	return velocity.limit_length(speed)
+
+
+## 不動單位只留得住 ATTACK：朝向目標、等它進射程；其他命令直接取消。
+static func _hold(world, unit) -> void:
+	var target = world.units_by_id.get(unit.target_id)
+	if unit.order.type != "ATTACK" or target == null or not target.alive:
+		unit.stop()
+	else:
+		unit.facing = unit.pos.angle_to_point(target.pos)
 
 
 static func _can_descend(world: Variant, unit: Variant, to: int) -> bool:
@@ -188,50 +197,8 @@ static func _can_attack(world, unit, target) -> bool:
 	return true
 
 
-static func _resolve_pair(world, a, b) -> void:
-	if not a.alive or not b.alive or not Layers.shares(a, b):
-		return
-	if Layers.shifting(a) and Layers.shifting(b):
-		return
-	var away: Vector2 = a.pos - b.pos
-	var distance: float = away.length()
-	var overlap: float = a.radius + b.radius - distance
-	if overlap <= 0.0:
-		return
-	var normal: Vector2 = away / distance if distance > 0.0 else Vector2.LEFT
-	var share_a: float = 0.5
-	var share_b: float = 0.5
-	if Layers.shifting(a):
-		share_a = 0.0
-		share_b = 1.0
-	elif Layers.shifting(b):
-		share_a = 1.0
-		share_b = 0.0
-	elif a.team == b.team:
-		var moving_a: bool = not a.order.is_empty()
-		var moving_b: bool = not b.order.is_empty()
-		if moving_a != moving_b:
-			var mover: float = world.cfg.move.push_mover if world.cfg.friendly_push else 1.0
-			var idle: float = world.cfg.move.push_idle if world.cfg.friendly_push else 0.0
-			share_a = mover if moving_a else idle
-			share_b = idle if moving_a else mover
-		elif not moving_a and not world.cfg.friendly_push:
-			return
-	_safe_shift(world, a, normal * overlap * share_a)
-	_safe_shift(world, b, -normal * overlap * share_b)
-
-
-static func _safe_shift(world, unit, shift: Vector2) -> void:
-	if Layers.shifting(unit):
-		return
-	var grid: Variant = Layers.grid_of(world, unit)
-	var next: Vector2 = grid.push_out(unit.pos + shift, unit.radius)
-	if not grid.circle_hits_solid(next, unit.radius) and grid.segment_clear(unit.pos, next, unit.radius):
-		unit.pos = next
-
-
 static func _finish(world, unit) -> void:
-	if unit.order.is_empty() or Layers.shifting(unit):
+	if unit.anchored or unit.order.is_empty() or Layers.shifting(unit):
 		return
 	if unit.order.type == "LAYER":
 		if unit.layer == unit.order.layer:
