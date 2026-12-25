@@ -4,6 +4,7 @@ extends RefCounted
 const Scenario = preload("res://data/scenario.gd")
 const ScenarioLayers = preload("res://data/scenario_layers.gd")
 const ScenarioSquads = preload("res://data/scenario_squads.gd")
+const ScenarioVillage = preload("res://data/scenario_village.gd")
 
 
 static func table() -> Dictionary:
@@ -11,6 +12,7 @@ static func table() -> Dictionary:
 		"space": ScenarioLayers.data.bind("space"),
 		"sea": ScenarioLayers.data.bind("sea"),
 		"squads": ScenarioSquads.data,
+		"village": ScenarioVillage.data,
 	}
 
 
