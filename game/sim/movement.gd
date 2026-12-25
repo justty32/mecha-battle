@@ -49,6 +49,9 @@ static func assign_slots(world, selected: Array, center: Vector2, layer: int = 0
 
 
 static func repath(world, unit, destination: Vector2) -> void:
+	if unit.anchored:
+		unit.stop()
+		return
 	unit.path = Layers.path_of(world, unit).find_path(unit.pos, destination, unit.radius)
 	unit.path_i = 0
 	unit.path_epoch = world.path_epoch
@@ -93,6 +96,9 @@ static func step(world) -> void:
 
 static func _velocity(world, unit) -> Vector2:
 	if unit.order.is_empty():
+		return Vector2.ZERO
+	if unit.anchored:
+		_hold(world, unit)
 		return Vector2.ZERO
 	if unit.order.type == "LAYER":
 		if not Layers.shifting(unit) and (unit.layer == unit.order.layer or not Layers.begin(world, unit, unit.order.layer)):
@@ -152,9 +158,18 @@ static func _velocity(world, unit) -> Vector2:
 		var forward: float = direction.dot(-away)
 		if distance < look_ahead and forward > 0.0 and forward <= offset.length() and absf(side.dot(away)) < reach:
 			var other_direction: Vector2 = (other.goal - other.pos).normalized()
-			if other.order.is_empty() or direction.dot(other_direction) < 0.0:
+			if other.anchored or other.order.is_empty() or direction.dot(other_direction) < 0.0:
 				velocity += side * speed * (1.0 - distance / look_ahead)
 	return velocity.limit_length(speed)
+
+
+## 不動單位只留得住 ATTACK：朝向目標、等它進射程；其他命令直接取消。
+static func _hold(world, unit) -> void:
+	var target = world.units_by_id.get(unit.target_id)
+	if unit.order.type != "ATTACK" or target == null or not target.alive:
+		unit.stop()
+	else:
+		unit.facing = unit.pos.angle_to_point(target.pos)
 
 
 static func _can_descend(world: Variant, unit: Variant, to: int) -> bool:
@@ -183,7 +198,7 @@ static func _can_attack(world, unit, target) -> bool:
 
 
 static func _finish(world, unit) -> void:
-	if unit.order.is_empty() or Layers.shifting(unit):
+	if unit.anchored or unit.order.is_empty() or Layers.shifting(unit):
 		return
 	if unit.order.type == "LAYER":
 		if unit.layer == unit.order.layer:

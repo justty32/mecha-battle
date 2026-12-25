@@ -33,12 +33,18 @@ var last_target_pos: Vector2
 var last_repath_tick: int = -1
 ## 所屬小隊 id：SimWorld.create 建完單位後填寫；0＝未編隊。
 var squad_id: int = 0
+## 不動單位：不走路、不升降、不被推、不受格子推擠；照常開火挨打，也照樣擋住別人。
+var anchored: bool = false
+## 所屬巨體 id；0＝獨立單位。目前只記錄，規則還沒有用到。
+var host_id: int = 0
 
 
 func _init(number: int, spawn: Dictionary, cfg: Dictionary) -> void:
 	id = number
 	team = spawn.team
 	kind = spawn.kind
+	anchored = spawn.get("anchored", false)
+	host_id = spawn.get("host_id", 0)
 	pos = spawn.pos
 	prev_pos = pos
 	var alts: Array = cfg.get("layer_alts", [0.0])

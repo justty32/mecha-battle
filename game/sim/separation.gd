@@ -8,17 +8,22 @@ static func step(world) -> void:
 	# 兩輪圓對格、圓對圓修正；不讓推擠把單位送進牆裡。
 	for _round in range(2):
 		for unit in world.units:
-			if unit.alive and not Layers.shifting(unit):
+			if unit.alive and not _fixed(unit):
 				unit.pos = Layers.grid_of(world, unit).push_out(unit.pos, unit.radius)
 		for i in range(world.units.size()):
 			for j in range(i + 1, world.units.size()):
 				_resolve_pair(world, world.units[i], world.units[j])
 
 
+## 推不動的：升降中，或不動單位；重疊時全由對方讓開。
+static func _fixed(unit: Variant) -> bool:
+	return unit.anchored or Layers.shifting(unit)
+
+
 static func _resolve_pair(world, a, b) -> void:
 	if not a.alive or not b.alive or not Layers.shares(a, b):
 		return
-	if Layers.shifting(a) and Layers.shifting(b):
+	if _fixed(a) and _fixed(b):
 		return
 	var away: Vector2 = a.pos - b.pos
 	var distance: float = away.length()
@@ -28,10 +33,10 @@ static func _resolve_pair(world, a, b) -> void:
 	var normal: Vector2 = away / distance if distance > 0.0 else Vector2.LEFT
 	var share_a: float = 0.5
 	var share_b: float = 0.5
-	if Layers.shifting(a):
+	if _fixed(a):
 		share_a = 0.0
 		share_b = 1.0
-	elif Layers.shifting(b):
+	elif _fixed(b):
 		share_a = 1.0
 		share_b = 0.0
 	elif a.team == b.team:
@@ -49,7 +54,7 @@ static func _resolve_pair(world, a, b) -> void:
 
 
 static func _safe_shift(world, unit, shift: Vector2) -> void:
-	if Layers.shifting(unit):
+	if _fixed(unit):
 		return
 	var grid: Variant = Layers.grid_of(world, unit)
 	var next: Vector2 = grid.push_out(unit.pos + shift, unit.radius)
