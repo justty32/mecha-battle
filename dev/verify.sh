@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Linux 的驗證入口，判定與 dev/verify.ps1 相同：正常跑與破壞跑（--sabotage）各一次。
+# 用法：bash dev/verify.sh [all|sim|view|view3d]   （逾時秒數用 VERIFY_TIMEOUT 改，預設 180）
+# 失敗條件：正常跑 exit≠0、逾時、或輸出含 SCRIPT ERROR／Parse Error；破壞跑 exit＝0 或沒有 FAIL T 行。
+# view／view3d 只跑正常跑。log 在 .local/tmp/verify-{normal,sabotage}.log。
+# 末行 VERIFY OK 或 VERIFY FAIL: <原因>，exit 0／1；Godot 被佔用 exit 75。
+set -u
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+scope=${1:-all}
+limit=${VERIFY_TIMEOUT:-180}
+tmp="$repo/.local/tmp"
+case $scope in all|sim|view|view3d) ;; *) echo "用法：bash dev/verify.sh [all|sim|view|view3d]"; exit 2 ;; esac
+mkdir -p "$tmp"
+
+fail() { echo "VERIFY FAIL: $1"; exit 1; }
+run() { # <名稱> [額外引數...]；設 log、code
+  log="$tmp/verify-$1.log"; shift
+  timeout -k 5 "$limit" bash "$repo/dev/godot.sh" --headless --path "$repo/game" \
+    --script res://tests/verify.gd -- "--scope=$scope" "$@" >"$log" 2>&1
+  code=$?
+  [[ $code -ne 75 ]] || { echo 'GODOT BUSY'; exit 75; }
+  [[ $code -ne 124 && $code -ne 137 ]] || fail "逾時 $limit 秒（見 $log）"
+}
+
+run normal
+grep -E '^(PASS|FAIL|SKIP) T' "$log"
+! grep -qE 'SCRIPT ERROR|Parse Error' "$log" || fail "正常跑輸出含 SCRIPT ERROR／Parse Error（見 $log）"
+[[ $code -eq 0 ]] || fail "正常跑 exit=$code（見 $log）"
+grep -q '^PASS T' "$log" || fail "正常跑沒有任何 PASS 行（見 $log）"
+case $scope in view|view3d) echo "VERIFY OK ($scope)"; exit 0 ;; esac
+
+run sabotage --sabotage
+n=$(grep -c '^FAIL T' "$log")
+echo "破壞跑 exit=$code，FAIL 行 $n 條"
+[[ $code -ne 0 && $n -gt 0 ]] || fail "破壞跑沒有變紅（見 $log）"
+echo 'VERIFY OK'

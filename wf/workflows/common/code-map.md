@@ -17,6 +17,8 @@
 | tools | `game/tools/*.gd` | 2D 快照；3D 截圖骨架；基準軌跡 | `dev/snapshot*.ps1` |
 | dev | `dev/*` | Godot 包裝、驗證、快照、使用者啟動檔| `dev/verify.ps1` |
 
+`dev/` 的 `.ps1`／`.cmd` 給 Windows，`.sh` 給 Linux（驗證＝`dev/verify.sh`）。
+
 **z 軸分層**散在各領域：sim `layers.gd`（層數、同層、升降、跨層距離、高度上下限驗證）與 `sim_world.gd`（讀場景選填 `z_min`／`z_max`／`max_layers`）、data `scenario_layers.gd`（分層場景）與 `environments.gd` 的 `layer_alts`、app `main.gd` 的 `--scenario=space|sea`、tools `trace.gd`（基準軌跡）、tests `cases_layers.gd`（T13–T15）、dev `play-space.cmd`／`play-sea.cmd`。
 
 **小隊單位**散在各領域：sim `squads.gd`（`enroll`／`bury` 小隊查表、`assign` 多隊多台時的方塊陣形，否則等同 `Movement.assign_slots`）與 `unit.gd` 的 `squad_id`、`sim_world.gd` 的 `squads`／`next_squad_id`；view `squads_view.gd`（`expand` 點一台選整隊、`groups`）、`hud.gd` 的 `SQ` 摘要行、view3d `markers3d.gd` 的隊環；data `scenario_squads.gd`（`--scenario=squads`）；tests `cases_squads.gd`（T16）、`cases_squads_view.gd`（T17）；dev `play-squads.cmd`。契約見 [小隊契約](../planning/plans/2026-12-10-squads-plan-contracts.md)。

@@ -30,6 +30,10 @@
 
 小隊場景冒煙：上面冒煙另加 `--scenario=squads` 與 `--scenario=squads --view=2d` 各一次，須 `units=18`、行尾 `scenario=squads layers=1`。
 
+沒有 `trace-before.txt` 的機器改比 SHA256：`13d127dcafcd48bc5a85bdac6e5356ff8ebe7a3b19d67fbf1adbd45e906f2203`（Windows 4.7.2 與 Linux 4.8 跑出來相同）。
+
+Linux 這台：上面的 `dev/verify.ps1`、`dev/snapshot.ps1`、`dev/godot.ps1` 換成 `bash dev/verify.sh [sim|view|view3d]`、`bash dev/snapshot.sh sim`、`bash dev/godot.sh`，其餘引數與判準相同；硬規則指令用 `grep -nE`。對照表見 [dev-env](dev-env.md)。
+
 「誰跑」只有兩種值：**agent**（本機跑得動）、**使用者 → WAIT_USER**（要實機、外部服務、帳號、付費、目視）。判不準就當後者。
 
 ## 測試分類

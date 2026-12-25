@@ -140,6 +140,30 @@
    "decision": "小隊單位第一版：小隊＝Unit.squad_id 標籤＋SimWorld.squads 查表，scenario 選填 units[].squad（缺省自成一隊）；選取存機甲 id、點一台由 view 展開成整隊，sim 不加指令型別；Squads.assign 只在多隊且有多台隊時走方塊陣形，否則等同 assign_slots；戰鬥、敵 AI、勝負不改；預設場景不改、trace 基準不重錄，多台小隊另開 --scenario=squads；暫停中下令維持現行開關。U1–U4 照保守預設、待使用者定（wait-user/planning）",
    "source": "SQ 派線：fable 設計、opus 細化（非使用者原話）；使用者 2026-12-10 交辦「單位做成小隊、可只有一台；暫停可下令保持」",
    "premise": "預設場景每台一隊；trace.gd 不呼叫 digest()；使用者答 U1–U4 後重看"
+  },
+  {
+   "date": "2026-12-25",
+   "decision": "世界觀採使用者的《星際機甲騎士世界觀設定集（初稿）》，原文收在 wf/world/；更新 2026-12-08「世界觀不做」一條，但現行玩法、數值與場景不因此自動改動，設定與程式不一致處先問使用者",
+   "source": "使用者原文：「這款遊戲的世界觀就是這樣子。」",
+   "premise": "設定集仍是初稿；使用者改稿就更新 wf/world/"
+  },
+  {
+   "date": "2026-12-25",
+   "decision": "兩台開發：Windows 用 dev/*.ps1 與 Godot 4.7.2，Linux（Manjaro）用 dev/*.sh 與系統的 godot-mono 4.8；程式只用兩版都有的功能，不用 4.8 編輯器存檔",
+   "source": "使用者原文：「這臺是manjaro，以後可能在兩臺開發。godot這個我記得我有安裝godot-mono?」；4.7.2／4.8 並存的做法為調度者提議",
+   "premise": "4.8 實測 T1–T17、冒煙全過，基準軌跡雜湊與 Windows 相同；任一台升級 Godot 就重看"
+  },
+  {
+   "date": "2026-12-25",
+   "decision": "普通機也算騎手、可以有法術；海底戰場保留；世界觀、玩法與美術可參考使用者 Steam 上的 Starbound 與其 mod。解讀（調度者）：只取想法與風格，原作素材不進公開 repo",
+   "source": "使用者原文：「普通機算騎手，可以有法術。海底戰場可以留，世界觀可以去參考starbound，可以去看看我steam上的那個，mod也可以參考，美術也可以參考，反正只是自己玩。」",
+   "premise": "repo 維持公開；自己玩、不發行"
+  },
+  {
+   "date": "2026-12-25",
+   "decision": "本專案的首要目的是發展 aos 體系，遊戲是參考素材：排工作時先看能替 aos 練到或補上什麼；派工照 aos 的正規調查／實作流程",
+   "source": "使用者原文：「做出遊戲不是第一要務，發展aos體系才是，做這個遊戲是我用來發展aos的一個參考素材。」",
+   "premise": "使用者改變優先序就重看"
   }
  ]
 }

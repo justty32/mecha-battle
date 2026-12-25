@@ -10,9 +10,25 @@
 ## Done when
 
 - 照「流程（fresh clone 後）」走完，`pwsh -NoProfile -File dev/verify.ps1` 末行 `VERIFY OK`、exit 0。
+- Linux 改跑 `bash dev/verify.sh`，同樣末行 `VERIFY OK`。
 - 下面三張表沒有空欄；要使用者親自做的（帳號、授權、金鑰）在 [WAIT_USER](../WAIT_USER.md) 各佔一行。
 
-## 流程（fresh clone 後）
+## Linux（Manjaro）這台
+
+使用者 2026-12-25：可能在 Windows 與 Manjaro 兩台開發。Linux 不需要 `pwsh`，用系統的 `godot-mono`（4.8）；下面 Windows 指令的對應：
+
+| 做什麼 | 指令 |
+|--------|------|
+| 驗證 | `bash dev/verify.sh`（或加 `sim`／`view`／`view3d`），末行 `VERIFY OK` |
+| agent 跑 Godot | `bash dev/godot.sh --headless --path game …`（引數與 `godot.ps1` 相同）|
+| 快照 | `bash dev/snapshot.sh sim` |
+| 開遊戲（使用者）| `bash dev/play.sh [2d] [space\|sea\|squads]`；agent 不得執行 |
+
+- 換執行檔：設 `GODOT_BIN`，或把 4.7.2 的 Linux 版 `Godot_v4.7.2-stable_linux.x86_64` 放專案根（優先於系統的）。
+- **不要用 4.8 的編輯器開專案存檔**：可能改寫 `project.godot` 與場景格式，Windows 那台是 4.7.2。
+- `.local/` 不進 git，兩台各自一份；快照、`.local/tmp/SQ/` 不會跟著 clone 過來；基準軌跡改比雜湊（見 [testing](testing.md)）。
+
+## 流程（fresh clone 後，Windows）
 
 1. 把 `Godot_v4.7.2-stable_win64.exe` 與 `_console.exe` 放到專案根（`.gitignore` 排除，不進版控）。
 2. 不需安裝其他依賴；需要 PowerShell 7（`pwsh`）。
@@ -42,8 +58,9 @@ wf 文件檢查：`bash dev/wf-lint.sh --strict`（包 `wf/tools/wf-lint.sh`、�
 
 | 環境 | 能跑 | 跑不了的 → 怎麼辦 |
 |------|------|------------------|
-| 本機（Windows 11）| 全部 | — |
-| 其他開發機／CI | 待定（尚未確認有無）| 確認後補；跑不了的記 WAIT_USER |
+| Windows 11 | 全部 | — |
+| Linux（Manjaro）| 驗證、冒煙、2D 快照、基準軌跡、wf 文件檢查 | 3D 截圖與 repo 外寫入稽核沒有 bash 版，在 Windows 跑 |
+| CI | 無 | — |
 
 ## 外部工具與 env var
 
