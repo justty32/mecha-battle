@@ -23,7 +23,7 @@
 | agent 跑 Godot | `bash dev/godot.sh --headless --path game …`（引數與 `godot.ps1` 相同）|
 | 快照 | `bash dev/snapshot.sh sim` |
 | 3D 出圖（不開視窗）| `bash dev/snapshot3d.sh game [--scenario=…]`；看外部模型 `… style <夾>` |
-| 開遊戲（使用者）| `bash dev/play.sh [2d] [space\|sea\|squads]`；agent 不得執行 |
+| 開遊戲（使用者）| `bash dev/play.sh [2d] [space\|sea\|squads\|village]`；agent 不得執行 |
 
 - 換執行檔：設 `GODOT_BIN`，或把 4.7.2 的 Linux 版 `Godot_v4.7.2-stable_linux.x86_64` 放專案根（優先於系統的）。
 - **不要用 4.8 的編輯器開專案存檔**：可能改寫 `project.godot` 與場景格式，Windows 那台是 4.7.2。
@@ -38,12 +38,13 @@
 
 ## 指令表
 
+<!-- wf-nav -->
 | 做什麼 | 指令 | 備註 |
 |--------|------|------|
 | 安裝依賴 | 無 | 只需專案根的 Godot 4.7.2 執行檔與 `pwsh` |
 | build / 匯出 | 未設（原型不匯出）| |
 | 跑起來（使用者）| 雙擊 `dev\play.cmd` | 開遊戲視窗；agent 不得執行 |
-| 分層／小隊場景（使用者）| 雙擊 `dev\play-space.cmd`（宇宙）／`play-sea.cmd`（海底）／`play-squads.cmd`（小隊）| 即 `play.cmd` 加 `-- --scenario=space\|sea\|squads`（R 重開沿用；不帶＝預設場景）；agent 不得執行 |
+| 分層／小隊場景（使用者）| 雙擊 `dev\play-space.cmd`（宇宙）／`play-sea.cmd`（海底）／`play-squads.cmd`（小隊）／`play-village.cmd`（村莊、技能）| 即 `play.cmd` 加 `-- --scenario=space\|sea\|squads\|village`（R 重開沿用；不帶＝預設場景）；agent 不得執行 |
 | 編輯器（使用者）| 雙擊 `dev\editor.cmd` | agent 不得執行 |
 | agent 跑 Godot | `pwsh -NoProfile -File dev/godot.ps1 <Godot 引數>` | 一律經此包裝（行程鎖＋環境重導向），只准 headless；PowerShell 內用 `pwsh -File` 呼叫，勿用 `&`（會吃掉 `--`）|
 | 快照 | `pwsh -NoProfile -File dev/snapshot.ps1 -Source sim` | 輸出 `.local/snapshots/` |

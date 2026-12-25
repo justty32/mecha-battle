@@ -4,10 +4,23 @@
 
 ## 資料表
 
-- `game/data/` 的 `factions`、`elements`、`statuses`、`skills`、`mechs`、`scales`、`bodies`：`data()` 回 `{表名: {id: 列}}`，**加一列就多一種，不改程式**。數字是佔位。目前只有 T18 讀。
-- 檢查器 `game/tests/data_check.gd`：加新欄在 `SPEC`（巢狀在 `ROWS`、`OPS`）補一格；sim 做好一個動詞、形狀、數值或條件，就加進 `SUPPORTED`。
+- `game/data/` 的 `factions`、`elements`、`statuses`、`skills`、`mechs`、`scales`、`bodies`：`data()` 回 `{表名: {id: 列}}`，**加一列就多一種，不改程式**。數字是佔位。`skills`、`statuses`、`mechs` 遊戲已在讀，其餘只有 T18 讀。
+- 檢查器 `game/tests/data_check.gd`：加新欄在 `SPEC`（巢狀在 `ROWS`、`OPS`）補一格；sim 做好一個動詞、形狀、數值或條件，就加進 `game/sim/effects.gd` 的 `WORDS`（全專案只有這一份），欄位加進 `KEYS`。
 - 能帶多少只看兩個加總：武器 `load` ≤ 機體 `load`；技能 `draw` ≤ 核心 `output`。**不得有「最多幾招」的欄位或常數。**
 - 舊武器沒寫 `load` 當 1；舊機體沒寫 `load` 不檢查。新表與 `defs.gd` 的 id 不可重複。
+
+## 靈能與技能
+
+- 場景單位選填：`loadout`（查 `mechs.gd` 的 `loadouts`），或直接寫 `weapons`、`core`、`skills`，直接寫的優先。超過負載或輸出、名字查不到，`create()` 報錯回 `null`。
+- 場景選填 `zones: [{pos, r, dur_s, every_s, do, team, layer, who}]`：開場就在地上的區域；`team` 缺＝−1 無主，`who` 缺＝`all`。
+
+命令與事件：
+
+- 命令 `{type:"SKILL", unit_ids:[一台], skill, target_id 或 pos}`：不清掉現有命令。當下扣靈能、掛冷卻，下一個 tick 生效。不合法回 false、什麼都不改。
+- 能不能放只問 `world.can_cast(unit_id, skill_id, target_id, pos)`：`""`＝可以，否則是原因碼 `no_skill unplayable cooldown energy blocked aim target range sight`（照這個順序查）。
+- 事件：`{type:"skill", id, skill, from, to, target_id, hits, points}`（打到的 id 與當時位置，連鎖照跳的順序）、`{type:"fizzle", id, skill}`（目標已死，靈能不退）。
+- 扣血一律走 `Combat.hurt`。沒有單位帶核心、場景也沒有 `zones` 時，技能、狀態、區域整段不跑，舊場景逐位元不變。
+- 數字鍵 1–9 選招（第十招起用滑鼠點圖示）；實驗開關改 Ctrl+1–9，`switches.gd` 的 `hotkey` 字串不變。
 
 ## 不動單位
 

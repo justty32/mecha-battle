@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Linux 的 3D 出圖入口：Godot 在 xvfb 裡用顯示卡畫，不開視窗。圖放 .local/snapshots3d/。
-# 用法：bash dev/snapshot3d.sh game [--scenario=space|sea|squads]
+# 用法：bash dev/snapshot3d.sh game [--scenario=space|sea|squads|village]
 #         現有遊戲，start／combat 兩個時點 × defs3d.gd 的每個鏡頭預設。
 #       bash dev/snapshot3d.sh style <夾> [--front=-y|+y|+x|-x] [--cell-m=N]
 #         載入夾裡每個 .glb，出 battle（persp55 對陣）、closeup、crowd40 三張，印每台的數字與幀時間。
@@ -16,7 +16,7 @@ case $what in
   game)
     for a in "$@"; do
       case $a in
-        --scenario=space|--scenario=sea|--scenario=squads) tag="${a#*=}"; args+=("$a") ;;
+        --scenario=space|--scenario=sea|--scenario=squads|--scenario=village) tag="${a#*=}"; args+=("$a") ;;
         *) echo "不認得的引數：$a"; usage ;;
       esac
     done

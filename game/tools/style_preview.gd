@@ -2,11 +2,10 @@ extends "res://tools/snapshot3d.gd"
 ## Linux 離屏 3D 出圖（由 dev/snapshot3d.sh 啟動）；存圖、輪播沿用 snapshot3d.gd。
 ## game：現有遊戲畫面，每個情境 × 每個鏡頭預設一張。
 ## style：執行期用 GLTFDocument 從絕對路徑載入外部 .glb（不進 game/），排兩軍對陣出圖並量數字。
-## 用法：--path game --script res://tools/style_preview.gd -- game --out=<絕對夾> [--scenario=space|sea|squads]
+## 用法：--path game --script res://tools/style_preview.gd -- game --out=<絕對夾> [--scenario=space|sea|squads|village]
 ##   … -- style --out=<絕對夾> --folder=<絕對夾> [--front=-y|+y|+x|-x] [--cell-m=<一格幾公尺>]
 
-const ScenarioLayers = preload("res://data/scenario_layers.gd")
-const ScenarioSquads = preload("res://data/scenario_squads.gd")
+const Scenarios = preload("res://data/scenarios.gd")
 const Coords3 = preload("res://view3d/coords3d.gd")
 const Models = preload("res://tools/style_models.gd")
 
@@ -42,7 +41,7 @@ func _initialize() -> void:
 	_output = _opts.get("--out", "")
 	_scenario = _opts.get("--scenario", "")
 	if not what in ["game", "style"] or not _output.is_absolute_path() \
-			or not _scenario in ["", "space", "sea", "squads"] or not Models.FRONT_YAW.has(_opts.get("--front", "-y")):
+			or not (_scenario == "" or Scenarios.table().has(_scenario)) or not Models.FRONT_YAW.has(_opts.get("--front", "-y")):
 		_say("FAIL 引數不對：%s" % " ".join(args))
 		quit(2)
 		return
@@ -65,11 +64,7 @@ func _next_job() -> void:
 		super()
 		return
 	var defs: Dictionary = Defs.data()
-	var layout: Dictionary = Scenario.data()
-	if _scenario == "squads":
-		layout = ScenarioSquads.data()
-	elif not _scenario.is_empty():
-		layout = ScenarioLayers.data(_scenario)
+	var layout: Dictionary = Scenarios.make(_scenario)
 	_open_view(layout, String(_jobs[0].preset),
 		int(round(defs.tick_hz * defs.points.capture_s)) if _jobs[0].combat else 0)
 	_left = _wait
