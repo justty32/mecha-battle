@@ -8,6 +8,8 @@ const Cmds = preload("res://view/commands.gd")
 const Pick3 = preload("res://view3d/pick3d.gd")
 const D3 = preload("res://data/defs3d.gd")
 const SquadsView = preload("res://view/squads_view.gd")
+const SkillAim = preload("res://view/skill_aim.gd")
+const SkillBar = preload("res://view/skill_bar.gd")
 
 var main: Variant
 var clock: Variant
@@ -18,6 +20,8 @@ var world: Variant:
 		_dragging = false
 		_panning = false
 		_build_kind = ""
+		if world_view != null:
+			world_view.selection.aim = {}
 
 var _dragging: bool = false
 var _panning: bool = false
@@ -43,6 +47,7 @@ func _process(delta: float) -> void:
 	if _panning:
 		_pan_to_mouse()
 	_refresh_placement()
+	_refresh_aim()
 
 
 func _held(keys: Array) -> bool:
@@ -63,7 +68,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_for_input():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		_key(event.keycode if event.keycode != 0 else event.physical_keycode)
+		_key(event.keycode if event.keycode != 0 else event.physical_keycode, event.ctrl_pressed)
 	elif event is InputEventMouseMotion:
 		_mouse = event.position
 		if _panning:
@@ -71,15 +76,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _dragging:
 			world_view.box_rect = Rect2(_drag_start, _mouse - _drag_start).abs()
 		_refresh_placement()
+		_refresh_aim()
 	elif event is InputEventMouseButton:
 		_mouse = event.position
 		_button(event)
 
 
-func _key(code: int) -> void:
-	var switch_key: String = Keymap.switch_key(code)
+func _key(code: int, ctrl: bool) -> void:
+	var switch_key: String = Keymap.switch_key(code, ctrl)
 	if not switch_key.is_empty():
 		main.toggle_switch(switch_key)
+		return
+	var skill_index: int = Keymap.skill_index(code, ctrl)
+	if skill_index >= 0:
+		_choose_skill(skill_index)
 		return
 	match Keymap.action(code):
 		"pause": clock.paused = not clock.paused
@@ -98,10 +108,12 @@ func _key(code: int) -> void:
 		"stop": Cmds.stop(world, main, clock, world_view.selection.ids)
 		"build":
 			_build_kind = Cmds.next_build_kind(world.cfg, _build_kind)
+			world_view.selection.aim = {}
 			_dragging = false
 			world_view.box_rect = Rect2()
 			_refresh_placement()
 		"cancel":
+			world_view.selection.aim = {}
 			_build_kind = ""
 			_dragging = false
 			_panning = false
@@ -122,13 +134,18 @@ func _ray() -> Dictionary:
 	return world_view.proj.ray(_mouse, _viewport_size())
 
 
-func _on_map(point: Vector2) -> bool:
+## 右欄以外的畫面，圖示列也算在內。
+func _in_view(point: Vector2) -> bool:
 	var size: Vector2 = _viewport_size()
 	return Rect2(Vector2.ZERO, size).has_point(point) and not Hud.layout(world.cfg, size).panel.has_point(point)
 
 
+func _on_map(point: Vector2) -> bool:
+	return _in_view(point) and not SkillBar.covers(_map_area(), _skill_count(), point)
+
+
 func _pan_to_mouse() -> void:
-	if not _on_map(_mouse):
+	if not _in_view(_mouse):
 		return
 	var hit: Dictionary = Pick3.ground(_ray())
 	if hit["hit"]:
@@ -146,6 +163,8 @@ func _button(event: InputEventMouseButton) -> void:
 		return
 	if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and _dragging:
 		_finish_selection(event.shift_pressed)
+		return
+	if event.pressed and _press_skill(event):
 		return
 	if not event.pressed or not _on_map(_mouse):
 		return
@@ -167,10 +186,61 @@ func _button(event: InputEventMouseButton) -> void:
 				_order()
 
 
+## 圖示列與選招中的按鍵；回 true＝這一下已經用掉，不再當成框選或命令。
+func _press_skill(event: InputEventMouseButton) -> bool:
+	var aiming: bool = not world_view.selection.aim.is_empty()
+	if event.button_index == MOUSE_BUTTON_RIGHT and aiming:
+		world_view.selection.aim = {}
+		return true
+	if event.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	if _in_view(_mouse) and not _on_map(_mouse):
+		_choose_skill(SkillBar.hit(_map_area(), _skill_count(), _mouse))
+		return true
+	if aiming and _on_map(_mouse):
+		SkillAim.cast(world, main, clock, world_view.selection, _spot(), event.shift_pressed)
+		return true
+	return false
+
+
+## 游標指著什麼，寫法見 skill_aim.gd；指著天空就沒有 pos。
+func _spot() -> Dictionary:
+	var ray: Dictionary = _ray()
+	var target: int = Pick3.unit_at(ray, world.units, DrawList.interpolation(world, clock), _d3)
+	var hit: Dictionary = Pick3.ground(ray)
+	if hit["hit"]:
+		return {"target_id": maxi(target, 0), "pos": hit["pos"]}
+	return {"target_id": maxi(target, 0)}
+
+
+func _choose_skill(index: int) -> void:
+	if index < 0 or index >= _skill_count():
+		return
+	if SkillAim.toggle(world, main, world_view.selection, index):
+		_build_kind = ""
+		_dragging = false
+		world_view.box_rect = Rect2()
+		world_view.placement = {}
+	_refresh_aim()
+
+
+func _refresh_aim() -> void:
+	if not world_view.selection.aim.is_empty():
+		SkillAim.refresh(world, main, clock, world_view.selection, _spot() if _on_map(_mouse) else {})
+
+
+func _skill_count() -> int:
+	return SkillAim.skill_ids(world, main, world_view.selection.ids).size()
+
+
+func _map_area() -> Rect2:
+	return Hud.layout(world.cfg, _viewport_size()).map_area
+
+
 func _finish_selection(additive: bool) -> void:
 	_dragging = false
 	world_view.box_rect = Rect2()
-	if not _on_map(_mouse):
+	if not _in_view(_mouse):
 		return
 	var alpha: float = DrawList.interpolation(world, clock)
 	var hits: Array = []

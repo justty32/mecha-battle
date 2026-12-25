@@ -21,9 +21,26 @@ static func action(code: int) -> String:
 	return ACTIONS.get(code, "")
 
 
-static func switch_key(code: int) -> String:
+## 數字鍵單按是選招，開關要加 Ctrl。
+static func switch_key(code: int, ctrl: bool) -> String:
+	if not ctrl:
+		return ""
 	for key in Switches.data():
 		var hotkey: String = Switches.data()[key].hotkey
 		if not hotkey.is_empty() and code == hotkey.unicode_at(0):
 			return key
 	return ""
+
+
+static func switch_label(hotkey: String) -> String:
+	return "Ctrl+" + hotkey
+
+
+## 數字鍵 1–9 選第幾招（從 0 起）；不是就回 -1。
+static func skill_index(code: int, ctrl: bool) -> int:
+	return code - KEY_1 if not ctrl and code >= KEY_1 and code <= KEY_9 else -1
+
+
+## 第幾招顯示的按鍵；沒有數字鍵的是空字串，只能用點的。
+static func skill_label(index: int) -> String:
+	return str(index + 1) if KEY_1 + index <= KEY_9 else ""
