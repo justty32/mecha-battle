@@ -4,6 +4,7 @@ extends RefCounted
 
 
 const Movement = preload("res://sim/movement.gd")
+const Pairing = preload("res://sim/pairing.gd")
 
 
 ## 編隊：有效標籤（int 或非空 String）依「陣營:標籤」併隊，否則自成一隊。
@@ -73,31 +74,21 @@ static func assign(world, selected: Array, center: Vector2, layer: int = 0) -> D
 		if part.size() != members.size():
 			return Movement.assign_slots(world, selected, center, layer)
 		result.merge(part)
-	var points: Array = result.values()
-	for i in range(points.size()):
-		for j in range(i + 1, points.size()):
-			if points[i].distance_to(points[j]) < spacing * 0.5:
-				return Movement.assign_slots(world, selected, center, layer)
+	# 有任兩個落點太近就退回；每點只要問已放進去的裡面最近的那個。
+	var placed := AStar2D.new()
+	for point: Vector2 in result.values():
+		var closest: int = placed.get_closest_point(point)
+		if closest >= 0 and placed.get_point_position(closest).distance_to(point) < spacing * 0.5:
+			return Movement.assign_slots(world, selected, center, layer)
+		placed.add_point(placed.get_point_count(), point)
 	return result
 
 
 ## 隊質心與錨點的貪婪配對（嚴格 <，平手取先出現者）。
 static func _pair_anchors(order: Array, centroids: Dictionary, anchors: Array) -> Dictionary:
-	var available: Array = order.duplicate()
-	var free: Array = anchors.duplicate()
+	var people := PackedVector2Array(order.map(func(sid: int) -> Vector2: return centroids[sid]))
+	var pairs: PackedInt32Array = Pairing.greedy(people, PackedVector2Array(anchors))
 	var paired: Dictionary = {}
-	while not free.is_empty() and not available.is_empty():
-		var best_group: int = 0
-		var best_anchor: int = 0
-		var distance: float = INF
-		for i in range(available.size()):
-			for j in range(free.size()):
-				var candidate: float = centroids[available[i]].distance_squared_to(free[j])
-				if candidate < distance:
-					distance = candidate
-					best_group = i
-					best_anchor = j
-		paired[available[best_group]] = free[best_anchor]
-		available.remove_at(best_group)
-		free.remove_at(best_anchor)
+	for k in range(0, pairs.size(), 2):
+		paired[order[pairs[k]]] = anchors[pairs[k + 1]]
 	return paired

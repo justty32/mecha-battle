@@ -1,9 +1,12 @@
 extends RefCounted
-## 固定步長移動；所有配對以單位 id 的既有順序處理，推擠在 separation.gd。
+## 固定步長移動；所有配對以單位 id 的既有順序處理，推擠在 separation.gd，找鄰居在 neighbors.gd。
 
 const Layers = preload("res://sim/layers.gd")
 const Separation = preload("res://sim/separation.gd")
 const Statuses = preload("res://sim/statuses.gd")
+const Neighbors = preload("res://sim/neighbors.gd")
+const Pairing = preload("res://sim/pairing.gd")
+const Combat = preload("res://sim/combat.gd")
 
 
 static func formation_slots(world, center: Vector2, count: int, spacing: float, radius: float, layer: int = 0) -> Array:
@@ -12,9 +15,8 @@ static func formation_slots(world, center: Vector2, count: int, spacing: float, 
 	var rings: int = ceili(maxf(grid.w, grid.h) / spacing)
 	for ring in range(rings + 1):
 		for y in range(-ring, ring + 1):
-			for x in range(-ring, ring + 1):
-				if maxi(absi(x), absi(y)) != ring:
-					continue
+			# 只走外圈：上下兩邊整排，中間只有頭尾。
+			for x in range(-ring, ring + 1, 1 if absi(y) == ring else 2 * ring):
 				var point: Vector2 = center + Vector2(x, y) * spacing
 				if not grid.circle_hits_solid(point, radius):
 					slots.append(point)
@@ -30,22 +32,13 @@ static func assign_slots(world, selected: Array, center: Vector2, layer: int = 0
 	for unit in selected:
 		radius = maxf(radius, unit.radius)
 	var slots: Array = formation_slots(world, center, selected.size(), world.cfg.move.formation_spacing, radius, layer)
-	var available: Array = selected.duplicate()
+	var people := PackedVector2Array()
+	for unit in selected:
+		people.append(unit.pos)
+	var pairs: PackedInt32Array = Pairing.greedy(people, PackedVector2Array(slots))
 	var assigned: Dictionary = {}
-	while not slots.is_empty() and not available.is_empty():
-		var best_unit: int = 0
-		var best_slot: int = 0
-		var distance: float = INF
-		for i in range(available.size()):
-			for j in range(slots.size()):
-				var candidate: float = available[i].pos.distance_squared_to(slots[j])
-				if candidate < distance:
-					distance = candidate
-					best_unit = i
-					best_slot = j
-		assigned[available[best_unit].id] = slots[best_slot]
-		available.remove_at(best_unit)
-		slots.remove_at(best_slot)
+	for k in range(0, pairs.size(), 2):
+		assigned[selected[pairs[k]].id] = slots[pairs[k + 1]]
 	return assigned
 
 
@@ -72,30 +65,47 @@ static func _rising(unit: Variant) -> bool:
 
 
 static func step(world) -> void:
-	var velocities: Dictionary = {}
-	for unit in world.units:
+	var units: Array = world.units
+	var near: Neighbors = world.near
+	for unit in units:
 		if unit.alive:
 			Layers.tick(world, unit)
-	for unit in world.units:
+	near.gather(world)
+	var velocities := PackedVector2Array()
+	velocities.resize(units.size())
+	for i in range(units.size()):
+		var unit = units[i]
 		unit.prev_pos = unit.pos
-		if unit.alive:
-			velocities[unit.id] = _velocity(world, unit)
-	for unit in world.units:
-		if not unit.alive:
+		if unit.alive and not unit.order.is_empty():
+			velocities[i] = _velocity(world, unit, i)
+	_advance(world, velocities)
+	Separation.step(world)
+	for i in range(units.size()):
+		if units[i].alive and not units[i].order.is_empty():
+			_finish(world, units[i], i)
+
+
+## 照速度走一步；會撞牆就留在原地。升降都決定完了，走動方框在這裡算。
+static func _advance(world, velocities: PackedVector2Array) -> void:
+	var units: Array = world.units
+	var near: Neighbors = world.near
+	near.room.resize(units.size())
+	for i in range(units.size()):
+		near.settle_room(world, i)
+		var velocity: Vector2 = velocities[i]
+		if velocity == Vector2.ZERO:
 			continue
-		var velocity: Vector2 = velocities[unit.id]
+		var unit = units[i]
 		var next: Vector2 = unit.pos + velocity * world.dt
-		if Layers.grid_of(world, unit).segment_clear(unit.pos, next, unit.radius):
-			unit.pos = next
+		var room: float = near.room[i]
+		if (absf(next.x - unit.pos.x) <= room and absf(next.y - unit.pos.y) <= room) or Layers.grid_of(world, unit).segment_clear(unit.pos, next, unit.radius):
+			near.pos[i] = next
 		if not velocity.is_zero_approx():
 			unit.facing = velocity.angle()
-	Separation.step(world)
-	for unit in world.units:
-		if unit.alive:
-			_finish(world, unit)
+	near.follow(world)
 
 
-static func _velocity(world, unit) -> Vector2:
+static func _velocity(world, unit, index: int) -> Vector2:
 	if unit.order.is_empty():
 		return Vector2.ZERO
 	if not unit.statuses.is_empty() and Statuses.blocked(unit):
@@ -146,26 +156,41 @@ static func _velocity(world, unit) -> Vector2:
 	var velocity: Vector2 = direction * minf(speed, offset.length() / world.dt)
 	if unit.path_i == unit.path.size() - 1:
 		velocity *= minf(1.0, offset.length() / float(world.cfg.move.slow_radius))
-	for other in world.units:
-		if other == unit or not other.alive or not Layers.shares(unit, other):
-			continue
-		var away: Vector2 = unit.pos - other.pos
+	return _avoid(world, index, velocity, direction, offset.length(), speed).limit_length(speed)
+
+
+## 避讓：看得到的鄰居照 id 序一台一台加進速度（小數相加的先後會影響結果）。
+static func _avoid(world, index: int, velocity: Vector2, direction: Vector2, ahead: float, speed: float) -> Vector2:
+	var near: Neighbors = world.near
+	var units: Array = world.units
+	var pos: PackedVector2Array = near.pos
+	var rad: PackedFloat64Array = near.rad
+	var margin: float = world.cfg.move.sep_margin
+	var slow: float = world.cfg.move.slow_radius
+	var layered: bool = world.grids.size() > 1
+	var at: Vector2 = pos[index]
+	var radius: float = rad[index]
+	var side := Vector2(-direction.y, direction.x)
+	for i in near.around(index):
+		var away: Vector2 = at - pos[i]
 		var distance: float = away.length()
-		var reach: float = unit.radius + other.radius + world.cfg.move.sep_margin
+		var reach: float = radius + rad[i] + margin
+		var forward: float = direction.dot(-away)
+		var blocking: bool = forward > 0.0 and forward <= ahead and absf(side.dot(away)) < reach and distance < reach + slow
+		if distance >= reach and not blocking:
+			continue
+		var other = units[i]
+		if layered and not Layers.shares(units[index], other):
+			continue
 		if distance < reach:
 			var normal: Vector2 = away / distance if distance > 0.0 else Vector2.RIGHT
-			if distance == 0.0 and unit.id > other.id:
+			if distance == 0.0 and index > i:
 				normal = -normal
 			velocity += normal * speed * (1.0 - distance / reach)
 		# 面對面或遇到待命單位時靠右繞行，打破完全對稱的停滯。
-		var look_ahead: float = reach + world.cfg.move.slow_radius
-		var side := Vector2(-direction.y, direction.x)
-		var forward: float = direction.dot(-away)
-		if distance < look_ahead and forward > 0.0 and forward <= offset.length() and absf(side.dot(away)) < reach:
-			var other_direction: Vector2 = (other.goal - other.pos).normalized()
-			if other.anchored or other.order.is_empty() or direction.dot(other_direction) < 0.0:
-				velocity += side * speed * (1.0 - distance / look_ahead)
-	return velocity.limit_length(speed)
+		if blocking and (other.anchored or other.order.is_empty() or direction.dot((other.goal - pos[i]).normalized()) < 0.0):
+			velocity += side * speed * (1.0 - distance / (reach + slow))
+	return velocity
 
 
 ## 不動單位只留得住 ATTACK：朝向目標、等它進射程；其他命令直接取消。
@@ -184,25 +209,21 @@ static func _can_descend(world: Variant, unit: Variant, to: int) -> bool:
 
 
 static func _can_attack(world, unit, target) -> bool:
-	if not Layers.can_engage(world, unit, target):
-		return false
-	var distance: float = Layers.dist(unit, target)
-	var in_range: bool = false
-	for weapon in unit.weapons:
-		var rule: Dictionary = world.cfg.weapons[weapon.kind]
-		if distance >= rule.min_range and distance <= rule.range:
-			in_range = true
-	if not in_range:
-		return false
-	if world.cfg.buildings_block_fire:
-		var grid: Variant = world.grids[Layers.fire_layer(unit, target)]
-		for cell in grid.segment_cells(unit.pos, target.pos):
-			if grid.blocks_fire.get(cell, false):
-				return false
-	return true
+	return Combat.in_range(world, unit, target) and Combat.fire_clear(world, unit.pos, target.pos, Layers.fire_layer(unit, target))
 
 
-static func _finish(world, unit) -> void:
+## 目的地已經有別台站著。
+static func _occupied(world, unit, index: int) -> bool:
+	var pos: PackedVector2Array = world.near.pos
+	var rad: PackedFloat64Array = world.near.rad
+	var goal: Vector2 = unit.goal
+	for i in range(pos.size()):
+		if goal.distance_to(pos[i]) < rad[i] and i != index and world.units[i].alive and Layers.shares(unit, world.units[i]):
+			return true
+	return false
+
+
+static func _finish(world, unit, index: int) -> void:
 	if unit.anchored or unit.order.is_empty() or Layers.shifting(unit):
 		return
 	# 被凍住不算卡住，命令留著解凍後接著做。
@@ -223,10 +244,8 @@ static func _finish(world, unit) -> void:
 	else:
 		var distance: float = unit.pos.distance_to(unit.goal)
 		var arrived: bool = distance < world.cfg.move.arrive_eps
-		if distance < world.cfg.move.arrive_occupied:
-			for other in world.units:
-				if other != unit and other.alive and Layers.shares(unit, other) and other.pos.distance_to(unit.goal) < other.radius:
-					arrived = true
+		if not arrived and distance < world.cfg.move.arrive_occupied:
+			arrived = _occupied(world, unit, index)
 		if arrived:
 			var destination_layer: int = unit.order.get("layer", unit.layer)
 			if destination_layer < unit.layer and Layers.begin(world, unit, destination_layer):

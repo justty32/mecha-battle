@@ -1,5 +1,5 @@
 extends SceneTree
-## headless 測試執行器：依序跑 T1–T29，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
+## headless 測試執行器：依序跑 T1–T30，每條印一行 PASS／FAIL／SKIP，quit(FAIL 條數)。
 ## 用法：--headless --path game --script res://tests/verify.gd -- [--sabotage] [--scope=sim|view|view3d|all]
 ## 案例檔契約：extends RefCounted；func run(name: String, ctx: Dictionary) -> String
 ##   回 "" ＝ PASS；"SKIP:" 開頭＝略過；其他字串＝FAIL 原因。
@@ -30,6 +30,7 @@ const CASES_ZONES := "res://tests/cases_zones.gd"
 const CASES_SKILL_VIEW := "res://tests/cases_skill_view.gd"
 const CASES_POWERS_VIEW := "res://tests/cases_powers_view.gd"
 const CASES_VILLAGE_RUN := "res://tests/cases_village_run.gd"
+const CASES_NEIGHBORS := "res://tests/cases_neighbors.gd"
 
 # T1 清單：files.json 的 27 支 .gd ＋ 快照附錄追加 3 支，共 30 支；z 軸再加 4 支（sim/layers.gd、
 # tests/cases_layers.gd 由 Z1 建，未建前計「缺」）；小隊再加 5 支（view/squads_view.gd、tests/cases_squads_view.gd 由 S2a 建，未建前計「缺」）。
@@ -85,6 +86,13 @@ const SCRIPTS_SIM := [
 	"res://sim/skill_ai.gd",
 	"res://sim/statuses.gd",
 	"res://sim/zones.gd",
+	"res://sim/neighbors.gd",
+	"res://sim/pairing.gd",
+	"res://sim/clearance.gd",
+	"res://tests/ref/ref_world.gd",
+	"res://tests/ref/ref_scenes.gd",
+	"res://tests/cases_neighbors.gd",
+	"res://tools/compare.gd",
 ]
 const SCRIPTS_VIEW := [
 	"res://view/projection.gd",
@@ -128,6 +136,7 @@ const SCRIPTS_VIEW3D := [
 	"res://view3d/overlay3d.gd",
 	"res://view3d/input3d.gd",
 	"res://view3d/powers3d.gd",
+	"res://view3d/shot_finder.gd",
 ]
 const SCRIPTS_VIEW3D_OPTIONAL := [
 	"res://view3d/voxel_mesh.gd",
@@ -166,6 +175,7 @@ const TESTS := [
 	["T27", "選招與圖示列", CASES_SKILL_VIEW, "view"],
 	["T28", "靈能與狀態畫面", CASES_POWERS_VIEW, "view3d"],
 	["T29", "村莊整場", CASES_VILLAGE_RUN, "sim"],
+	["T30", "分格找鄰居同結果", CASES_NEIGHBORS, "sim"],
 ]
 
 var _fails: int = 0

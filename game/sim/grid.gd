@@ -1,5 +1,10 @@
 extends RefCounted
 ## 稀疏格旗標；界外一律實心。座標與距離皆以格計。
+## 淨空表（clearance.gd）只用來跳過附近沒有建築的精確檢查，每個答案都和逐格查相同。
+
+const Clearance = preload("res://sim/clearance.gd")
+## 淨空的保守餘量：遠大於座標的浮點誤差，少跳一點不影響答案。
+const SLIP: float = 0.01
 
 var w: int
 var h: int
@@ -8,6 +13,10 @@ var solid: Dictionary = {}
 var blocks_fire: Dictionary = {}
 var cover: Dictionary = {}
 var occupant: Dictionary = {}
+## 第一次用到才建；空的＝還沒建。
+var clear: PackedByteArray = PackedByteArray()
+## 上一條不通的線段被哪一格擋住；拉直路徑時相鄰的線段多半被同一格擋，先問它。
+var blocker: Vector2i = Vector2i(-1, -1)
 
 
 func _init(config: Dictionary) -> void:
@@ -32,9 +41,38 @@ func is_solid(cell: Vector2i) -> bool:
 	return not in_bounds(cell) or solid.get(cell, false)
 
 
+## 從 pos 往任何方向（各軸）移動這麼遠，半徑 radius 的圓碰到的格都沒有建築也不出界；負的＝沒把握。
+func room(pos: Vector2, radius: float) -> float:
+	var x: int = floori(pos.x)
+	var y: int = floori(pos.y)
+	if x < 0 or y < 0 or x >= w or y >= h:
+		return -1.0
+	if clear.is_empty():
+		clear = Clearance.build(w, h, occupant)
+	return clear[y * w + x] - 1 - radius - SLIP
+
+
+## 圓從 a 掃到 b 確定碰不到有建築的格；false＝沒把握，要逐格查。
+func open(a: Vector2, b: Vector2, radius: float) -> bool:
+	var travel: Vector2 = b - a
+	var far: float = maxf(absf(travel.x), absf(travel.y))
+	var free: float = room(a, radius)
+	if free >= far:
+		return true
+	var done: float = 0.0
+	while free > 0.5:
+		done += free
+		free = room(a + travel * (done / far), radius)
+		if free >= far - done:
+			return true
+	return false
+
+
 func circle_hits_solid(pos: Vector2, radius: float) -> bool:
 	if not pos.is_finite():
 		return true
+	if room(pos, radius) >= 0.0:
+		return false
 	var lo: Vector2i = cell_of(pos - Vector2.ONE * radius)
 	var hi: Vector2i = cell_of(pos + Vector2.ONE * radius)
 	for y in range(lo.y, hi.y + 1):
@@ -76,11 +114,15 @@ func write_building(building: Dictionary, present: bool) -> void:
 				blocks_fire[at] = rule.blocks_fire
 				cover[at] = rule.cover
 				occupant[at] = building.id
+				if not clear.is_empty():
+					Clearance.stamp(clear, w, h, at, Rect2i(0, 0, w, h))
 			else:
 				solid.erase(at)
 				blocks_fire.erase(at)
 				cover.erase(at)
 				occupant.erase(at)
+				if not clear.is_empty():
+					Clearance.lift(clear, w, h, at, occupant)
 
 
 func segment_cells(a: Vector2, b: Vector2) -> Array:
@@ -118,21 +160,68 @@ func segment_cells(a: Vector2, b: Vector2) -> Array:
 	return cells
 
 
+## 線段上沒有擋火的格。
+func fire_clear(a: Vector2, b: Vector2) -> bool:
+	if open(a, b, 0.0):
+		return true
+	for cell in segment_cells(a, b):
+		if blocks_fire.get(cell, false):
+			return false
+	return true
+
+
+## 圓從 a 直線走到 b 都不碰實心格。淨空大的地方整段跳過，靠近建築的地方才一格一格精確查；
+## 會碰到的取樣點與格必在沒跳過的段裡，所以答案和整段逐點查相同。
 func segment_clear(a: Vector2, b: Vector2, radius: float) -> bool:
 	if not a.is_finite() or not b.is_finite():
 		return false
-	var samples: int = maxi(1, ceili(a.distance_to(b) / float(cfg.move.segment_sample)))
-	for i in range(samples + 1):
-		if circle_hits_solid(a.lerp(b, float(i) / samples), radius):
+	var travel: Vector2 = b - a
+	var far: float = maxf(absf(travel.x), absf(travel.y))
+	var samples: int = 0
+	var done: float = 0.0
+	while true:
+		var free: float = room(a + travel * (done / far) if done > 0.0 else a, radius)
+		if free >= far - done:
+			return true
+		if free > 0.5:
+			done += free
+			continue
+		if samples == 0:
+			samples = maxi(1, ceili(a.distance_to(b) / float(cfg.move.segment_sample)))
+		var till: float = minf(far, done + 1.0)
+		if not _stretch_clear(a, b, radius, samples, done / far if far > 0.0 else 0.0, till / far if far > 0.0 else 1.0):
 			return false
-	# 補上連續掃掠，避免取樣點之間擦過格角。
-	var lo: Vector2i = cell_of(a.min(b) - Vector2.ONE * radius)
-	var hi: Vector2i = cell_of(a.max(b) + Vector2.ONE * radius)
+		if till >= far:
+			return true
+		done = till
+	return true
+
+
+## 上次擋路的那一格也擋住這一條：true 就等於 segment_clear 會是 false；false＝不知道。
+func same_blocker(a: Vector2, b: Vector2, radius: float) -> bool:
+	var reach: Vector2 = Vector2.ONE * radius
+	var lo: Vector2 = a.min(b) - reach
+	var hi: Vector2 = a.max(b) + reach
+	return blocker.x >= floori(lo.x) and blocker.y >= floori(lo.y) and blocker.x <= floori(hi.x) and blocker.y <= floori(hi.y) \
+		and _sweeps_cell(a, b, blocker, radius) and is_solid(blocker)
+
+
+## 線段 [from, till]（0–1）這一段：附近的實心格用連續掃掠查（擋住的多半在這裡就知道），取樣點再逐點查。
+func _stretch_clear(a: Vector2, b: Vector2, radius: float, samples: int, from: float, till: float) -> bool:
+	var start: Vector2 = a.lerp(b, from)
+	var end: Vector2 = a.lerp(b, till)
+	var reach: Vector2 = Vector2.ONE * (radius + SLIP)
+	var lo: Vector2i = cell_of(start.min(end) - reach).max(cell_of(a.min(b) - Vector2.ONE * radius))
+	var hi: Vector2i = cell_of(start.max(end) + reach).min(cell_of(a.max(b) + Vector2.ONE * radius))
 	for y in range(lo.y, hi.y + 1):
 		for x in range(lo.x, hi.x + 1):
 			var cell := Vector2i(x, y)
 			if is_solid(cell) and _sweeps_cell(a, b, cell, radius):
+				blocker = cell
 				return false
+	for i in range(maxi(0, floori(from * samples)), mini(samples, ceili(till * samples)) + 1):
+		if circle_hits_solid(a.lerp(b, float(i) / samples), radius):
+			return false
 	return true
 
 
@@ -156,22 +245,28 @@ func _sweeps_cell(a: Vector2, b: Vector2, cell: Vector2i, radius: float) -> bool
 func _crosses_box(a: Vector2, b: Vector2, lo: Vector2, hi: Vector2) -> bool:
 	var enter: float = 0.0
 	var leave: float = 1.0
-	for axis in range(2):
-		var distance: float = b[axis] - a[axis]
-		if is_zero_approx(distance):
-			if a[axis] <= lo[axis] or a[axis] >= hi[axis]:
-				return false
-		else:
-			var first: float = (lo[axis] - a[axis]) / distance
-			var last: float = (hi[axis] - a[axis]) / distance
-			enter = maxf(enter, minf(first, last))
-			leave = minf(leave, maxf(first, last))
-			if enter >= leave:
-				return false
-	return enter < leave
+	var wide: float = b.x - a.x
+	if is_zero_approx(wide):
+		if a.x <= lo.x or a.x >= hi.x:
+			return false
+	else:
+		var first: float = (lo.x - a.x) / wide
+		var last: float = (hi.x - a.x) / wide
+		enter = maxf(enter, minf(first, last))
+		leave = minf(leave, maxf(first, last))
+		if enter >= leave:
+			return false
+	var tall: float = b.y - a.y
+	if is_zero_approx(tall):
+		return a.y > lo.y and a.y < hi.y
+	var top: float = (lo.y - a.y) / tall
+	var bottom: float = (hi.y - a.y) / tall
+	return maxf(enter, minf(top, bottom)) < minf(leave, maxf(top, bottom))
 
 
 func push_out(pos: Vector2, radius: float) -> Vector2:
+	if room(pos, radius) >= 0.0:
+		return pos
 	var out: Vector2 = pos.clamp(Vector2.ONE * radius, Vector2(w, h) - Vector2.ONE * radius)
 	var lo: Vector2i = cell_of(out - Vector2.ONE * radius)
 	var hi: Vector2i = cell_of(out + Vector2.ONE * radius)

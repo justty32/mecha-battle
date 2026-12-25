@@ -82,8 +82,11 @@ static func matches(world, who: String, source: Dictionary, unit) -> bool:
 
 ## 圈內的單位（id 序）：活著、同一層、沒在升降、圓心在圈裡。
 static func inside(world, layer: int, center: Vector2, r: float) -> Array:
-	return world.units.filter(func(unit) -> bool:
-		return unit.alive and unit.layer == layer and not Layers.shifting(unit) and unit.pos.distance_to(center) <= r)
+	var out: Array = []
+	for unit in world.units:
+		if unit.pos.distance_to(center) <= r and unit.alive and unit.layer == layer and not Layers.shifting(unit):
+			out.append(unit)
+	return out
 
 
 ## 形狀打到誰。target、circle 照 id 序；chain 照跳的順序，第一台是 target，每跳取最近、還沒打過的（同距取 id 小）。
