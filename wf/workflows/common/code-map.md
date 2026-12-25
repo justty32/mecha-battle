@@ -16,6 +16,7 @@
 | view3d | `game/view3d/*.gd` | 3D 鏡頭點選、網格、場景對帳、輸入 | T9–T12、冒煙 |
 | tests | `game/tests/*.gd` | headless 執行器與案例（含 `view3d` scope）| — |
 | tools | `game/tools/*.gd` | 2D 快照；3D 截圖骨架；基準軌跡 | `dev/snapshot*.ps1` |
+| 規模量測 | `dev/bench.sh`（`verify\|tick\|sub\|path\|select\|spike\|3d`）、`game/tools/bench*.gd` | 量幾台撐得住；`bench_step.gd` 在外部照 `SimWorld.step` 的順序計時，改 `step` 要同步改它 | `dev/bench.sh verify`（順序錯會紅）|
 | dev | `dev/*` | Godot 包裝、驗證、快照、使用者啟動檔| `dev/verify.ps1` |
 
 `dev/` 的 `.ps1`／`.cmd` 給 Windows，`.sh` 給 Linux（驗證＝`dev/verify.sh`）。

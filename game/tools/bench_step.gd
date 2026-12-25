@@ -6,6 +6,11 @@ const Combat = preload("res://sim/combat.gd")
 const Objectives = preload("res://sim/objectives.gd")
 const Squads = preload("res://sim/squads.gd")
 const Layers = preload("res://sim/layers.gd")
+const Separation = preload("res://sim/separation.gd")
+const SkillAI = preload("res://sim/skill_ai.gd")
+const Skills = preload("res://sim/skills.gd")
+const Statuses = preload("res://sim/statuses.gd")
+const Zones = preload("res://sim/zones.gd")
 
 const SUBS := ["layers", "velocity", "velocity_repath", "integrate", "push_out", "pairs", "finish", "contact", "combat_rest"]
 
@@ -21,6 +26,11 @@ static func step(world, times: Dictionary, movement, split: bool = false, sabota
 	if sabotage:
 		Combat.step(world)  # 故意弄壞：順序錯（verify 必須變紅）
 	EnemyAI.step(world)
+	if world.powered:
+		SkillAI.step(world)
+		Statuses.step(world)
+		Skills.step(world)
+		Zones.step(world)
 	times["ai"] = ms(t)
 	t = Time.get_ticks_usec()
 	if split:
@@ -94,13 +104,13 @@ static func _movement_split(world, times: Dictionary, mv) -> void:
 	for _round in range(2):
 		t = Time.get_ticks_usec()
 		for unit in world.units:
-			if unit.alive and not Layers.shifting(unit):
+			if unit.alive and not Separation._fixed(unit):
 				unit.pos = Layers.grid_of(world, unit).push_out(unit.pos, unit.radius)
 		times["push_out"] += ms(t)
 		t = Time.get_ticks_usec()
 		for i in range(world.units.size()):
 			for j in range(i + 1, world.units.size()):
-				mv._resolve_pair(world, world.units[i], world.units[j])
+				Separation._resolve_pair(world, world.units[i], world.units[j])
 		times["pairs"] += ms(t)
 	t = Time.get_ticks_usec()
 	for unit in world.units:
