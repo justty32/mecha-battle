@@ -3,12 +3,16 @@ extends CanvasLayer
 
 const Switches = preload("res://data/switches.gd")
 const SquadsView = preload("res://view/squads_view.gd")
+const Keymap = preload("res://view/keymap.gd")
+const SkillAim = preload("res://view/skill_aim.gd")
+const SkillBar = preload("res://view/skill_bar.gd")
 
 var world
 var clock
 var main
 var world_view
 var _label: Label
+var _bar: SkillBar
 
 
 static func lines(current_world, current_clock, proj, selection) -> PackedStringArray:
@@ -20,7 +24,7 @@ static func lines(current_world, current_clock, proj, selection) -> PackedString
 	for key in Switches.data():
 		var info: Dictionary = Switches.data()[key]
 		if not info.hotkey.is_empty():
-			out.append("%s %s %s" % [info.hotkey, key, _value(current_world.cfg[key])])
+			out.append("%s %s %s" % [Keymap.switch_label(info.hotkey), key, _value(current_world.cfg[key])])
 	out.append("SELECTED %d" % selection.ids.size())
 	var group_of: Dictionary = {}
 	for group in SquadsView.groups(current_world, selection.ids):
@@ -50,6 +54,8 @@ static func lines(current_world, current_clock, proj, selection) -> PackedString
 			if layer != layer_to:
 				unit_line += ">L%d" % layer_to
 		out.append(unit_line)
+		if selection.ids.size() == 1:
+			out.append_array(_tier_line(current_world.cfg, u))
 	if current_world.winner != -1:
 		out.append("WINNER TEAM %d - R RESTART" % current_world.winner)
 	out.append("LMB SELECT SHIFT ADD RMB ORDER")
@@ -65,6 +71,20 @@ static func lines(current_world, current_clock, proj, selection) -> PackedString
 	if multilayer:
 		out.append("PGUP/PGDN LAYER")
 	return out
+
+
+## 單選有分級的機體多一行：級別、體系、核心、靈能；舊機體沒有這行。
+static func _tier_line(cfg: Dictionary, u) -> PackedStringArray:
+	var tier: Variant = u.get("tier")
+	if tier == null or tier == "":
+		return []
+	var parts: PackedStringArray = [cfg.tiers[tier].name]
+	if u.system != "":
+		parts.append(cfg.systems[u.system].name)
+	if u.core != "":
+		parts.append(cfg.cores[u.core].name)
+		parts.append("靈能%d/%d" % [int(u.energy), int(u.energy_max)])
+	return [" ".join(parts)]
 
 
 ## 小隊摘要行：成員數、HP 合計、機種計數（依首次出現順序）。
@@ -111,6 +131,8 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
+	_bar = SkillBar.new()
+	add_child(_bar)
 
 
 func _process(_delta: float) -> void:
@@ -122,6 +144,11 @@ func _process(_delta: float) -> void:
 	_label.add_theme_font_size_override("font_size", style.font_size)
 	_label.add_theme_constant_override("line_spacing", int(style.line_height - style.font_size))
 	_label.text = "\n".join(lines(world, clock, world_view.proj, world_view.selection))
+	_bar.world = world
+	_bar.area = style.map_area
+	_bar.entries = SkillAim.entries(world, main, world_view.selection.ids)
+	_bar.aim = world_view.selection.aim
+	_bar.queue_redraw()
 
 
 func push_events(_events: Array) -> void:
